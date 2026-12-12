@@ -49,7 +49,7 @@ therefore indistinguishable from an unknown (or foreign) one, which keeps owner-
 enumeration-safe. The anchored regex is linear (no ReDoS). Pass the raw string (not a
 `ParseIntPipe`-coerced number), so `1e3` is never coerced.
 
-`MAX_ID = 2147483647` matches citadel's signed `int` primary keys (`idColumn()` in
+`MAX_ID = 2147483647` matches vega's signed `int` primary keys (`idColumn()` in
 `database/migrations/helpers.ts`). A derived project moving its ids to `bigint` must raise it.
 
 ## Dependency injection only

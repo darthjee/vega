@@ -15,7 +15,7 @@ registry:
 
 | Table | Matched against | Current rows |
 |---|---|---|
-| `ROUTES_PERSONAL` | the full path | `/orgs/new` first (so it is never read as an id), citadel's pages (`/recover-password`, admin, account), `/` last |
+| `ROUTES_PERSONAL` | the full path | `/orgs/new` first (so it is never read as an id), vega's pages (`/recover-password`, admin, account), `/` last |
 | `ROUTES_ORG_ONLY` | the rest after `/orgs/<id>` | `/` → `org-overview`, `/edit` → `org-edit` |
 | `ROUTES_CONTEXT` | the path as Personal, or the rest after `/orgs/<id>` | the todo pages; entries never mention `orgs` |
 | `SECTIONS_CONTEXT` | `[prefix, list path]` for context switches (`sectionTarget.js`) | `/todo/lists` |
