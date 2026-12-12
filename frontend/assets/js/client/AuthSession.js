@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'citadel_placeholder_refresh_token';
+const STORAGE_KEY = 'vega_refresh_token';
 
 // Node-based Jasmine specs run without a DOM, so `localStorage` is undefined there; fall back
 // to an in-memory store with the same `getItem`/`setItem`/`removeItem` shape, matching this

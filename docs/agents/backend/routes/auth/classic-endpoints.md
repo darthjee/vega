@@ -39,7 +39,7 @@ answers of the `@Public()` auth routes (`AccountsClient` opts them out with
 
 Creates a new `auth_users` record, then issues tokens identically to login. The new row's
 `status` comes from `UserApprovalConfig#registrationStatus()`: `pending` when
-`CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` is exactly `true`, `approved` otherwise. The response
+`VEGA_USER_APPROVAL_REQUIRED` is exactly `true`, `approved` otherwise. The response
 is identical for both: a pending user gets a real session that the gate blocks until approval.
 A username or email already taken (including by a denied account, whose row is kept) answers
 `409 USERNAME_TAKEN` / `EMAIL_TAKEN`.
@@ -125,13 +125,13 @@ answers `200 { sent: true }` (see `docs/agents/architecture/security/session-loo
 section `Non-disclosure`).
 
 **Rate limiting.** Requests are counted per client IP (resolved with
-`CITADEL_PLACEHOLDER_TRUSTED_PROXY_HOPS`, like `authorization-requests.json`) and, separately,
+`VEGA_TRUSTED_PROXY_HOPS`, like `authorization-requests.json`) and, separately,
 per normalized email (stored only as a SHA-256 hash) inside a sliding window, in `auth_password_recovery_requests` (see `PasswordRecoveryAbuseGuardService`). Once
 either count reaches the limit, the endpoint still answers `200 { sent: true }` but mints no
 token, sends no email and records no row — so a blocked caller regains access as old rows leave
 the window. The check runs for every email, before the user lookup, so being throttled reveals
 nothing about whether the account exists. Tune it with
-[`CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_LIMIT` and `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS`](../../../environment-variables.md)
+[`VEGA_PASSWORD_RECOVERY_LIMIT` and `VEGA_PASSWORD_RECOVERY_WINDOW_MS`](../../../environment-variables.md)
 (defaults: `5` requests per `15` minutes). Admin-issued recovery links and emails are not
 throttled.
 
@@ -187,8 +187,8 @@ for availability. A missing or invalid session gets the gate `401` (see
 
 **Lockout.** A per-user counter lives in `auth_account_edit_lockouts`. Only a wrong current
 password or a taken username/email counts toward it. After
-`CITADEL_PLACEHOLDER_ACCOUNT_EDIT_MAX_ATTEMPTS` (default `5`) consecutive failures the user is
-locked for `CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCK_MS` (default `300000`, 5 minutes); see
+`VEGA_ACCOUNT_EDIT_MAX_ATTEMPTS` (default `5`) consecutive failures the user is
+locked for `VEGA_ACCOUNT_EDIT_LOCK_MS` (default `300000`, 5 minutes); see
 [Environment variables](../../../environment-variables.md). The lock is checked before the
 password, so guessing right still gets `423`. A success resets the counter. The error codes are
 described in [Error responses](../../../architecture/backend/error-responses.md).

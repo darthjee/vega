@@ -26,7 +26,7 @@ full file before loading it. For a bare link-only table of contents instead, see
 - **[Modules](modules/)** — Per-backend-module documentation (routes, entities, events), one
   file per module (`modules/auth.md`, `modules/mail.md`, `modules/pidgey.md` and `modules/todo.md` today). Read the module's page before
   extending or consuming it.
-  - **[Auth](modules/auth.md)** — Hub for Citadel Placeholder's always-on login module, with parts for
+  - **[Auth](modules/auth.md)** — Hub for vega's always-on login module, with parts for
     the [routes](modules/auth/routes.md), [admin user routes](modules/auth/admin-user-routes.md),
     the `auth_` [entities](modules/auth/entities.md), the
     [JWT/refresh-token flow](modules/auth/jwt-refresh-flow.md), the
@@ -36,7 +36,7 @@ full file before loading it. For a bare link-only table of contents instead, see
     `password-recovery.requested` [events](modules/auth/events.md) and
     [testing](modules/auth/testing.md).
   - **[User approval](modules/auth/user-approval.md)** — Account statuses (`pending` /
-    `approved` / `denied`), the optional `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` flag, admin
+    `approved` / `denied`), the optional `VEGA_USER_APPROVAL_REQUIRED` flag, admin
     approve/deny, per-endpoint behavior by status and lifecycle edge cases.
   - **[Organizations](modules/auth/organizations.md)** — Hub for optional organization ownership,
     with parts for the [model and roles](modules/auth/organizations/model-and-roles.md) (design
@@ -49,13 +49,13 @@ full file before loading it. For a bare link-only table of contents instead, see
     context, switcher, `can()`), [edge cases](modules/auth/organizations/edge-cases.md) and
     [testing](modules/auth/organizations/testing.md).
   - **[Mail](modules/mail.md)** — Always-on, general-purpose transactional email sender. No HTTP
-    surface; consumed via the exported `MailService`. `CITADEL_PLACEHOLDER_EMAIL_*` config read once at boot;
+    surface; consumed via the exported `MailService`. `VEGA_EMAIL_*` config read once at boot;
     disabled by default (log-and-skip). Templated sends via `sendEmailTemplate`, backed by
     filesystem templates under `mail/templates/` read once at boot. First consumer: the auth
     module's password-recovery email.
   - **[Pidgey](modules/pidgey.md)** — A second `EmailMethod` for the mail module: an HTTP client to
-    the Pidgey service, selected with `CITADEL_PLACEHOLDER_EMAIL_METHOD=pidgey` and configured with
-    `CITADEL_PLACEHOLDER_PIDGEY_*`. No routes or entities; failures are reported in a redacted shape.
+    the Pidgey service, selected with `VEGA_EMAIL_METHOD=pidgey` and configured with
+    `VEGA_PIDGEY_*`. No routes or entities; failures are reported in a redacted shape.
   - **[Todo](modules/todo.md)** — Always-on, owner-scoped example module: todo lists and items owned
     by a user or an organization, under `/todo/*.json` and `/orgs/:orgId/todo/*.json`. The worked
     example of the owner-context mechanism (uniform 404/403, `@MinOrgRole`, owner-subtree cache
@@ -90,7 +90,7 @@ full file before loading it. For a bare link-only table of contents instead, see
   entities.
 - **[Issue Enhancement](issue-enhancement.md)** — Checklist of concerns (`/enhance-issue` uses
   this) for fleshing out a vague issue idea before it reaches the `Created` stage.
-- **[Environment Variables](environment-variables.md)** — Every env var Citadel Placeholder's production
+- **[Environment Variables](environment-variables.md)** — Every env var vega's production
   deployment needs: backend runtime (Render), the cache warmer, and CircleCI deploy-pipeline
   secrets — with each one marked as actually consumed by code or still reserved. Update it
   whenever a "reserved" var gets wired up or a new one is added.
@@ -110,8 +110,8 @@ full file before loading it. For a bare link-only table of contents instead, see
 - **[External Tooling](external.md)** — Hub linking the full usage guides for the project-agnostic
   tools the project depends on: Tent (proxy), Navi (cache warmer), and navi-hey-client (Navi's
   CLI/library). Read the linked guide before making changes involving that tool.
-- **[Cache Warmer](cache-warmer.md)** — How Citadel Placeholder uses Navi to warm the Tent proxy cache after
-  each production release; used by the `cache` agent. Given Citadel Placeholder's multi-tenant model, most
+- **[Cache Warmer](cache-warmer.md)** — How vega uses Navi to warm the Tent proxy cache after
+  each production release; used by the `cache` agent. Given vega's multi-tenant model, most
   endpoints are excluded from warming by default, `user-scoped` ones included.
 
 ## Specs, Plans & Issues

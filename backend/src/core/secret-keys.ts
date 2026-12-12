@@ -1,15 +1,15 @@
 import { ConfigService } from '@nestjs/config';
 
 // Env var holding the current secret key (signs new JWTs).
-const SECRET_KEY_VAR = 'CITADEL_PLACEHOLDER_SECRET_KEY';
+const SECRET_KEY_VAR = 'VEGA_SECRET_KEY';
 // Env var holding the optional, comma-separated list of retired secret keys.
-const PREVIOUS_SECRET_KEYS_VAR = 'CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS';
+const PREVIOUS_SECRET_KEYS_VAR = 'VEGA_PREVIOUS_SECRET_KEYS';
 
 /**
  * The resolved secret-key set used for zero-downtime key rotation: the
  * current key signs everything new, while previous keys are only accepted
  * when verifying.
- * @property {string} current - The current key (`CITADEL_PLACEHOLDER_SECRET_KEY`).
+ * @property {string} current - The current key (`VEGA_SECRET_KEY`).
  * @property {string[]} previous - Retired keys still accepted on verification.
  * @property {string[]} all - `[current, ...previous]`, in verification order.
  */
@@ -20,8 +20,8 @@ export interface SecretKeys {
 }
 
 /**
- * Resolves the secret-key set from `CITADEL_PLACEHOLDER_SECRET_KEY` and
- * `CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS`. Previous keys are trimmed, and blank
+ * Resolves the secret-key set from `VEGA_SECRET_KEY` and
+ * `VEGA_PREVIOUS_SECRET_KEYS`. Previous keys are trimmed, and blank
  * entries, duplicates and entries equal to the current key are dropped
  * (first-occurrence order is kept). Pure apart from the `ConfigService`
  * reads, so it is unit-testable without booting the app.
@@ -37,7 +37,7 @@ export function buildSecretKeys(configService: ConfigService): SecretKeys {
 
 /**
  * Splits and cleans the previous-keys list.
- * @param {string} raw - The raw `CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS` value.
+ * @param {string} raw - The raw `VEGA_PREVIOUS_SECRET_KEYS` value.
  * @param {string} current - The current key, excluded from the result.
  * @returns {string[]} The unique, non-blank previous keys, in order.
  */

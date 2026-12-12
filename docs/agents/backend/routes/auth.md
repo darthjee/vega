@@ -40,7 +40,7 @@ device-authorization routes; both controllers are thin delegation layers.
 | `auth/entities/account-edit-lockout.entity.ts` | `AccountEditLockout` entity (`auth_account_edit_lockouts`) |
 | `auth/user-update.service.ts` | Applies, hashes and persists user field changes (shared with the admin user edit) |
 | `auth/assert-any-field-present.ts` | "At least one field" check |
-| `auth/user-approval.config.ts` | `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` → registration status |
+| `auth/user-approval.config.ts` | `VEGA_USER_APPROVAL_REQUIRED` → registration status |
 | `auth/dto/login.dto.ts` | `LoginDto` validation |
 | `auth/dto/register.dto.ts` | `RegisterDto` validation |
 | `auth/dto/refresh-token.dto.ts` | `RefreshTokenDto` validation |

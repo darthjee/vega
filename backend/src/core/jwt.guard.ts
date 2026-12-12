@@ -34,9 +34,9 @@ interface SessionClaims {
  * module. Routes (or controllers) annotated with `@Public()` skip
  * verification entirely.
  *
- * Supports zero-downtime `CITADEL_PLACEHOLDER_SECRET_KEY` rotation: a token is first
+ * Supports zero-downtime `VEGA_SECRET_KEY` rotation: a token is first
  * verified against the module secret (the current key), then against each
- * retired key from `CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS`, in order. Tokens are only
+ * retired key from `VEGA_PREVIOUS_SECRET_KEYS`, in order. Tokens are only
  * ever signed with the current key (see `auth/token.service.ts`).
  *
  * Session gate: after the signature/expiry check the token must carry a

@@ -33,11 +33,11 @@ class DomainHashTest extends TestCase
      */
     public function testHashMatchesExpectedFormat(): void
     {
-        $request = $this->makeRequest('citadel-placeholder-a.example.com', 'id=1');
+        $request = $this->makeRequest('vega-a.example.com', 'id=1');
 
         $result = DomainHash::hash($request);
 
-        $this->assertSame('domain_' . hash('sha256', 'citadel-placeholder-a.example.com'), $result);
+        $this->assertSame('domain_' . hash('sha256', 'vega-a.example.com'), $result);
     }
 
     /**
@@ -49,8 +49,8 @@ class DomainHashTest extends TestCase
      */
     public function testSameDomainHashesIdentically(): void
     {
-        $first = DomainHash::hash($this->makeRequest('citadel-placeholder-a.example.com', 'id=1'));
-        $second = DomainHash::hash($this->makeRequest('citadel-placeholder-a.example.com', 'id=1'));
+        $first = DomainHash::hash($this->makeRequest('vega-a.example.com', 'id=1'));
+        $second = DomainHash::hash($this->makeRequest('vega-a.example.com', 'id=1'));
 
         $this->assertSame($first, $second);
     }
@@ -65,8 +65,8 @@ class DomainHashTest extends TestCase
      */
     public function testDifferentDomainsHashDifferently(): void
     {
-        $domainA = DomainHash::hash($this->makeRequest('citadel-placeholder-a.example.com', 'id=1'));
-        $domainB = DomainHash::hash($this->makeRequest('citadel-placeholder-b.example.com', 'id=1'));
+        $domainA = DomainHash::hash($this->makeRequest('vega-a.example.com', 'id=1'));
+        $domainB = DomainHash::hash($this->makeRequest('vega-b.example.com', 'id=1'));
 
         $this->assertNotSame($domainA, $domainB);
     }
@@ -83,8 +83,8 @@ class DomainHashTest extends TestCase
      */
     public function testQueryStringDoesNotAffectHash(): void
     {
-        $queryOne = DomainHash::hash($this->makeRequest('citadel-placeholder-a.example.com', 'id=1'));
-        $queryTwo = DomainHash::hash($this->makeRequest('citadel-placeholder-a.example.com', 'id=2'));
+        $queryOne = DomainHash::hash($this->makeRequest('vega-a.example.com', 'id=1'));
+        $queryTwo = DomainHash::hash($this->makeRequest('vega-a.example.com', 'id=2'));
 
         $this->assertSame($queryOne, $queryTwo);
     }

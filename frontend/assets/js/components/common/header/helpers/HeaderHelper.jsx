@@ -132,7 +132,7 @@ const HeaderHelper = {
     return (
       <Navbar bg="light" expand="md">
         <Container fluid>
-          <Navbar.Brand href="#/">Citadel Placeholder</Navbar.Brand>
+          <Navbar.Brand href="#/">vega</Navbar.Brand>
           <Navbar.Toggle aria-controls="header-navbar" />
           <Navbar.Collapse id="header-navbar">
             <Nav className="me-auto">

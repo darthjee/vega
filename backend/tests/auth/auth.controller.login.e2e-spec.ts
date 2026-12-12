@@ -139,7 +139,7 @@ describe('AuthController (e2e)', () => {
   });
 
   describe('access-token cookie maxAge', () => {
-    it('defaults to 900 seconds (15 minutes) when CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS is unset', async () => {
+    it('defaults to 900 seconds (15 minutes) when VEGA_ACCESS_TOKEN_TTL_MS is unset', async () => {
       const response = await loginAs(ctx.app).expect(201);
 
       const cookie = response.headers['set-cookie'][0];

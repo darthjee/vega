@@ -9,7 +9,7 @@ Every route the backend exposes must end in `.json` — Tent's `backend.php` rul
 `.json` to the backend; anything else falls through to the frontend/static catch-all. This
 applies to **every** route, including ones that don't look like a resource fetch at a glance
 (e.g. `POST /auth/login.json`, not `POST /auth/login`) — verify a new route end-to-end through a
-live `citadel_placeholder_proxy` container, not just by hitting `citadel_placeholder_app` directly, before considering it
+live `vega_proxy` container, not just by hitting `vega_app` directly, before considering it
 done.
 
 ## Body validation

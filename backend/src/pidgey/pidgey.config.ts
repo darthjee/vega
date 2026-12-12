@@ -1,17 +1,17 @@
 import { ConfigService } from '@nestjs/config';
 import { MailConfig, readTrimmed, throwIfInvalid } from '../mail/mail.config.js';
 
-// The `CITADEL_PLACEHOLDER_EMAIL_METHOD` value that selects the Pidgey method.
+// The `VEGA_EMAIL_METHOD` value that selects the Pidgey method.
 const PIDGEY_METHOD = 'pidgey';
-// Default request timeout (ms), used when `CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS` is unset/blank.
+// Default request timeout (ms), used when `VEGA_PIDGEY_TIMEOUT_MS` is unset/blank.
 const DEFAULT_PIDGEY_TIMEOUT_MS = 10000;
-// Default retry count, used when `CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES` is unset/blank.
+// Default retry count, used when `VEGA_PIDGEY_MAX_RETRIES` is unset/blank.
 const DEFAULT_PIDGEY_MAX_RETRIES = 1;
-// Highest accepted value for `CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES`.
+// Highest accepted value for `VEGA_PIDGEY_MAX_RETRIES`.
 const MAX_PIDGEY_RETRIES = 5;
 // Strict non-negative integer: digits only (rejects `1e4`, `0x10`, `10.0`, `-1`, `+5`).
 const STRICT_INTEGER = /^\d+$/;
-// Highest accepted `CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS` (larger values overflow Node timers).
+// Highest accepted `VEGA_PIDGEY_TIMEOUT_MS` (larger values overflow Node timers).
 const MAX_PIDGEY_TIMEOUT_MS = 2147483647;
 // Raw base URL must start with `https://` (case-insensitive scheme).
 const HTTPS_PREFIX = /^https:\/\//i;
@@ -20,7 +20,7 @@ const FORBIDDEN_BASE_URL_CHARS = /[?#@\s\p{Cc}]/u;
 
 /**
  * Frozen, plain-data configuration of the Pidgey email method, resolved
- * from the `CITADEL_PLACEHOLDER_PIDGEY_*` env vars.
+ * from the `VEGA_PIDGEY_*` env vars.
  */
 export interface PidgeyConfig {
   baseUrl: string;
@@ -32,10 +32,10 @@ export interface PidgeyConfig {
 }
 
 /**
- * Builds the frozen {@link PidgeyConfig} from `CITADEL_PLACEHOLDER_PIDGEY_*`.
+ * Builds the frozen {@link PidgeyConfig} from `VEGA_PIDGEY_*`.
  * Pure apart from the `ConfigService` reads. Reads no `PIDGEY_*` variable
  * when email is disabled or the configured method is not `pidgey`.
- * @param {ConfigService} configService - Supplies the `CITADEL_PLACEHOLDER_PIDGEY_*` values.
+ * @param {ConfigService} configService - Supplies the `VEGA_PIDGEY_*` values.
  * @param {MailConfig} mailConfig - The resolved mail config, deciding whether Pidgey is in use.
  * @returns {PidgeyConfig | null} The frozen config, or `null` when email is disabled or
  *   the method is not `pidgey`.
@@ -49,12 +49,12 @@ export function buildPidgeyConfig(
     return null;
   }
 
-  const baseUrl = readTrimmed(configService, 'CITADEL_PLACEHOLDER_PIDGEY_BASE_URL');
-  const token = readTrimmed(configService, 'CITADEL_PLACEHOLDER_PIDGEY_TOKEN');
-  const timeoutRaw = readTrimmed(configService, 'CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS');
-  const retriesRaw = readTrimmed(configService, 'CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES');
+  const baseUrl = readTrimmed(configService, 'VEGA_PIDGEY_BASE_URL');
+  const token = readTrimmed(configService, 'VEGA_PIDGEY_TOKEN');
+  const timeoutRaw = readTrimmed(configService, 'VEGA_PIDGEY_TIMEOUT_MS');
+  const retriesRaw = readTrimmed(configService, 'VEGA_PIDGEY_MAX_RETRIES');
 
-  const integration = blankToNull(readTrimmed(configService, 'CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION'));
+  const integration = blankToNull(readTrimmed(configService, 'VEGA_PIDGEY_INTEGRATION'));
 
   const timeoutMs = parseStrictInteger(timeoutRaw, DEFAULT_PIDGEY_TIMEOUT_MS);
   const maxRetries = parseStrictInteger(retriesRaw, DEFAULT_PIDGEY_MAX_RETRIES);
@@ -62,16 +62,16 @@ export function buildPidgeyConfig(
   const invalid: string[] = [];
 
   if (!isValidBaseUrl(baseUrl)) {
-    invalid.push('CITADEL_PLACEHOLDER_PIDGEY_BASE_URL');
+    invalid.push('VEGA_PIDGEY_BASE_URL');
   }
   if (token === '') {
-    invalid.push('CITADEL_PLACEHOLDER_PIDGEY_TOKEN');
+    invalid.push('VEGA_PIDGEY_TOKEN');
   }
   if (Number.isNaN(timeoutMs) || timeoutMs <= 0 || timeoutMs > MAX_PIDGEY_TIMEOUT_MS) {
-    invalid.push('CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS');
+    invalid.push('VEGA_PIDGEY_TIMEOUT_MS');
   }
   if (Number.isNaN(maxRetries) || maxRetries > MAX_PIDGEY_RETRIES) {
-    invalid.push('CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES');
+    invalid.push('VEGA_PIDGEY_MAX_RETRIES');
   }
 
   throwIfInvalid(true, invalid);

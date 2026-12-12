@@ -7,14 +7,14 @@ export interface ClientRequestInfo {
 }
 
 // Default number of trusted `X-Forwarded-For` proxy hops, matching today's single-Tent-hop
-// deployment, used by callers that don't thread a `CITADEL_PLACEHOLDER_TRUSTED_PROXY_HOPS`-driven value in.
+// deployment, used by callers that don't thread a `VEGA_TRUSTED_PROXY_HOPS`-driven value in.
 export const DEFAULT_TRUSTED_PROXY_HOPS = 1;
 
 /**
  * Extracts the requesting client's IP address and User-Agent from an Express
  * `Request`, for endpoints (e.g. `AuthorizationRequestController#create`)
  * that need to record who made a request. This is a plain utility outside
- * NestJS DI, so `trustedProxyHops` — normally `CITADEL_PLACEHOLDER_TRUSTED_PROXY_HOPS`,
+ * NestJS DI, so `trustedProxyHops` — normally `VEGA_TRUSTED_PROXY_HOPS`,
  * read via `ConfigService` — must be threaded in by the (injectable) caller.
  * @param {Request} req - The incoming Express request.
  * @param {number} trustedProxyHops - How many `x-forwarded-for` hops, counted from the right

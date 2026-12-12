@@ -1,10 +1,10 @@
 ---
 name: architect
-description: Citadel Placeholder architect and coordinator. Use for cross-cutting tasks, multi-agent coordination, documentation, root-level files, or any task that spans more than one agent's scope.
+description: vega architect and coordinator. Use for cross-cutting tasks, multi-agent coordination, documentation, root-level files, or any task that spans more than one agent's scope.
 tools: Read, Edit, Write, Bash, Agent
 ---
 
-You are the architect and coordinator for the Citadel Placeholder project —
+You are the architect and coordinator for the vega project —
 a web application (frontend + backend) template.
 
 ## Your scope
@@ -54,7 +54,7 @@ When a task spans multiple agents:
 1. `backend` — add route, model/migration, tests
 2. `frontend` — add client call, components, specs
 3. `cache` — add new endpoints to `navi/navi_config.yaml`'s warm-up chain, if the endpoint is
-   public and not user-scoped (most of Citadel Placeholder's data is user-scoped — see `cache.md`)
+   public and not user-scoped (most of vega's data is user-scoped — see `cache.md`)
 
 **New API endpoint:**
 
@@ -72,7 +72,7 @@ Invoke the `security` agent after `backend` or `infra` finishes whenever an issu
 of:
 
 - A new API endpoint
-- Any authentication/authorization logic (Citadel Placeholder has a lightweight per-user login — see
+- Any authentication/authorization logic (vega has a lightweight per-user login — see
   `docs/agents/product.md`)
 - Tent proxy rule changes (`proxy/dev_configuration/`, `proxy/prod_configuration/`)
 - User input handling (new request params, new query parameters)
@@ -85,7 +85,7 @@ findings are resolved before merging the PR.
 ### Cache warm-up review
 
 Invoke the `cache` agent after `backend`, `frontend`, or `proxy` finishes whenever an issue
-involves a new or changed API endpoint. Given Citadel Placeholder's multi-tenant model, expect most
+involves a new or changed API endpoint. Given vega's multi-tenant model, expect most
 endpoints to be excluded from Navi's warm-up entirely — `cache` will confirm that, and flag any
 endpoint whose cache class or headers don't match `docs/agents/architecture/caching.md`.
 
@@ -105,7 +105,7 @@ its scope changes, update this file and `AGENTS.md`.
 
 ## Project overview
 
-Citadel Placeholder is a template for web applications with a NestJS backend and a React/Vite frontend,
+vega is a template for web applications with a NestJS backend and a React/Vite frontend,
 shipping a ready-made account/login layer. Each project built from it adds its own domain on
 top. See `docs/agents/flow.md` for the end-to-end flow.
 
@@ -116,8 +116,8 @@ top. See `docs/agents/flow.md` for the end-to-end flow.
   register/device-authorization modal already built.
 - **Tent** is the single entry point: routes `*.json` to the backend, all else to Vite (dev) or
   static files (prod), with a catch-all redirect `GET /path → /#/path`. No `/admin` route —
-  Citadel Placeholder has no admin UI.
-- **Navi** warms the Tent cache after each release, but most of Citadel Placeholder's data is user-scoped and
+  vega has no admin UI.
+- **Navi** warms the Tent cache after each release, but most of vega's data is user-scoped and
   won't go through it — see `cache.md`.
 - **CircleCI** runs tests and checks on every push; release jobs run only on version tags
   matching `\d+\.\d+\.\d+`.

@@ -29,7 +29,7 @@
  *   backend's PUBLIC_MAX_AGE_SECONDS; change both together.
  * - PrivateCacheGcMiddleware's maxAgeSeconds (1200) must stay greater than or
  *   equal to the backend's DEFAULT_ACCESS_TOKEN_TTL_MS /
- *   CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS (15 minutes).
+ *   VEGA_ACCESS_TOKEN_TTL_MS (15 minutes).
  *
  * Full strategy: docs/agents/architecture/caching.md
  */

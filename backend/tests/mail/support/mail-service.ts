@@ -4,7 +4,7 @@ import type { SendEmailResult } from '../../../src/mail/mail.service.js';
 
 export const enabledConfig: MailConfig = Object.freeze({
   enabled: true,
-  from: 'no-reply@citadel-placeholder.local',
+  from: 'no-reply@vega.local',
   transport: Object.freeze({
     host: 'smtp.example.com',
     port: 587,

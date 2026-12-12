@@ -1,6 +1,6 @@
 Hi,
 
-We received a request to reset the password for your Citadel Placeholder account.
+We received a request to reset the password for your vega account.
 
 Open this link to choose a new password:
 {{resetUrl}}

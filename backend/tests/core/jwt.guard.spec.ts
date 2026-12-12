@@ -94,8 +94,8 @@ describe('JwtGuard', () => {
     beforeEach(() => {
       lookup = lookupReturning();
       guard = buildGuard({
-        CITADEL_PLACEHOLDER_SECRET_KEY: CURRENT_KEY,
-        CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS: 'old-key-1, old-key-2',
+        VEGA_SECRET_KEY: CURRENT_KEY,
+        VEGA_PREVIOUS_SECRET_KEYS: 'old-key-1, old-key-2',
       }, lookup);
     });
 
@@ -155,7 +155,7 @@ describe('JwtGuard', () => {
 
     beforeEach(() => {
       lookup = lookupReturning();
-      guard = buildGuard({ CITADEL_PLACEHOLDER_SECRET_KEY: CURRENT_KEY }, lookup);
+      guard = buildGuard({ VEGA_SECRET_KEY: CURRENT_KEY }, lookup);
     });
 
     it('accepts a token signed with the current key', async () => {
@@ -181,7 +181,7 @@ describe('JwtGuard', () => {
 
     beforeEach(() => {
       lookup = lookupReturning();
-      guard = buildGuard({ CITADEL_PLACEHOLDER_SECRET_KEY: CURRENT_KEY }, lookup);
+      guard = buildGuard({ VEGA_SECRET_KEY: CURRENT_KEY }, lookup);
     });
 
     it('builds request.user from the lookup row, not the token claims', async () => {
@@ -254,11 +254,11 @@ describe('JwtGuard', () => {
   describe.each([
     ['an empty-string', ''],
     ['an undefined', undefined],
-  ])('with an empty CITADEL_PLACEHOLDER_SECRET_KEY and %s JwtService secret', (_label, jwtSecret) => {
+  ])('with an empty VEGA_SECRET_KEY and %s JwtService secret', (_label, jwtSecret) => {
     let guard: JwtGuard;
 
     beforeEach(() => {
-      guard = buildGuard({ CITADEL_PLACEHOLDER_SECRET_KEY: '' }, lookupReturning(), jwtSecret);
+      guard = buildGuard({ VEGA_SECRET_KEY: '' }, lookupReturning(), jwtSecret);
     });
 
     it('rejects a token signed with some other key', async () => {

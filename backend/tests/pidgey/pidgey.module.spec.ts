@@ -121,16 +121,16 @@ describe('PidgeyModule#onModuleInit', () => {
 
 describe('PidgeyModule DI boot', () => {
   const pidgeyVars = {
-    CITADEL_PLACEHOLDER_PIDGEY_BASE_URL: 'https://pidgey.example.com',
-    CITADEL_PLACEHOLDER_PIDGEY_TOKEN: TOKEN,
+    VEGA_PIDGEY_BASE_URL: 'https://pidgey.example.com',
+    VEGA_PIDGEY_TOKEN: TOKEN,
   };
   const smtpVars = {
-    CITADEL_PLACEHOLDER_EMAIL_HOST: 'smtp.example.com',
-    CITADEL_PLACEHOLDER_EMAIL_FROM: 'no-reply@citadel-placeholder.local',
+    VEGA_EMAIL_HOST: 'smtp.example.com',
+    VEGA_EMAIL_FROM: 'no-reply@vega.local',
   };
 
   async function boot(values: Record<string, string | undefined>, client?: { send: jest.Mock }) {
-    const all = { CITADEL_PLACEHOLDER_LOG_LEVEL: 'error', ...values };
+    const all = { VEGA_LOG_LEVEL: 'error', ...values };
     const configService = { get: jest.fn((key: string, fallback?: unknown) => all[key as keyof typeof all] ?? fallback) };
     const builder = Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), LoggingModule, MailModule, PidgeyModule],
@@ -149,8 +149,8 @@ describe('PidgeyModule DI boot', () => {
 
   it.each([
     ['disabled/native', {}],
-    ['disabled/pidgey', { CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey' }],
-    ['enabled/native', { CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true', ...smtpVars }],
+    ['disabled/pidgey', { VEGA_EMAIL_METHOD: 'pidgey' }],
+    ['enabled/native', { VEGA_EMAILS_ENABLED: 'true', ...smtpVars }],
   ])('boots in the %s state with pidgey registered and no client', async (_label, values) => {
     const moduleRef = await boot(values);
 
@@ -161,8 +161,8 @@ describe('PidgeyModule DI boot', () => {
 
   it('boots enabled/pidgey with exactly one client and pidgey registered', async () => {
     const moduleRef = await boot({
-      CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-      CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey',
+      VEGA_EMAILS_ENABLED: 'true',
+      VEGA_EMAIL_METHOD: 'pidgey',
       ...pidgeyVars,
     });
     const client = moduleRef.get<{ send: unknown }>(PIDGEY_CLIENT, { strict: false });
@@ -174,15 +174,15 @@ describe('PidgeyModule DI boot', () => {
 
   describe('integration slug', () => {
     const enabled = {
-      CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-      CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey',
+      VEGA_EMAILS_ENABLED: 'true',
+      VEGA_EMAIL_METHOD: 'pidgey',
       ...pidgeyVars,
     };
     const email = { from: 'x', to: 'a@example.com', subject: 's', text: 'b' };
 
     it('builds the method with the configured slug', async () => {
       const client = { send: jest.fn().mockResolvedValue({}) };
-      const moduleRef = await boot({ ...enabled, CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION: ' my-integration ' }, client);
+      const moduleRef = await boot({ ...enabled, VEGA_PIDGEY_INTEGRATION: ' my-integration ' }, client);
 
       await moduleRef.get<PidgeyEmailMethod>(PIDGEY_EMAIL_METHOD, { strict: false }).deliver(email);
 
@@ -197,7 +197,7 @@ describe('PidgeyModule DI boot', () => {
 
     it.each([['unset', undefined], ['blank', '  ']])('sends no integration when it is %s', async (_label, value) => {
       const client = { send: jest.fn().mockResolvedValue({}) };
-      const moduleRef = await boot({ ...enabled, CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION: value }, client);
+      const moduleRef = await boot({ ...enabled, VEGA_PIDGEY_INTEGRATION: value }, client);
 
       await moduleRef.get<PidgeyEmailMethod>(PIDGEY_EMAIL_METHOD, { strict: false }).deliver(email);
 
@@ -209,19 +209,19 @@ describe('PidgeyModule DI boot', () => {
   it('rejects compile when PIDGEY_BASE_URL is missing', async () => {
     await expect(
       boot({
-        CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-        CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey',
-        CITADEL_PLACEHOLDER_PIDGEY_TOKEN: TOKEN,
+        VEGA_EMAILS_ENABLED: 'true',
+        VEGA_EMAIL_METHOD: 'pidgey',
+        VEGA_PIDGEY_TOKEN: TOKEN,
       }),
     ).rejects.toThrow(
-      'mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: '
-        + 'CITADEL_PLACEHOLDER_PIDGEY_BASE_URL',
+      'mail: VEGA_EMAILS_ENABLED is true but the following are missing/invalid: '
+        + 'VEGA_PIDGEY_BASE_URL',
     );
   });
 
   it('rejects compile on an unknown method', async () => {
-    await expect(boot({ CITADEL_PLACEHOLDER_EMAIL_METHOD: 'carrier-pigeon' })).rejects.toThrow(
-      'CITADEL_PLACEHOLDER_EMAIL_METHOD',
+    await expect(boot({ VEGA_EMAIL_METHOD: 'carrier-pigeon' })).rejects.toThrow(
+      'VEGA_EMAIL_METHOD',
     );
   });
 });

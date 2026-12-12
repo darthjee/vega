@@ -19,28 +19,28 @@ function build(env: Record<string, string | undefined>): ReturnType<typeof build
 }
 
 describe('buildCorsOptions', () => {
-  describe('with CITADEL_PLACEHOLDER_ALLOWED_ORIGINS', () => {
+  describe('with VEGA_ALLOWED_ORIGINS', () => {
     it('returns a single origin', () => {
-      expect(build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: 'https://app.example.com' })).toEqual({
+      expect(build({ VEGA_ALLOWED_ORIGINS: 'https://app.example.com' })).toEqual({
         origin: ['https://app.example.com'],
         credentials: true,
       });
     });
 
     it('returns multiple comma-separated origins, trimming whitespace', () => {
-      expect(build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: ' https://a.example.com , http://localhost:3000 ' })).toEqual({
+      expect(build({ VEGA_ALLOWED_ORIGINS: ' https://a.example.com , http://localhost:3000 ' })).toEqual({
         origin: ['https://a.example.com', 'http://localhost:3000'],
         credentials: true,
       });
     });
 
     it('returns frozen options', () => {
-      expect(Object.isFrozen(build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: 'https://a.example.com' }))).toBe(true);
+      expect(Object.isFrozen(build({ VEGA_ALLOWED_ORIGINS: 'https://a.example.com' }))).toBe(true);
     });
 
     it('takes precedence over FRONTEND_BASE_URL', () => {
       expect(build({
-        CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: 'https://a.example.com',
+        VEGA_ALLOWED_ORIGINS: 'https://a.example.com',
         FRONTEND_BASE_URL: 'https://b.example.com',
       })).toEqual({ origin: ['https://a.example.com'], credentials: true });
     });
@@ -58,31 +58,31 @@ describe('buildCorsOptions', () => {
       ['a non-http(s) scheme', 'ftp://a.example.com', '"ftp://a.example.com"'],
       ['garbage input', 'not a url', '"not a url"'],
     ])('throws on %s, naming the entry', (_label, value, quoted) => {
-      expect(() => build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: value })).toThrow(
-        `Invalid CITADEL_PLACEHOLDER_ALLOWED_ORIGINS entry ${quoted}`,
+      expect(() => build({ VEGA_ALLOWED_ORIGINS: value })).toThrow(
+        `Invalid VEGA_ALLOWED_ORIGINS entry ${quoted}`,
       );
     });
 
     describe('with the wildcard', () => {
       it('throws when NODE_ENV is production', () => {
-        expect(() => build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: '*', NODE_ENV: 'production' })).toThrow(
-          'Invalid CITADEL_PLACEHOLDER_ALLOWED_ORIGINS entry "*"',
+        expect(() => build({ VEGA_ALLOWED_ORIGINS: '*', NODE_ENV: 'production' })).toThrow(
+          'Invalid VEGA_ALLOWED_ORIGINS entry "*"',
         );
       });
 
       it('returns origin: true when NODE_ENV is development', () => {
-        expect(build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: '*', NODE_ENV: 'development' })).toEqual({
+        expect(build({ VEGA_ALLOWED_ORIGINS: '*', NODE_ENV: 'development' })).toEqual({
           origin: true,
           credentials: true,
         });
       });
 
       it('returns origin: true when NODE_ENV is unset', () => {
-        expect(build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: '*' })).toEqual({ origin: true, credentials: true });
+        expect(build({ VEGA_ALLOWED_ORIGINS: '*' })).toEqual({ origin: true, credentials: true });
       });
 
       it('throws when mixed with other origins', () => {
-        expect(() => build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: '*,https://a.example.com' })).toThrow(
+        expect(() => build({ VEGA_ALLOWED_ORIGINS: '*,https://a.example.com' })).toThrow(
           'wildcard must be the sole entry',
         );
       });
@@ -97,8 +97,8 @@ describe('buildCorsOptions', () => {
       });
     });
 
-    it('falls back to it when CITADEL_PLACEHOLDER_ALLOWED_ORIGINS is blank', () => {
-      expect(build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: '  ', FRONTEND_BASE_URL: 'http://localhost:3000' })).toEqual({
+    it('falls back to it when VEGA_ALLOWED_ORIGINS is blank', () => {
+      expect(build({ VEGA_ALLOWED_ORIGINS: '  ', FRONTEND_BASE_URL: 'http://localhost:3000' })).toEqual({
         origin: ['http://localhost:3000'],
         credentials: true,
       });
@@ -119,7 +119,7 @@ describe('buildCorsOptions', () => {
     });
 
     it('returns undefined when both are blank', () => {
-      expect(build({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: ' ', FRONTEND_BASE_URL: '' })).toBeUndefined();
+      expect(build({ VEGA_ALLOWED_ORIGINS: ' ', FRONTEND_BASE_URL: '' })).toBeUndefined();
     });
   });
 });

@@ -122,8 +122,8 @@ describe('isCrossSiteRequestAllowed', () => {
 });
 
 describe('OriginGuard', () => {
-  describe('with CITADEL_PLACEHOLDER_ALLOWED_ORIGINS set', () => {
-    const guard = new OriginGuard(fakeConfigService({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: TRUSTED }));
+  describe('with VEGA_ALLOWED_ORIGINS set', () => {
+    const guard = new OriginGuard(fakeConfigService({ VEGA_ALLOWED_ORIGINS: TRUSTED }));
 
     it('returns true for a trusted cross-site request', () => {
       expect(guard.canActivate(contextFor('POST', { 'sec-fetch-site': 'cross-site', origin: TRUSTED }))).toBe(true);
@@ -173,7 +173,7 @@ describe('OriginGuard', () => {
   });
 
   describe('with the non-production wildcard', () => {
-    const guard = new OriginGuard(fakeConfigService({ CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: '*' }));
+    const guard = new OriginGuard(fakeConfigService({ VEGA_ALLOWED_ORIGINS: '*' }));
 
     it('trusts any cross-site origin', () => {
       expect(guard.canActivate(contextFor('POST', { 'sec-fetch-site': 'cross-site', origin: EVIL }))).toBe(true);

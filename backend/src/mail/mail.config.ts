@@ -1,11 +1,11 @@
 import { ConfigService } from '@nestjs/config';
 import { MAIL_METHOD_NAMES } from './mail.tokens.js';
 
-// Default SMTP submission port, used when `CITADEL_PLACEHOLDER_EMAIL_PORT` is unset/blank.
+// Default SMTP submission port, used when `VEGA_EMAIL_PORT` is unset/blank.
 const DEFAULT_EMAIL_PORT = 587;
-// Default per-phase SMTP timeout (ms), used when `CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS` is unset/blank.
+// Default per-phase SMTP timeout (ms), used when `VEGA_EMAIL_TIMEOUT_MS` is unset/blank.
 const DEFAULT_EMAIL_TIMEOUT_MS = 10000;
-// Default `EmailMethod` name, used when `CITADEL_PLACEHOLDER_EMAIL_METHOD` is unset/blank.
+// Default `EmailMethod` name, used when `VEGA_EMAIL_METHOD` is unset/blank.
 const DEFAULT_EMAIL_METHOD: string = MAIL_METHOD_NAMES[0];
 
 /**
@@ -27,7 +27,7 @@ export interface TransportOptions {
 
 /**
  * Frozen, plain-data outbound-email configuration resolved once at boot
- * from the `CITADEL_PLACEHOLDER_EMAIL_*` env vars. `transport` is `null` when
+ * from the `VEGA_EMAIL_*` env vars. `transport` is `null` when
  * disabled **or** when the configured method is not `native` (such a method
  * owns its own configuration), in which case `from` is `''`; `method` is
  * always resolved+validated, regardless of `enabled`.
@@ -52,23 +52,23 @@ export interface TransportOptionsInput {
 }
 
 /**
- * Builds the frozen {@link MailConfig} from `CITADEL_PLACEHOLDER_EMAIL_*`. Called once
+ * Builds the frozen {@link MailConfig} from `VEGA_EMAIL_*`. Called once
  * by `mail.module.ts`'s `useFactory` so there are no hidden env reads
  * inside `MailService`. Pure apart from the `ConfigService` reads, so it is
  * unit-testable without booting the app.
- * @param {ConfigService} configService - Supplies the `CITADEL_PLACEHOLDER_EMAIL_*` values.
+ * @param {ConfigService} configService - Supplies the `VEGA_EMAIL_*` values.
  * @returns {MailConfig} The frozen config: a disabled placeholder when
- *   `CITADEL_PLACEHOLDER_EMAILS_ENABLED` is not exactly `'true'`; an enabled
+ *   `VEGA_EMAILS_ENABLED` is not exactly `'true'`; an enabled
  *   config with `from: ''` and `transport: null` when the method is a known
  *   one other than `native`; otherwise an enabled config carrying resolved
  *   transport options. `method` is resolved and validated on both paths.
  *   The SMTP variables are required only for `native`.
- * @throws {Error} When `CITADEL_PLACEHOLDER_EMAIL_METHOD` is set to a value outside
+ * @throws {Error} When `VEGA_EMAIL_METHOD` is set to a value outside
  *   {@link MAIL_METHOD_NAMES}, or — when email is enabled with `native` — any
  *   other required var is missing or set to an invalid value.
  */
 export function buildMailConfig(configService: ConfigService): MailConfig {
-  const enabled = configService.get<string>('CITADEL_PLACEHOLDER_EMAILS_ENABLED') === 'true';
+  const enabled = configService.get<string>('VEGA_EMAILS_ENABLED') === 'true';
   const method = resolveMethod(configService);
 
   if (!enabled) {
@@ -80,10 +80,10 @@ export function buildMailConfig(configService: ConfigService): MailConfig {
     return Object.freeze({ enabled: true, from: '', transport: null, method });
   }
 
-  const host = readTrimmed(configService, 'CITADEL_PLACEHOLDER_EMAIL_HOST');
-  const from = readTrimmed(configService, 'CITADEL_PLACEHOLDER_EMAIL_FROM');
-  const portRaw = readTrimmed(configService, 'CITADEL_PLACEHOLDER_EMAIL_PORT');
-  const timeoutRaw = readTrimmed(configService, 'CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS');
+  const host = readTrimmed(configService, 'VEGA_EMAIL_HOST');
+  const from = readTrimmed(configService, 'VEGA_EMAIL_FROM');
+  const portRaw = readTrimmed(configService, 'VEGA_EMAIL_PORT');
+  const timeoutRaw = readTrimmed(configService, 'VEGA_EMAIL_TIMEOUT_MS');
   const port = parseOptionalNumber(portRaw, DEFAULT_EMAIL_PORT);
   const timeoutMs = parseOptionalNumber(timeoutRaw, DEFAULT_EMAIL_TIMEOUT_MS);
 
@@ -91,9 +91,9 @@ export function buildMailConfig(configService: ConfigService): MailConfig {
 
   throwIfInvalid(true, invalid);
 
-  const user = readTrimmed(configService, 'CITADEL_PLACEHOLDER_EMAIL_USER');
-  const pass = readTrimmed(configService, 'CITADEL_PLACEHOLDER_EMAIL_PASSWORD');
-  const useTls = (configService.get<string>('CITADEL_PLACEHOLDER_EMAIL_USE_TLS') ?? 'true') !== 'false';
+  const user = readTrimmed(configService, 'VEGA_EMAIL_USER');
+  const pass = readTrimmed(configService, 'VEGA_EMAIL_PASSWORD');
+  const useTls = (configService.get<string>('VEGA_EMAIL_USE_TLS') ?? 'true') !== 'false';
 
   return Object.freeze({
     enabled: true,
@@ -144,13 +144,13 @@ export function readTrimmed(configService: ConfigService, name: string): string 
 }
 
 /**
- * Resolves `CITADEL_PLACEHOLDER_EMAIL_METHOD`, defaulting to {@link DEFAULT_EMAIL_METHOD}
+ * Resolves `VEGA_EMAIL_METHOD`, defaulting to {@link DEFAULT_EMAIL_METHOD}
  * when unset/blank. Read on both the enabled and disabled paths.
  * @param {ConfigService} configService - Source of the raw value.
  * @returns {string} The trimmed method name, or the default when unset.
  */
 function resolveMethod(configService: ConfigService): string {
-  const raw = readTrimmed(configService, 'CITADEL_PLACEHOLDER_EMAIL_METHOD');
+  const raw = readTrimmed(configService, 'VEGA_EMAIL_METHOD');
 
   return raw === '' ? DEFAULT_EMAIL_METHOD : raw;
 }
@@ -165,11 +165,11 @@ function isKnownMethod(method: string): boolean {
 
 /**
  * @param {string} method - The resolved method name.
- * @returns {string[]} `['CITADEL_PLACEHOLDER_EMAIL_METHOD']` when `method` is unknown,
+ * @returns {string[]} `['VEGA_EMAIL_METHOD']` when `method` is unknown,
  *   empty otherwise.
  */
 function collectMethodInvalid(method: string): string[] {
-  return isKnownMethod(method) ? [] : ['CITADEL_PLACEHOLDER_EMAIL_METHOD'];
+  return isKnownMethod(method) ? [] : ['VEGA_EMAIL_METHOD'];
 }
 
 /**
@@ -177,7 +177,7 @@ function collectMethodInvalid(method: string): string[] {
  * Reuses the same message shape on both the enabled and disabled paths,
  * varying only the phrase naming why validation ran. Also used by the Pidgey
  * config resolver.
- * @param {boolean} enabled - Whether `CITADEL_PLACEHOLDER_EMAILS_ENABLED` resolved to `true`.
+ * @param {boolean} enabled - Whether `VEGA_EMAILS_ENABLED` resolved to `true`.
  * @param {string[]} invalid - The offending env var names, if any.
  * @returns {void} Returns normally when `invalid` is empty.
  * @throws {Error} Naming every entry in `invalid`, when non-empty.
@@ -188,7 +188,7 @@ export function throwIfInvalid(enabled: boolean, invalid: string[]): void {
   }
 
   const prefix = enabled
-    ? 'mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: '
+    ? 'mail: VEGA_EMAILS_ENABLED is true but the following are missing/invalid: '
     : 'mail: the following are missing/invalid: ';
 
   throw new Error(`${prefix}${invalid.join(', ')}`);
@@ -214,13 +214,13 @@ function parseOptionalNumber(raw: string, fallback: number): number {
  * optional numeric var that was set but did not parse to a positive
  * finite number.
  * @param {object} input - The resolved candidate values.
- * @param {string} input.host - Resolved `CITADEL_PLACEHOLDER_EMAIL_HOST`.
- * @param {string} input.from - Resolved `CITADEL_PLACEHOLDER_EMAIL_FROM`.
- * @param {string} input.portRaw - Raw trimmed `CITADEL_PLACEHOLDER_EMAIL_PORT`.
+ * @param {string} input.host - Resolved `VEGA_EMAIL_HOST`.
+ * @param {string} input.from - Resolved `VEGA_EMAIL_FROM`.
+ * @param {string} input.portRaw - Raw trimmed `VEGA_EMAIL_PORT`.
  * @param {number} input.port - Parsed port.
- * @param {string} input.timeoutRaw - Raw trimmed `CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS`.
+ * @param {string} input.timeoutRaw - Raw trimmed `VEGA_EMAIL_TIMEOUT_MS`.
  * @param {number} input.timeoutMs - Parsed timeout.
- * @param {string} input.method - Resolved `CITADEL_PLACEHOLDER_EMAIL_METHOD`.
+ * @param {string} input.method - Resolved `VEGA_EMAIL_METHOD`.
  * @returns {string[]} The offending env var names, empty when all valid.
  */
 function collectInvalid(input: {
@@ -235,19 +235,19 @@ function collectInvalid(input: {
   const invalid: string[] = [];
 
   if (!input.host) {
-    invalid.push('CITADEL_PLACEHOLDER_EMAIL_HOST');
+    invalid.push('VEGA_EMAIL_HOST');
   }
 
   if (!input.from) {
-    invalid.push('CITADEL_PLACEHOLDER_EMAIL_FROM');
+    invalid.push('VEGA_EMAIL_FROM');
   }
 
   if (input.portRaw !== '' && !isPositiveFinite(input.port)) {
-    invalid.push('CITADEL_PLACEHOLDER_EMAIL_PORT');
+    invalid.push('VEGA_EMAIL_PORT');
   }
 
   if (input.timeoutRaw !== '' && !isPositiveFinite(input.timeoutMs)) {
-    invalid.push('CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS');
+    invalid.push('VEGA_EMAIL_TIMEOUT_MS');
   }
 
   invalid.push(...collectMethodInvalid(input.method));

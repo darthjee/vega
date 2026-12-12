@@ -40,7 +40,7 @@ from module-level state: an ambient "current organization" would reopen the leak
 closes and make two tabs in different contexts interfere.
 
 **Remembered context** (`ContextStorage.js`): `localStorage` key
-`citadel_placeholder.context.<userId>`, storing the **organization id only** (or Personal) — no
+`vega.context.<userId>`, storing the **organization id only** (or Personal) — no
 name, role or body, so a stale value is cheap and discloses nothing; every access is wrapped in
 `try`/`catch`, and it is **not** cleared on logout. `entryResolution.js` applies it **at the entry
 point only** (an empty or root hash, after the session's org list loaded; an explicit URL always

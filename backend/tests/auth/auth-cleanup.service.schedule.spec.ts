@@ -16,7 +16,7 @@ describe('AuthCleanupService', () => {
     });
 
     it('uses the hourly default when the env var is blank', () => {
-      cleanup.config.CITADEL_PLACEHOLDER_AUTH_CLEANUP_CRON = '   ';
+      cleanup.config.VEGA_AUTH_CLEANUP_CRON = '   ';
 
       cleanup.service.onModuleInit();
 
@@ -24,7 +24,7 @@ describe('AuthCleanupService', () => {
     });
 
     it('respects a custom cron expression', () => {
-      cleanup.config.CITADEL_PLACEHOLDER_AUTH_CLEANUP_CRON = '*/5 * * * *';
+      cleanup.config.VEGA_AUTH_CLEANUP_CRON = '*/5 * * * *';
 
       cleanup.service.onModuleInit();
 
@@ -32,7 +32,7 @@ describe('AuthCleanupService', () => {
     });
 
     it.each(['off', 'OFF', ' off '])('registers nothing when the env var is %p', (value) => {
-      cleanup.config.CITADEL_PLACEHOLDER_AUTH_CLEANUP_CRON = value;
+      cleanup.config.VEGA_AUTH_CLEANUP_CRON = value;
 
       cleanup.service.onModuleInit();
 

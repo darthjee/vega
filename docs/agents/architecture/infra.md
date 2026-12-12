@@ -1,9 +1,9 @@
 # Architecture — Infra
 
-CircleCI (`.circleci/config.yml`) is Citadel Placeholder's only CI/CD pipeline: it runs tests/lint on every
+CircleCI (`.circleci/config.yml`) is vega's only CI/CD pipeline: it runs tests/lint on every
 push and, on semver tag pushes only, builds/publishes images and triggers the production
 release. This page documents that pipeline's job graph — the "infra" counterpart to
-`architecture/proxy.md`/`frontend.md`/`backend.md`. Citadel Placeholder deploys to Render and doesn't warm
+`architecture/proxy.md`/`frontend.md`/`backend.md`. vega deploys to Render and doesn't warm
 the Navi cache from CI yet (see `docs/agents/cache-warmer.md`).
 
 ## Workflow
@@ -17,23 +17,23 @@ tag, and `skip_if_unchanged` makes even tag builds a no-op when neither `dockerf
 `bin/image.sh` has changed since the last release (see "Shared base Dockerfile" below).
 
 ```
-release-circleci_citadel_placeholder-base(-arm64) ─┬─ backend_tests ──┐
+release-circleci_vega-base(-arm64) ─┬─ backend_tests ──┐
                                         ├─ backend_integration ─┤
                                         └─ backend_checks ─┤
                                           jasmine ─────────┼─ build-and-release ─────────────────┐
                                     frontend-checks ───────┤                                      │
                               proxy_extension_tests ───────┤                                      │
                                                             │                                      │
-        release-production_citadel_placeholder-base(-arm64) ───────────┘                                      │
+        release-production_vega-base(-arm64) ───────────┘                                      │
                                                             ├─ upload_proxy_files ─┬─ upload_extension ──────┐
                                                             │                      └─ copy_proxy_configuration┤
                                                             └─ upload_fe_files ─────────────────────────────┼─ release
-                              release-vite_citadel_placeholder-base(-arm64) ───────────────────────────────────────────┘
+                              release-vite_vega-base(-arm64) ───────────────────────────────────────────┘
 
 backend_tests ─┬─ coverage-final   (side branch off the same jobs, not part of the release chain)
 jasmine ───────┘
 
-release-citadel_placeholder-base(-arm64)  — published for local/dev use; nothing in this workflow requires it
+release-vega-base(-arm64)  — published for local/dev use; nothing in this workflow requires it
 ```
 
 The six boxes feeding `build-and-release`/`upload_proxy_files`/`upload_fe_files`
@@ -79,14 +79,14 @@ it doesn't.
 
 ### Why `build-and-release` requires the production-base release-image jobs
 
-`build-and-release` requires `release-production_citadel_placeholder-base` and
-`release-production_citadel_placeholder-base-arm64` even though its own steps
+`build-and-release` requires `release-production_vega-base` and
+`release-production_vega-base-arm64` even though its own steps
 (`scripts/deploy.sh update_deploy_branch` / `deploy`) never reference the image directly. The
 dependency exists purely to sequence the Docker Hub push ahead of the Render deploy trigger:
-`dockerfiles/production_citadel_placeholder/Dockerfile` is `FROM darthjee/production_citadel_placeholder-base:latest`,
-so Render's build must never fire before the freshly built `production_citadel_placeholder-base:latest` has
+`dockerfiles/production_vega/Dockerfile` is `FROM darthjee/production_vega-base:latest`,
+so Render's build must never fire before the freshly built `production_vega-base:latest` has
 finished pushing — otherwise it could pull a stale image left over from a previous release. Same
-pattern already existed for `upload_fe_files`, which requires `release-vite_citadel_placeholder-base(-arm64)`
+pattern already existed for `upload_fe_files`, which requires `release-vite_vega-base(-arm64)`
 for the equivalent reason on the frontend side.
 
 `release` (the final atomic-swap job) does not need its own direct dependency on the
@@ -94,31 +94,31 @@ production-base jobs — it already requires `build-and-release`, and CircleCI o
 once everything in its `requires` list has finished successfully, so the ordering guarantee
 holds transitively.
 
-`release-citadel_placeholder-base(-arm64)` and `release-circleci_citadel_placeholder-base(-arm64)` don't need a direct
-`build-and-release`/`release` dependency either: `release-circleci_citadel_placeholder-base(-arm64)` is
+`release-vega-base(-arm64)` and `release-circleci_vega-base(-arm64)` don't need a direct
+`build-and-release`/`release` dependency either: `release-circleci_vega-base(-arm64)` is
 already required by `backend_tests`/`backend_integration`/`backend_checks`, all of which run before
 `build-and-release`/`release` in the graph, so they're safely ordered transitively too.
-`release-citadel_placeholder-base(-arm64)` (the dev-only base image) isn't required by anything in this
+`release-vega-base(-arm64)` (the dev-only base image) isn't required by anything in this
 workflow at all — nothing downstream depends on it being fresh.
 
 ## CI jobs
 
 | Job | Image/Executor | Filter | Purpose |
 |-----|-----------------|--------|---------|
-| `backend_tests` | `darthjee/circleci_citadel_placeholder-base:0.1.0` | every push | `yarn_project` instance (`dir: backend`, `script: coverage`, `upload_coverage: true`): backend test suite + coverage; uploads a partial Codacy coverage report afterward (best-effort, non-blocking) |
-| `backend_integration` | `darthjee/circleci_citadel_placeholder-base:0.1.0` + `mysql:9.3.0` service container | every push | Standalone job (not a `yarn_project` instance, since it needs a second image): `setup_project` (`dir: backend`), then `npm run test:integration` — the `*.integration-spec.ts` suite against a throwaway MySQL database (`citadel_placeholder_test`, reached at `127.0.0.1:3306` via the job-level `CITADEL_PLACEHOLDER_TEST_MYSQL_*` env). No wait step (the suite's Jest `globalSetup` retries the connection) and no coverage upload |
-| `backend_checks` | `darthjee/circleci_citadel_placeholder-base:0.1.0` | every push | `yarn_project` instance (`dir: backend`, `script: lint`): backend ESLint |
+| `backend_tests` | `darthjee/circleci_vega-base:0.1.0` | every push | `yarn_project` instance (`dir: backend`, `script: coverage`, `upload_coverage: true`): backend test suite + coverage; uploads a partial Codacy coverage report afterward (best-effort, non-blocking) |
+| `backend_integration` | `darthjee/circleci_vega-base:0.1.0` + `mysql:9.3.0` service container | every push | Standalone job (not a `yarn_project` instance, since it needs a second image): `setup_project` (`dir: backend`), then `npm run test:integration` — the `*.integration-spec.ts` suite against a throwaway MySQL database (`vega_test`, reached at `127.0.0.1:3306` via the job-level `VEGA_TEST_MYSQL_*` env). No wait step (the suite's Jest `globalSetup` retries the connection) and no coverage upload |
+| `backend_checks` | `darthjee/circleci_vega-base:0.1.0` | every push | `yarn_project` instance (`dir: backend`, `script: lint`): backend ESLint |
 | `jasmine` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: coverage`, `upload_coverage: true`): frontend test suite + coverage; uploads a partial Codacy coverage report afterward (best-effort, non-blocking) |
 | `frontend-checks` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: lint`): frontend ESLint |
 | `proxy_extension_tests` | `darthjee/tent-test:0.10.4` | every push | PHPUnit tests for `proxy/extension/` |
-| `coverage-final` | `darthjee/circleci_citadel_placeholder-base:0.1.0` | every push | Finalizes the aggregated Codacy coverage report once `backend_tests`/`jasmine`'s partial uploads land (best-effort, non-blocking) |
+| `coverage-final` | `darthjee/circleci_vega-base:0.1.0` | every push | Finalizes the aggregated Codacy coverage report once `backend_tests`/`jasmine`'s partial uploads land (best-effort, non-blocking) |
 | `release-image` | machine (multi-arch: amd64 + arm64) | every push (no-op unless tag) | Publishes one of the 4 base images to Docker Hub via `bin/image.sh`; instantiated through a single workflow `matrix` (4 images × 2 archs = 8 jobs) — see below |
 | `build-and-release` | machine | tag only | Triggers the Render deploy of the backend (`scripts/deploy.sh`), blocks until it reports "live" |
 | `upload_proxy_files` | `darthjee/tent:0.10.4` | tag only | Uploads Tent proxy runtime to the SSH deploy host's staging dir |
-| `upload_fe_files` | `darthjee/vite_citadel_placeholder-base:0.1.0` | tag only | Builds the Vite frontend, uploads the static output to the staging dir |
+| `upload_fe_files` | `darthjee/vite_vega-base:0.1.0` | tag only | Builds the Vite frontend, uploads the static output to the staging dir |
 | `upload_extension` | `darthjee/tent:0.10.4` | tag only | Uploads the proxy PHP extension (test files stripped) |
 | `copy_proxy_configuration` | `darthjee/tent:0.10.4` | tag only | Uploads prod proxy config + restores host-only state (`locals.php`, `.htaccess`) |
-| `release` | `darthjee/vite_citadel_placeholder-base:0.1.0` | tag only | Atomic swap: only runs once every upload/build job above has succeeded |
+| `release` | `darthjee/vite_vega-base:0.1.0` | tag only | Atomic swap: only runs once every upload/build job above has succeeded |
 
 ### `release-image` instances
 
@@ -131,14 +131,14 @@ step strips the leading `-` from `suffix` before calling `bin/image.sh push <ima
 
 | Instance name | `image` param | Publishes |
 |---------------|----------------|-----------|
-| `release-citadel_placeholder-base(-arm64)` | `citadel_placeholder-base` | Dev backend base image |
-| `release-circleci_citadel_placeholder-base(-arm64)` | `circleci_citadel_placeholder-base` | CI backend base image (used by `backend_tests`/`backend_checks`) |
-| `release-production_citadel_placeholder-base(-arm64)` | `production_citadel_placeholder-base` | Production backend base image (`production_citadel_placeholder` is `FROM` this, by `:latest`) |
-| `release-vite_citadel_placeholder-base(-arm64)` | `vite_citadel_placeholder-base` | Frontend/proxy build base image |
+| `release-vega-base(-arm64)` | `vega-base` | Dev backend base image |
+| `release-circleci_vega-base(-arm64)` | `circleci_vega-base` | CI backend base image (used by `backend_tests`/`backend_checks`) |
+| `release-production_vega-base(-arm64)` | `production_vega-base` | Production backend base image (`production_vega` is `FROM` this, by `:latest`) |
+| `release-vite_vega-base(-arm64)` | `vite_vega-base` | Frontend/proxy build base image |
 
-The backend image family (`citadel_placeholder-base`, `circleci_citadel_placeholder-base`, `production_citadel_placeholder-base`)
+The backend image family (`vega-base`, `circleci_vega-base`, `production_vega-base`)
 is built in CI but **not actually published to Docker Hub** — only the frontend/proxy
-(`vite_citadel_placeholder*`) images are. `bin/image.sh` still runs the `release-image` job for all of them
+(`vite_vega*`) images are. `bin/image.sh` still runs the `release-image` job for all of them
 so the ordering/`requires` machinery stays uniform; see `docs/agents/environment-variables.md`
 for which Docker Hub credentials are actually wired up.
 
@@ -158,10 +158,10 @@ of `bin/image.sh`; the only per-image content left in the Dockerfile is each tar
   `SCRIPTS_IMAGE` (`darthjee/scripts`) and `NODE_IMAGE_VERSION` (used for both `darthjee/node` and
   `darthjee/circleci_node`), so a bump is a one-line edit. The `darthjee/scripts` pin in the leaf
   Dockerfiles is separate and not covered by this.
-- `BUILDER_USER` is `root` for `citadel_placeholder-base` and `vite_citadel_placeholder-base`: `yarn_builder.sh` has to be
+- `BUILDER_USER` is `root` for `vega-base` and `vite_vega-base`: `yarn_builder.sh` has to be
   able to write to the root-owned global yarn cache in the node images, otherwise it finds no new
-  packages and the pre-warmed cache ends up empty. `production_citadel_placeholder-base` and
-  `circleci_citadel_placeholder-base` keep running it as their own user.
+  packages and the pre-warmed cache ends up empty. `production_vega-base` and
+  `circleci_vega-base` keep running it as their own user.
 
 ## CI setup pattern (backend/frontend jobs)
 
@@ -189,16 +189,16 @@ Backend unit/e2e specs (`*.spec.ts`, `*.e2e-spec.ts`; `yarn test`/`yarn coverage
 `backend_tests`) use fakes and need no database. The MySQL-backed `*.integration-spec.ts` suite
 (`yarn test:integration`, `backend_integration` in CI) runs against a throwaway database:
 
-- **docker-compose:** `citadel_placeholder_mysql_test` (`mysql:9.3.0`,
-  `MYSQL_DATABASE=citadel_placeholder_test`, user/password `citadel_placeholder`). Its data dir
+- **docker-compose:** `vega_mysql_test` (`mysql:9.3.0`,
+  `MYSQL_DATABASE=vega_test`, user/password `vega`). Its data dir
   `/var/lib/mysql` is on `tmpfs`, with no volume, no host port and no `env_file`, so each start is
-  empty and dev `.env` values cannot leak in. `citadel_placeholder_tests` links it as `mysql_test`
+  empty and dev `.env` values cannot leak in. `vega_tests` links it as `mysql_test`
   (alongside the dev `mysql` link), `depends_on` it, and sets the
-  `CITADEL_PLACEHOLDER_TEST_MYSQL_*` vars in its own `environment:` so an existing `.env` without
+  `VEGA_TEST_MYSQL_*` vars in its own `environment:` so an existing `.env` without
   them still works:
 
   ```bash
-  docker-compose run --rm citadel_placeholder_tests yarn test:integration
+  docker-compose run --rm vega_tests yarn test:integration
   ```
 
 - **CircleCI:** the same image/env as a service container in `backend_integration`, reached at
@@ -227,21 +227,21 @@ docker-compose run --rm circleci config process .circleci/config.yml   # expande
 
 ## Migrations on production boot
 
-`dockerfiles/production_citadel_placeholder/Dockerfile` sets `dockerfiles/production_citadel_placeholder/entrypoint.sh`
+`dockerfiles/production_vega/Dockerfile` sets `dockerfiles/production_vega/entrypoint.sh`
 as its `ENTRYPOINT`. On container start, the entrypoint runs `yarn migration:run` first and,
 because it's a `set -e` `/bin/sh` script, any migration failure aborts immediately with a
 non-zero exit — `node dist/main.js` (invoked via `exec`, so it replaces the shell as PID 1) never
 runs against a broken/partial schema. This applies only to the production image; the dev/test
-containers (`citadel_placeholder_app`, `citadel_placeholder_tests`) and `make setup` are unchanged and still run
+containers (`vega_app`, `vega_tests`) and `make setup` are unchanged and still run
 migrations manually.
 
 This issue does not add automated migration-revert tooling. If a deploy that included a new
 migration is rolled back, the newer migration's schema changes remain in the database — reverting
 them requires manually running `yarn migration:revert` (e.g. via a one-off shell against the
-running container, or a local connection using the deploy's `CITADEL_PLACEHOLDER_MYSQL_*` values).
+running container, or a local connection using the deploy's `VEGA_MYSQL_*` values).
 
 ## No Navi warm-up job yet
 
-Citadel Placeholder's `.circleci/config.yml` has no job that
+vega's `.circleci/config.yml` has no job that
 pings or warms the Navi cache server after a release — see `docs/agents/cache-warmer.md` for the
 current state and `docs/agents/issues/` for tracked work wiring it in.

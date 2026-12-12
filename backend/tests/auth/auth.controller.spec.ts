@@ -66,14 +66,14 @@ describe('AuthController', () => {
   }
 
   describe('access-token cookie maxAge', () => {
-    describe('when CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS is unset', () => {
+    describe('when VEGA_ACCESS_TOKEN_TTL_MS is unset', () => {
       it('defaults to 900000ms (15 minutes)', async () => {
         const configService = defaultConfigService();
         const controller = buildController({ configService });
 
         await controller.login({ username: 'darthjee', password: 'my-password' }, res as unknown as Response);
 
-        expect(configService.get).toHaveBeenCalledWith('CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS', 900000);
+        expect(configService.get).toHaveBeenCalledWith('VEGA_ACCESS_TOKEN_TTL_MS', 900000);
         expect(res.cookie).toHaveBeenCalledWith(
           'access_token',
           'signed-access-token',
@@ -82,7 +82,7 @@ describe('AuthController', () => {
       });
     });
 
-    describe('when CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS is set', () => {
+    describe('when VEGA_ACCESS_TOKEN_TTL_MS is set', () => {
       it('uses the configured value', async () => {
         const configService = { get: jest.fn().mockReturnValue(3_600_000) };
         const controller = buildController({ configService });

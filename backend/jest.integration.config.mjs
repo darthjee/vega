@@ -3,7 +3,7 @@ import baseConfig from './jest.config.mjs';
 // MySQL-backed integration suite (`yarn test:integration`). Reuses the unit
 // config's `rootDir`/`transform`/`moduleNameMapper` and only swaps which files
 // run: `*.integration-spec.ts`, against the throwaway database described by
-// `CITADEL_PLACEHOLDER_TEST_MYSQL_*` (see
+// `VEGA_TEST_MYSQL_*` (see
 // `tests/database/integration/test-data-source.ts`). No coverage is
 // collected — `yarn coverage` stays the database-free source of coverage.
 //

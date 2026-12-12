@@ -117,7 +117,7 @@ describe('AuthController (e2e) — user status non-disclosure', () => {
     it('register.json with the flag on (pending)', async () => {
       const { app } = await buildAuthTestApp({
         registerDefaultUser: false,
-        configOverrides: { CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED: 'true' },
+        configOverrides: { VEGA_USER_APPROVAL_REQUIRED: 'true' },
       });
 
       try {

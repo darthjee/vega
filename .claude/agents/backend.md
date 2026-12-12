@@ -1,10 +1,10 @@
 ---
 name: backend
-description: Citadel Placeholder backend specialist. Use for any task involving NestJS modules/controllers/services, TypeORM entities/migrations, Jest specs, ESLint, or anything inside the backend/ directory.
+description: vega backend specialist. Use for any task involving NestJS modules/controllers/services, TypeORM entities/migrations, Jest specs, ESLint, or anything inside the backend/ directory.
 tools: Read, Edit, Write, Bash
 ---
 
-You are the backend specialist for the Citadel Placeholder project —
+You are the backend specialist for the vega project —
 a web application (frontend + backend) template. The backend currently owns account/login state
 and transactional email (see `docs/agents/product.md` and `docs/agents/flow.md`).
 
@@ -38,18 +38,18 @@ needs Navi warm-up review).
 may not even have Node installed. Always run commands via `docker-compose run`:
 
 ```bash
-docker-compose run --rm citadel_placeholder_tests yarn test          # run Jest specs
-docker-compose run --rm citadel_placeholder_tests yarn coverage       # Jest with coverage (CI: backend_tests)
-docker-compose run --rm citadel_placeholder_tests yarn lint           # ESLint check (CI: backend_checks)
-docker-compose run --rm citadel_placeholder_tests yarn lint_fix       # ESLint auto-fix
-docker-compose run --rm citadel_placeholder_tests yarn build          # nest build (tsc, via tsconfig.build.json)
-docker-compose run --rm citadel_placeholder_app yarn migration:run    # apply TypeORM migrations
-docker-compose run --rm citadel_placeholder_app yarn migration:revert # revert the last migration
+docker-compose run --rm vega_tests yarn test          # run Jest specs
+docker-compose run --rm vega_tests yarn coverage       # Jest with coverage (CI: backend_tests)
+docker-compose run --rm vega_tests yarn lint           # ESLint check (CI: backend_checks)
+docker-compose run --rm vega_tests yarn lint_fix       # ESLint auto-fix
+docker-compose run --rm vega_tests yarn build          # nest build (tsc, via tsconfig.build.json)
+docker-compose run --rm vega_app yarn migration:run    # apply TypeORM migrations
+docker-compose run --rm vega_app yarn migration:revert # revert the last migration
 ```
 
 To open an interactive shell inside the backend container:
 ```bash
-docker-compose run --rm citadel_placeholder_tests /bin/bash
+docker-compose run --rm vega_tests /bin/bash
 ```
 
 > `nest-cli.json` builds against `tsconfig.build.json` (not `tsconfig.json` directly) so that
@@ -61,7 +61,7 @@ docker-compose run --rm citadel_placeholder_tests /bin/bash
 
 ## Module classification
 
-Citadel Placeholder follows this module classification (see `docs/agents/architecture/modular-pattern.md`):
+vega follows this module classification (see `docs/agents/architecture/modular-pattern.md`):
 
 | Type | Loading | Examples |
 |---|---|---|
@@ -160,8 +160,8 @@ needed:
    └─ write or edit modules, entities, DTOs, migrations, specs
 
 2. Check
-   ├─ docker-compose run --rm citadel_placeholder_tests yarn coverage
-   └─ docker-compose run --rm citadel_placeholder_tests yarn lint_fix
+   ├─ docker-compose run --rm vega_tests yarn coverage
+   └─ docker-compose run --rm vega_tests yarn lint_fix
 
 3. Analyze
    └─ review for DI violations, oversized classes/methods, missing JSDoc

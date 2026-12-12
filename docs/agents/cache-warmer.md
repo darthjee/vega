@@ -1,15 +1,15 @@
 # Cache Warmer
 
-Citadel Placeholder uses [Navi](https://github.com/darthjee/navi) to warm the Tent proxy cache after each
+vega uses [Navi](https://github.com/darthjee/navi) to warm the Tent proxy cache after each
 production release. See
 [`external/HOW_TO_USE_NAVI.md`](external/HOW_TO_USE_NAVI.md) for the full Navi config-format
 reference (fields, pagination, splitting config via `include:`/`namespace:`) — those mechanics
 aren't repeated here.
 
-## Citadel Placeholder is mostly not cacheable through Navi
+## vega is mostly not cacheable through Navi
 
 Navi only warms **public, identical-for-everyone**
-responses. Citadel Placeholder is multi-tenant — most application endpoints are expected to return data scoped to
+responses. vega is multi-tenant — most application endpoints are expected to return data scoped to
 the requesting user, not a shared public response. Default
 assumption for any new endpoint: **it does not belong in Navi's warm-up config.** Only add one
 if it's genuinely public and unauthenticated (e.g. a possible future public status page), i.e.
@@ -41,7 +41,7 @@ sections via a top-level `include:` list. Currently only one file is included:
   any future resource file.
 
 There is no `issues.yml` or similar resource file yet — the issues API doesn't exist. When one
-is eventually warranted (for the narrow slice of Citadel Placeholder's surface that's genuinely public), add
+is eventually warranted (for the narrow slice of vega's surface that's genuinely public), add
 it to `include:` here and declare `namespace: $NAVI_NAMEPACE` at its top, matching `clients.yml`'s
 convention.
 
@@ -73,18 +73,18 @@ it, retrying while the server responds `502`.
 
 Namespace resolution: every included resource file declares `namespace: $NAVI_NAMEPACE`. In CI,
 `infra`'s `warm-up-cache` job computes
-`NAVI_NAMEPACE="${CITADEL_PLACEHOLDER_NAMESPACE}-${CIRCLE_WORKFLOW_WORKSPACE_ID}"` before invoking
-`navi-client`, so each build gets its own namespace slice. `$CITADEL_PLACEHOLDER_NAMESPACE`, `$NAVI_URL`,
+`NAVI_NAMEPACE="${VEGA_NAMESPACE}-${CIRCLE_WORKFLOW_WORKSPACE_ID}"` before invoking
+`navi-client`, so each build gets its own namespace slice. `$VEGA_NAMESPACE`, `$NAVI_URL`,
 and `$NAVI_API_TOKEN` must be set in the CircleCI project settings (Project Settings →
-Environment Variables), the same convention used for `$CITADEL_PLACEHOLDER_PRODUCTION_URL`.
+Environment Variables), the same convention used for `$VEGA_PRODUCTION_URL`.
 
 ## Local testing (Docker Compose)
 
 ```bash
-docker-compose up citadel_placeholder_navi
+docker-compose up vega_navi
 ```
 
 The Navi web UI will be available at <http://localhost:3100> while the container is running.
-`CITADEL_PLACEHOLDER_PRODUCTION_URL` defaults to `http://localhost:3000` in `.env.dev.sample`.
+`VEGA_PRODUCTION_URL` defaults to `http://localhost:3000` in `.env.dev.sample`.
 `NAVI_NAMEPACE` doesn't need to be set manually for local dev — it defaults to `default`,
 matching Navi's own "absent `namespace:` falls back to `default`" convention.

@@ -136,7 +136,7 @@ describe('AuthorizationRequestService', () => {
       }
 
       function mockCountAtLimit(field: 'requestIp' | 'username'): void {
-        mockConfig({ CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_LIMIT: 5 });
+        mockConfig({ VEGA_AUTHORIZATION_REQUEST_CREATE_LIMIT: 5 });
         ctx.authorizationRequestRepository.count.mockImplementation(async ({ where }: { where: Record<string, unknown> }) =>
           (where[field] ? 5 : 0),
         );
@@ -189,7 +189,7 @@ describe('AuthorizationRequestService', () => {
 
       describe('when neither count is at the limit', () => {
         beforeEach(() => {
-          mockConfig({ CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_LIMIT: 5 });
+          mockConfig({ VEGA_AUTHORIZATION_REQUEST_CREATE_LIMIT: 5 });
           ctx.authorizationRequestRepository.count.mockResolvedValue(4);
         });
 
@@ -217,7 +217,7 @@ describe('AuthorizationRequestService', () => {
       beforeEach(() => {
         ctx.userRepository.findOneBy.mockResolvedValue(user);
         ctx.configService.get.mockImplementation((key: string) =>
-          key === 'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER' ? 2 : undefined,
+          key === 'VEGA_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER' ? 2 : undefined,
         );
       });
 

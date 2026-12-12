@@ -1,21 +1,20 @@
 ARG BASE_VERSION=latest
 FROM darthjee/scripts:0.16.0 as scripts
-FROM darthjee/citadel_placeholder-base:${BASE_VERSION} as base
-
-COPY --chown=node:node \
-  ./backend/package.json backend/yarn.lock \
-  /home/node/app/
+FROM darthjee/production_vega-base:${BASE_VERSION} as base
 
 ######################################
 
 FROM base as builder
 
+COPY --chown=node:node ./backend/ /home/node/app/
+
 ENV HOME_DIR /home/node
 
-USER root
+USER node
 COPY --chown=node:node --from=scripts /home/scripts/builder/yarn_builder.sh /usr/local/sbin/yarn_builder.sh
 RUN /bin/bash yarn_builder.sh
-USER node
+RUN yarn build
+RUN rm -rf tests
 
 #######################
 # FINAL IMAGE
@@ -23,5 +22,12 @@ FROM base
 ENV HOME_DIR /home/node
 
 COPY --chown=node:node --from=builder /home/node/yarn/new/ /usr/local/share/.cache/yarn/v6/
+COPY --chown=node:node --from=builder /home/node/app/ /home/node/app/
 
 USER node
+
+RUN yarn install --production
+
+COPY --chown=node:node ./dockerfiles/production_vega/entrypoint.sh /home/node/app/entrypoint.sh
+
+ENTRYPOINT ["/home/node/app/entrypoint.sh"]

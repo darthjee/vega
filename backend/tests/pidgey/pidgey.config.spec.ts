@@ -9,11 +9,11 @@ function mailConfig(overrides: Partial<MailConfig> = {}): MailConfig {
   return { enabled: true, from: '', transport: null, method: 'pidgey', ...overrides };
 }
 
-const BASE_URL = 'CITADEL_PLACEHOLDER_PIDGEY_BASE_URL';
-const TOKEN = 'CITADEL_PLACEHOLDER_PIDGEY_TOKEN';
-const TIMEOUT = 'CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS';
-const RETRIES = 'CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES';
-const INTEGRATION = 'CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION';
+const BASE_URL = 'VEGA_PIDGEY_BASE_URL';
+const TOKEN = 'VEGA_PIDGEY_TOKEN';
+const TIMEOUT = 'VEGA_PIDGEY_TIMEOUT_MS';
+const RETRIES = 'VEGA_PIDGEY_MAX_RETRIES';
+const INTEGRATION = 'VEGA_PIDGEY_INTEGRATION';
 
 const valid: Record<string, string> = {
   [BASE_URL]: 'https://pidgey.example.com',
@@ -35,7 +35,7 @@ describe('buildPidgeyConfig', () => {
       expect(buildPidgeyConfig(configService as never, mail)).toBeNull();
       const keys = configService.get.mock.calls.map(([key]) => key);
 
-      expect(keys.filter((key) => key.startsWith('CITADEL_PLACEHOLDER_PIDGEY_'))).toEqual([]);
+      expect(keys.filter((key) => key.startsWith('VEGA_PIDGEY_'))).toEqual([]);
       expect(keys).not.toContain(INTEGRATION);
     });
   });
@@ -43,7 +43,7 @@ describe('buildPidgeyConfig', () => {
   describe('when Pidgey is enabled', () => {
     it('requires only PIDGEY_BASE_URL and PIDGEY_TOKEN', () => {
       expect(() => build({})).toThrow(
-        'mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: '
+        'mail: VEGA_EMAILS_ENABLED is true but the following are missing/invalid: '
           + `${BASE_URL}, ${TOKEN}`,
       );
     });
@@ -103,7 +103,7 @@ describe('buildPidgeyConfig', () => {
 
     it('names both the base URL and the token when both are missing', () => {
       expect(() => build({})).toThrow(
-        `mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: ${BASE_URL}, ${TOKEN}`,
+        `mail: VEGA_EMAILS_ENABLED is true but the following are missing/invalid: ${BASE_URL}, ${TOKEN}`,
       );
     });
 

@@ -19,11 +19,11 @@ import { DataSource, DataSourceOptions } from 'typeorm';
  */
 export const dataSourceOptions: DataSourceOptions = {
   type: 'mysql',
-  host: process.env.CITADEL_PLACEHOLDER_MYSQL_HOST,
-  port: Number(process.env.CITADEL_PLACEHOLDER_MYSQL_PORT ?? 3306),
-  username: process.env.CITADEL_PLACEHOLDER_MYSQL_USER,
-  password: process.env.CITADEL_PLACEHOLDER_MYSQL_PASSWORD,
-  database: process.env.CITADEL_PLACEHOLDER_MYSQL_NAME,
+  host: process.env.VEGA_MYSQL_HOST,
+  port: Number(process.env.VEGA_MYSQL_PORT ?? 3306),
+  username: process.env.VEGA_MYSQL_USER,
+  password: process.env.VEGA_MYSQL_PASSWORD,
+  database: process.env.VEGA_MYSQL_NAME,
   poolSize: 5,
   entities: ['dist/**/*.entity.js'],
   // Only timestamp-prefixed files are migrations; `helpers.ts` (shared, non-migration exports) must not be loaded.

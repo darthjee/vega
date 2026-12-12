@@ -1,6 +1,6 @@
 # Product Definitions
 
-**Status: stub.** Citadel Placeholder is a template for a web application (NestJS backend + React/Vite
+**Status: stub.** vega is a template for a web application (NestJS backend + React/Vite
 frontend). Only the generic, template-level decisions are recorded below; each project derived
 from this template fills in its own product definitions. This file is the canonical place for
 the `product-owner`, `data-access`, and `security` agents to check "is this decided yet?" —
@@ -8,13 +8,13 @@ anything not listed here should be treated as undecided and flagged.
 
 ## What's already decided (template-level)
 
-- **Accounts and login**: users log into Citadel Placeholder itself with username/password, backed by a JWT
+- **Accounts and login**: users log into vega itself with username/password, backed by a JWT
   `access_token` cookie and a rotating refresh token, either directly or by having an
   already-logged-in device approve the login through the device-authorization flow (see
   [Auth](modules/auth.md) and [Flow](flow.md)).
 - **User approval**: every account carries a status, `pending`, `approved` or `denied`, and
   **only `approved` accounts are authenticated**. Admin approval of new self-registrations is
-  optional (`CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED`, off by default); it only decides the
+  optional (`VEGA_USER_APPROVAL_REQUIRED`, off by default); it only decides the
   status a new registration starts with. Admins review accounts from the admin users page: they
   approve `pending` accounts and deny any account except their own (**admins may deny other
   admins**; only self-deny is refused). `denied` is final: un-deny is **rejected** as a
@@ -25,10 +25,10 @@ anything not listed here should be treated as undecided and flagged.
 - **Transactional email**: sent through the always-on [Mail](modules/mail.md) module (disabled
   by default; log-and-skip).
 - **Env vars for the framework**: simple env-driven config, read once at boot (no hidden env
-  reads inside classes) — `CITADEL_PLACEHOLDER_SECRET_KEY` (session/cookie signing), `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS`
+  reads inside classes) — `VEGA_SECRET_KEY` (session/cookie signing), `VEGA_ALLOWED_ORIGINS`
   (CORS allowlist, falling back to `FRONTEND_BASE_URL`'s origin — format and production wildcard
   rule in [Environment Variables](environment-variables.md)),
-  `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` (new registrations start `pending` when exactly
+  `VEGA_USER_APPROVAL_REQUIRED` (new registrations start `pending` when exactly
   `true`), `NODE_ENV`/`DEBUG`.
 - **User-or-organization ownership**: domain data may be owned by a single user (personal) or by
   an organization. Organizations are optional (registration creates none); any approved user may

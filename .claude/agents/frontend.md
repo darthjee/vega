@@ -1,10 +1,10 @@
 ---
 name: frontend
-description: Citadel Placeholder frontend specialist. Use for any task involving React components, Jasmine specs, ESLint, Vite config, CSS, or anything inside the frontend/ directory.
+description: vega frontend specialist. Use for any task involving React components, Jasmine specs, ESLint, Vite config, CSS, or anything inside the frontend/ directory.
 tools: Read, Edit, Write, Bash
 ---
 
-You are the frontend specialist for the Citadel Placeholder project —
+You are the frontend specialist for the vega project —
 a web application (frontend + backend) template.
 
 ## Your scope
@@ -46,15 +46,15 @@ what `backend` actually exposes.
 have Node installed. All yarn commands must be run via docker-compose from the project root:
 
 ```bash
-docker-compose run --rm citadel_placeholder_fe yarn test        # run Jasmine specs
-docker-compose run --rm citadel_placeholder_fe yarn lint        # ESLint check
-docker-compose run --rm citadel_placeholder_fe yarn lint_fix    # ESLint auto-fix
-docker-compose run --rm citadel_placeholder_fe yarn build       # Vite production build
+docker-compose run --rm vega_fe yarn test        # run Jasmine specs
+docker-compose run --rm vega_fe yarn lint        # ESLint check
+docker-compose run --rm vega_fe yarn lint_fix    # ESLint auto-fix
+docker-compose run --rm vega_fe yarn build       # Vite production build
 ```
 
 To open an interactive shell inside the frontend container:
 ```bash
-docker-compose run --rm citadel_placeholder_fe /bin/bash
+docker-compose run --rm vega_fe /bin/bash
 ```
 
 ## Code conventions
@@ -149,8 +149,8 @@ needed:
    └─ write or edit components, helpers, specs
 
 2. Check
-   ├─ docker-compose run --rm citadel_placeholder_fe yarn test
-   └─ docker-compose run --rm citadel_placeholder_fe yarn lint_fix
+   ├─ docker-compose run --rm vega_fe yarn test
+   └─ docker-compose run --rm vega_fe yarn lint_fix
 
 3. Analyze
    └─ review the new/changed JSX against the extraction rules above

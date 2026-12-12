@@ -108,9 +108,9 @@ describe('AccountEditAbuseGuardService', () => {
       });
     });
 
-    it('respects a configured CITADEL_PLACEHOLDER_ACCOUNT_EDIT_MAX_ATTEMPTS override', async () => {
+    it('respects a configured VEGA_ACCOUNT_EDIT_MAX_ATTEMPTS override', async () => {
       configService.get.mockImplementation((key: string) =>
-        (key === 'CITADEL_PLACEHOLDER_ACCOUNT_EDIT_MAX_ATTEMPTS' ? 2 : undefined),
+        (key === 'VEGA_ACCOUNT_EDIT_MAX_ATTEMPTS' ? 2 : undefined),
       );
       accountEditLockoutRepository.findOne.mockResolvedValue({
         id: 10,

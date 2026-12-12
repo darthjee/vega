@@ -2,5 +2,5 @@
 set -euo pipefail
 set -x
 
-docker-compose run --rm citadel_placeholder_fe yarn coverage
-docker-compose run --rm citadel_placeholder_fe yarn lint
+docker-compose run --rm vega_fe yarn coverage
+docker-compose run --rm vega_fe yarn lint

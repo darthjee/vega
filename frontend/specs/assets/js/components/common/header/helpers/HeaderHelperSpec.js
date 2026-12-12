@@ -171,7 +171,7 @@ describe('HeaderHelper', () => {
     ));
 
     it('keeps the brand', () => {
-      expect(pendingMarkup(false)).toContain('Citadel Placeholder');
+      expect(pendingMarkup(false)).toContain('vega');
     });
 
     it('renders no login links', () => {

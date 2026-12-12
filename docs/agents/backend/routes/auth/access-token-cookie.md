@@ -10,7 +10,7 @@ set with:
 - `httpOnly: true` — not accessible via JavaScript
 - `secure: true` — only sent over HTTPS
 - `sameSite: 'strict'` — not sent on cross-site requests
-- `maxAge`: `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS` (default 15 minutes when unset — matches JWT expiry;
+- `maxAge`: `VEGA_ACCESS_TOKEN_TTL_MS` (default 15 minutes when unset — matches JWT expiry;
   see `docs/agents/environment-variables.md`)
 
 The token is never returned in the response body — only the `refreshToken`

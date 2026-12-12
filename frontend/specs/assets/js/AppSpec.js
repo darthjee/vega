@@ -10,7 +10,7 @@ describe('App', () => {
   it('renders the header', () => {
     const page = renderedOutput(React.createElement(App));
 
-    expect(page.contains('Citadel Placeholder')).withContext('header').toBeTrue();
+    expect(page.contains('vega')).withContext('header').toBeTrue();
   });
 
   it('renders the home page by default', () => {

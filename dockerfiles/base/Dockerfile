@@ -1,5 +1,5 @@
 # Shared, parameterised Dockerfile for all the *-base images:
-#   citadel_placeholder-base, vite_citadel_placeholder-base, production_citadel_placeholder-base, circleci_citadel_placeholder-base
+#   vega-base, vite_vega-base, production_vega-base, circleci_vega-base
 #
 # Each image is selected with `docker build --target <image>` and the per-image
 # build args are supplied by bin/image.sh (see the `build_args` function there).
@@ -40,7 +40,7 @@ ARG SOURCE_DIR
 # (/usr/local/share/.cache/yarn/v6, owned by root in the node images), otherwise
 # yarn_builder.sh finds no "new" packages and the pre-warmed cache ends up empty.
 # bin/image.sh sets it to root for the node images that are meant to be warmed
-# (citadel_placeholder-base, vite_citadel_placeholder-base) and to $USER_NAME for the others.
+# (vega-base, vite_vega-base) and to $USER_NAME for the others.
 ARG BUILDER_USER
 
 ENV HOME_DIR=$HOME_DIR
@@ -74,7 +74,7 @@ USER $USER_NAME
 # An exec-form CMD cannot be parameterised by an ARG without going through
 # `sh -c`, so each image keeps its own CMD in a thin target.
 
-FROM final AS citadel_placeholder-base
+FROM final AS vega-base
 
 # The dev container mounts ./backend over /home/node/app at runtime (see
 # docker-compose.yml), so there's no compiled TS source at image-build time —
@@ -82,12 +82,12 @@ FROM final AS citadel_placeholder-base
 # compiled Nest entrypoint.
 CMD ["sh", "-c", "yarn build && node dist/main.js"]
 
-FROM final AS vite_citadel_placeholder-base
+FROM final AS vite_vega-base
 
 CMD ["npm", "run", "server"]
 
-FROM final AS production_citadel_placeholder-base
+FROM final AS production_vega-base
 
 CMD ["node", "dist/main.js"]
 
-FROM final AS circleci_citadel_placeholder-base
+FROM final AS circleci_vega-base

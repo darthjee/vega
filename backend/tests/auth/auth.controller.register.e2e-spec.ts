@@ -55,7 +55,7 @@ describe('AuthController (e2e)', () => {
 });
 
 describe('AuthController (e2e) — registration status', () => {
-  const FLAG = 'CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED';
+  const FLAG = 'VEGA_USER_APPROVAL_REQUIRED';
   let current: BuildAuthTestAppResult;
 
   async function build(flag: string): Promise<BuildAuthTestAppResult> {

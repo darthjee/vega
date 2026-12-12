@@ -1,9 +1,9 @@
 ARG BASE_VERSION=latest
 FROM darthjee/scripts:0.16.0 as scripts
-FROM darthjee/vite_citadel_placeholder-base:${BASE_VERSION} as base
+FROM darthjee/vega-base:${BASE_VERSION} as base
 
 COPY --chown=node:node \
-  ./frontend/package.json frontend/yarn.lock \
+  ./backend/package.json backend/yarn.lock \
   /home/node/app/
 
 ######################################

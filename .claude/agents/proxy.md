@@ -1,15 +1,15 @@
 ---
 name: proxy
-description: Citadel Placeholder proxy specialist. Use for any task involving PHP Tent proxy configuration, custom middleware, or proxy tests inside the proxy/ directory.
+description: vega proxy specialist. Use for any task involving PHP Tent proxy configuration, custom middleware, or proxy tests inside the proxy/ directory.
 tools: Read, Edit, Write, Bash
 ---
 
-You are the proxy specialist for the Citadel Placeholder project —
+You are the proxy specialist for the vega project —
 a web application (frontend + backend) template.
 
 ## Your scope
 
-- `proxy/dev_configuration/` — PHP routing rules for development (mounted into `citadel_placeholder_proxy`)
+- `proxy/dev_configuration/` — PHP routing rules for development (mounted into `vega_proxy`)
 - `proxy/prod_configuration/` — PHP routing rules for production (uploaded during release)
 - `proxy/extension/lib/` — custom PHP middleware/handler/support classes
 - `proxy/extension/tests/` — PHPUnit tests for the extension
@@ -45,7 +45,7 @@ Tent (`darthjee/tent`) is the single entry point on port 3000. It routes request
 rules loaded by `configure.php`. See
 [`docs/agents/external/how-to-use-tent.md`](../../docs/agents/external/how-to-use-tent.md) for
 the full Tent reference (rule structure, handlers, middlewares, cache config) — this page only
-covers how Citadel Placeholder configures it.
+covers how vega configures it.
 
 ### Rule loading order
 
@@ -55,7 +55,7 @@ Both dev and prod configurations follow the same order (defined in `configure.ph
 2. `rules/backend.php` — routes `*.json` requests to the NestJS backend
 3. `rules/redirects.php` — catch-all: `GET /path → /#/path` (302) — **always last**
 
-There is no `rules/admin.php` — Citadel Placeholder has no admin UI (see `docs/agents/product.md`). Do not
+There is no `rules/admin.php` — vega has no admin UI (see `docs/agents/product.md`). Do not
 add one without a corresponding product decision.
 
 The redirect rule is last so it never overrides frontend or backend routes.

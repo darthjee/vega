@@ -3,7 +3,7 @@ import { LazyModuleLoader, ModuleRef } from '@nestjs/core';
 
 /**
  * Thin wrapper around Nest's built-in `LazyModuleLoader`, documenting
- * Citadel Placeholder's module classification (see
+ * vega's module classification (see
  * `docs/agents/architecture/modular-pattern.md`):
  *
  * | Type      | Loading                  | Examples                                          |

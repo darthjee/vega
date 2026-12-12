@@ -24,7 +24,7 @@ import { PidgeyModule } from './pidgey/pidgey.module.js';
 import { TodoModule } from './todo/todo.module.js';
 
 // Default access-token lifetime (15 minutes, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS` is unset — must match
+// `VEGA_ACCESS_TOKEN_TTL_MS` is unset — must match
 // `auth/auth-response.ts`'s default so the cookie's `maxAge` always
 // tracks the signed JWT's actual expiry.
 //
@@ -35,19 +35,19 @@ import { TodoModule } from './todo/todo.module.js';
 export const DEFAULT_ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
 
 /**
- * Builds `JwtModule`'s `signOptions` from `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS`
+ * Builds `JwtModule`'s `signOptions` from `VEGA_ACCESS_TOKEN_TTL_MS`
  * (milliseconds; same env var and default as the access-token cookie's
  * `maxAge` in `auth/auth-response.ts`). Exported standalone, separate
  * from the `useFactory` inline below, so its millisecond-to-second
  * conversion is unit-testable without booting the full `AppModule` (which
  * would otherwise require a live database).
- * @param {ConfigService} configService - Supplies `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS`.
+ * @param {ConfigService} configService - Supplies `VEGA_ACCESS_TOKEN_TTL_MS`.
  * @returns {{ expiresIn: number }} `jsonwebtoken`'s `signOptions`, with
  *   `expiresIn` in seconds — `jsonwebtoken` treats a numeric `expiresIn` as
  *   seconds, not milliseconds (`node_modules/jsonwebtoken/lib/timespan.js`).
  */
 export function buildJwtSignOptions(configService: ConfigService): { expiresIn: number } {
-  const ttlMs = configService.get<number>('CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS', DEFAULT_ACCESS_TOKEN_TTL_MS);
+  const ttlMs = configService.get<number>('VEGA_ACCESS_TOKEN_TTL_MS', DEFAULT_ACCESS_TOKEN_TTL_MS);
   return { expiresIn: Math.floor(ttlMs / 1000) };
 }
 
@@ -107,11 +107,11 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         type: 'mysql' as const,
-        host: configService.get<string>('CITADEL_PLACEHOLDER_MYSQL_HOST'),
-        port: configService.get<number>('CITADEL_PLACEHOLDER_MYSQL_PORT', 3306),
-        username: configService.get<string>('CITADEL_PLACEHOLDER_MYSQL_USER'),
-        password: configService.get<string>('CITADEL_PLACEHOLDER_MYSQL_PASSWORD'),
-        database: configService.get<string>('CITADEL_PLACEHOLDER_MYSQL_NAME'),
+        host: configService.get<string>('VEGA_MYSQL_HOST'),
+        port: configService.get<number>('VEGA_MYSQL_PORT', 3306),
+        username: configService.get<string>('VEGA_MYSQL_USER'),
+        password: configService.get<string>('VEGA_MYSQL_PASSWORD'),
+        database: configService.get<string>('VEGA_MYSQL_NAME'),
         autoLoadEntities: true,
         synchronize: false,
         poolSize: 5,

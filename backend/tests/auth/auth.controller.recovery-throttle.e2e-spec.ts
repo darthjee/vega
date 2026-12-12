@@ -18,8 +18,8 @@ describe('AuthController (e2e) — recover.json throttling', () => {
   beforeEach(async () => {
     ctx = await buildAuthTestApp({
       configOverrides: {
-        CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_LIMIT: String(LIMIT),
-        CITADEL_PLACEHOLDER_TRUSTED_PROXY_HOPS: '1',
+        VEGA_PASSWORD_RECOVERY_LIMIT: String(LIMIT),
+        VEGA_TRUSTED_PROXY_HOPS: '1',
       },
     });
     app = ctx.app;

@@ -1,14 +1,14 @@
-# citadel
+# vega
 
 A template for web applications (NestJS backend + React frontend)
 
-[![Build Status](https://circleci.com/gh/darthjee/citadel.svg?style=shield)](https://circleci.com/gh/darthjee/citadel)
-[![Codacy Badge](https://app.codacy.com/project/badge/Grade/ace1d589a25b47c58ea5e17ebe145941)](https://app.codacy.com/gh/darthjee/citadel/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
-[![Codacy Badge](https://app.codacy.com/project/badge/Coverage/ace1d589a25b47c58ea5e17ebe145941)](https://app.codacy.com/gh/darthjee/citadel/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_coverage)
+[![Build Status](https://circleci.com/gh/darthjee/vega.svg?style=shield)](https://circleci.com/gh/darthjee/vega)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/ace1d589a25b47c58ea5e17ebe145941)](https://app.codacy.com/gh/darthjee/vega/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
+[![Codacy Badge](https://app.codacy.com/project/badge/Coverage/ace1d589a25b47c58ea5e17ebe145941)](https://app.codacy.com/gh/darthjee/vega/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_coverage)
 
-**Current Version:** [0.3.3](https://github.com/darthjee/citadel/releases/tag/0.3.3)
+**Current Version:** [0.3.3](https://github.com/darthjee/vega/releases/tag/0.3.3)
 
-**Next Release:** [0.3.4](https://github.com/darthjee/citadel/compare/0.3.3...main)
+**Next Release:** [0.3.4](https://github.com/darthjee/vega/compare/0.3.3...main)
 
 ## About
 
@@ -54,7 +54,7 @@ to each project.
 ## Project Structure
 
 ```
-citadel/
+vega/
 ├── backend/              # NestJS/TypeORM backend — Auth and Mail modules
 ├── frontend/             # React + Vite frontend — login modal + auth flow
 ├── proxy/                # PHP proxy (darthjee/tent) configuration and extensions
@@ -90,8 +90,8 @@ project.
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/darthjee/citadel.git
-   cd citadel
+   git clone https://github.com/darthjee/vega.git
+   cd vega
    ```
 
 2. Create the `.env` file and run database migrations:
@@ -133,7 +133,7 @@ yarn coverage    # generate coverage with c8
 yarn lint        # lint source and specs
 ```
 
-Frontend tests (from `frontend/`, or via `docker-compose run citadel_fe`):
+Frontend tests (from `frontend/`, or via `docker-compose run vega_fe`):
 ```bash
 yarn test        # run Jasmine specs
 yarn coverage    # generate coverage with c8

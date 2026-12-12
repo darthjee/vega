@@ -77,8 +77,8 @@ describe('AuthorizationRequestController (e2e)', () => {
 
       beforeEach(async () => {
         ({ app: capApp, authorizationRequestRepo: capRepo } = await buildTestApp({
-          CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_LIMIT: '100',
-          CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER: '2',
+          VEGA_AUTHORIZATION_REQUEST_CREATE_LIMIT: '100',
+          VEGA_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER: '2',
         }));
       });
 

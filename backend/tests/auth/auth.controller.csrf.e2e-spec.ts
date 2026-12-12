@@ -95,12 +95,12 @@ describe('AuthController CSRF protection (e2e)', () => {
     });
   });
 
-  describe('with CITADEL_PLACEHOLDER_ALLOWED_ORIGINS set', () => {
+  describe('with VEGA_ALLOWED_ORIGINS set', () => {
     let app: INestApplication;
 
     beforeEach(async () => {
       ({ app } = await buildAuthTestApp({
-        configOverrides: { CITADEL_PLACEHOLDER_ALLOWED_ORIGINS: TRUSTED_ORIGIN },
+        configOverrides: { VEGA_ALLOWED_ORIGINS: TRUSTED_ORIGIN },
       }));
     });
 

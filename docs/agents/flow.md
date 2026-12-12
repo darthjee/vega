@@ -2,7 +2,7 @@
 
 ## Status
 
-Stub. Citadel Placeholder is a template: only the generic login flow is implemented. Each project derived
+Stub. vega is a template: only the generic login flow is implemented. Each project derived
 from this template documents its own end-to-end request/data flow here, and keeps it updated as
 decisions change (see [Product Definitions](product.md)).
 
@@ -14,7 +14,7 @@ frontend (React/Vite) is served alongside it through the Tent proxy (see
 
 ## Step by step
 
-1. **Login.** The user logs into Citadel Placeholder (a lightweight, backend-owned account): username/
+1. **Login.** The user logs into vega (a lightweight, backend-owned account): username/
    password, verified against a bcrypt digest, backed by a JWT `access_token` cookie and a
    rotating refresh token (see `docs/agents/modules/auth/jwt-refresh-flow.md`). The frontend's route-independent
    login modal (`LoginModal`) is the single entry point for this — Password/Register/Recover

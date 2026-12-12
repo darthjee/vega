@@ -77,28 +77,28 @@ export const ENTITIES = [
 
 /**
  * Builds the integration-suite connection options: the app's `dataSourceOptions`, pointed at the
- * throwaway test database from `CITADEL_PLACEHOLDER_TEST_MYSQL_*`. Deliberately never falls back
- * to the dev `CITADEL_PLACEHOLDER_MYSQL_*` vars — the suite drops every table, so it refuses to
+ * throwaway test database from `VEGA_TEST_MYSQL_*`. Deliberately never falls back
+ * to the dev `VEGA_MYSQL_*` vars — the suite drops every table, so it refuses to
  * run without an explicit test database name.
  *
  * @param env - the environment to read from (defaults to `process.env`).
  * @returns the TypeORM options for the test database.
  */
 export function testDataSourceOptions(env: NodeJS.ProcessEnv = process.env): MysqlOptions {
-  const database = env.CITADEL_PLACEHOLDER_TEST_MYSQL_NAME;
+  const database = env.VEGA_TEST_MYSQL_NAME;
   if (!database) {
     throw new Error(
-      'CITADEL_PLACEHOLDER_TEST_MYSQL_NAME is not set — refusing to run the integration suite ' +
-      '(it drops every table). Run it via `docker-compose run --rm citadel_placeholder_tests yarn test:integration`.',
+      'VEGA_TEST_MYSQL_NAME is not set — refusing to run the integration suite ' +
+      '(it drops every table). Run it via `docker-compose run --rm vega_tests yarn test:integration`.',
     );
   }
 
   return {
     ...(dataSourceOptions as MysqlOptions),
-    host: env.CITADEL_PLACEHOLDER_TEST_MYSQL_HOST,
-    port: Number(env.CITADEL_PLACEHOLDER_TEST_MYSQL_PORT ?? 3306),
-    username: env.CITADEL_PLACEHOLDER_TEST_MYSQL_USER,
-    password: env.CITADEL_PLACEHOLDER_TEST_MYSQL_PASSWORD,
+    host: env.VEGA_TEST_MYSQL_HOST,
+    port: Number(env.VEGA_TEST_MYSQL_PORT ?? 3306),
+    username: env.VEGA_TEST_MYSQL_USER,
+    password: env.VEGA_TEST_MYSQL_PASSWORD,
     database,
     poolSize: 5,
     entities: ENTITIES,

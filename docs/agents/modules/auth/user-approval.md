@@ -68,7 +68,7 @@ Related pages, not duplicated here:
 
 | Env var | Default | Read by |
 |---|---|---|
-| `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` | off | `UserApprovalConfig` (`backend/src/auth/user-approval.config.ts`), once at boot |
+| `VEGA_USER_APPROVAL_REQUIRED` | off | `UserApprovalConfig` (`backend/src/auth/user-approval.config.ts`), once at boot |
 
 - Exactly `true` turns it on; anything else (unset, empty, `TRUE`, `1`, …) leaves it off.
 - It decides **only** the initial status of a new self-registration
@@ -141,7 +141,7 @@ is not locked out when it pulls the change. Seed migrations running after it mus
 ## Reference
 
 Ported from Kerghan's user-approval flow
-([feature page](https://github.com/darthjee/citadel_placeholder/blob/main/docs/agents/modules/auth/user-approval.md)).
+([feature page](https://github.com/darthjee/vega/blob/main/docs/agents/modules/auth/user-approval.md)).
 
 Citadel adaptations: the refresh token travels in the request body and lives in `localStorage`
-(no cookie), there is no default user, and env vars use the `CITADEL_PLACEHOLDER_` prefix.
+(no cookie), there is no default user, and env vars use the `VEGA_` prefix.

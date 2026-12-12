@@ -61,9 +61,9 @@ describe('AuthorizationRequestAbuseGuardService', () => {
       expectBothCreateCountsComputed(authorizationRequestRepository, '203.0.113.1', 'darthjee');
     });
 
-    it('respects a configured CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_LIMIT override', async () => {
+    it('respects a configured VEGA_AUTHORIZATION_REQUEST_CREATE_LIMIT override', async () => {
       configService.get.mockImplementation((key: string) =>
-        (key === 'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_LIMIT' ? 2 : undefined),
+        (key === 'VEGA_AUTHORIZATION_REQUEST_CREATE_LIMIT' ? 2 : undefined),
       );
       authorizationRequestRepository.count.mockResolvedValue(2);
 
@@ -105,9 +105,9 @@ describe('AuthorizationRequestAbuseGuardService', () => {
       expect(authorizationRequestRepository.update).not.toHaveBeenCalled();
     });
 
-    it('respects a configured CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER override', async () => {
+    it('respects a configured VEGA_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER override', async () => {
       configService.get.mockImplementation((key: string) =>
-        (key === 'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER' ? 1 : undefined),
+        (key === 'VEGA_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER' ? 1 : undefined),
       );
       authorizationRequestRepository.count.mockResolvedValue(1);
       authorizationRequestRepository.findOne.mockResolvedValue({ id: 7, userId: 1, status: 'open' });
@@ -157,9 +157,9 @@ describe('AuthorizationRequestAbuseGuardService', () => {
       });
     });
 
-    it('respects a configured CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS override', async () => {
+    it('respects a configured VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS override', async () => {
       configService.get.mockImplementation((key: string) =>
-        (key === 'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS' ? 2 : undefined),
+        (key === 'VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS' ? 2 : undefined),
       );
 
       await guard.registerAuthorizeFailure(row(1));
@@ -172,8 +172,8 @@ describe('AuthorizationRequestAbuseGuardService', () => {
 
     it('sets authorizeLockedUntil roughly configured-lock-ms in the future when it trips', async () => {
       configService.get.mockImplementation((key: string) => {
-        if (key === 'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS') return 1;
-        if (key === 'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_AUTHORIZE_LOCK_MS') return 60000;
+        if (key === 'VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS') return 1;
+        if (key === 'VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_LOCK_MS') return 60000;
         return undefined;
       });
       const before = Date.now();

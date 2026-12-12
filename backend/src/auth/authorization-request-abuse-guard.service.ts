@@ -7,24 +7,24 @@ import { getNumberConfig } from '../core/numeric-config.js';
 import { AuthorizationRequest } from './entities/authorization-request.entity.js';
 
 // Default per-IP/per-username `create` rate limit (request count) used when
-// `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_LIMIT` is unset.
+// `VEGA_AUTHORIZATION_REQUEST_CREATE_LIMIT` is unset.
 const DEFAULT_AUTHORIZATION_REQUEST_CREATE_LIMIT = 5;
 
 // Default `create` rate-limit sliding window (1 minute, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS` is unset. Exported so
+// `VEGA_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS` is unset. Exported so
 // `AuthCleanupService` never prunes a row this guard still counts.
 export const DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS = 60000;
 
 // Default cap on a resolved user's simultaneous `open` requests used when
-// `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER` is unset.
+// `VEGA_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER` is unset.
 const DEFAULT_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER = 5;
 
 // Default consecutive-wrong-password threshold, per request row, that trips the `authorize`
-// cool-off, used when `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS` is unset.
+// cool-off, used when `VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS` is unset.
 const DEFAULT_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS = 5;
 
 // Default `authorize` cool-off duration (5 minutes, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_AUTHORIZE_LOCK_MS` is unset.
+// `VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_LOCK_MS` is unset.
 const DEFAULT_AUTHORIZATION_REQUEST_AUTHORIZE_LOCK_MS = 300000;
 
 /**
@@ -128,7 +128,7 @@ export class AuthorizationRequestAbuseGuardService {
   #createLimit(): number {
     return getNumberConfig(
       this.configService,
-      'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_LIMIT',
+      'VEGA_AUTHORIZATION_REQUEST_CREATE_LIMIT',
       DEFAULT_AUTHORIZATION_REQUEST_CREATE_LIMIT,
     );
   }
@@ -136,7 +136,7 @@ export class AuthorizationRequestAbuseGuardService {
   #createWindowMs(): number {
     return getNumberConfig(
       this.configService,
-      'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS',
+      'VEGA_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS',
       DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS,
     );
   }
@@ -144,7 +144,7 @@ export class AuthorizationRequestAbuseGuardService {
   #maxOpenPerUser(): number {
     return getNumberConfig(
       this.configService,
-      'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER',
+      'VEGA_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER',
       DEFAULT_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER,
     );
   }
@@ -152,7 +152,7 @@ export class AuthorizationRequestAbuseGuardService {
   #authorizeMaxAttempts(): number {
     return getNumberConfig(
       this.configService,
-      'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS',
+      'VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS',
       DEFAULT_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS,
     );
   }
@@ -160,7 +160,7 @@ export class AuthorizationRequestAbuseGuardService {
   #authorizeLockMs(): number {
     return getNumberConfig(
       this.configService,
-      'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_AUTHORIZE_LOCK_MS',
+      'VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_LOCK_MS',
       DEFAULT_AUTHORIZATION_REQUEST_AUTHORIZE_LOCK_MS,
     );
   }

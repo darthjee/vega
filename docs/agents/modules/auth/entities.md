@@ -38,12 +38,12 @@ Part of the [Auth module](../auth.md).
   RESTRICT`, with a unique `(organization_id, user_id)` index. See
   [Organizations — Tables](organizations/tables.md).
 
-A dev/manual-testing demo user (`demo`/`citadel-placeholder-demo`) is seeded by
+A dev/manual-testing demo user (`demo`/`vega-demo`) is seeded by
 `database/migrations/20260824120004-auth-seed-demo-user.ts`, gated on `process.env.STAGE !==
 'production'` so it can never be created if `yarn migration:run` is ever pointed at a production
-database. The password comes from `CITADEL_PLACEHOLDER_DEMO_PASSWORD` (see
-`docs/agents/environment-variables.md`), set to `citadel-placeholder-demo` in `.env.dev.sample` — if that
-var is unset the migration falls back to `citadel-placeholder-demo-placeholder`, which is **not** a working
+database. The password comes from `VEGA_DEMO_PASSWORD` (see
+`docs/agents/environment-variables.md`), set to `vega-demo` in `.env.dev.sample` — if that
+var is unset the migration falls back to `vega-demo-placeholder`, which is **not** a working
 login for the documented demo credentials, it only exists so the real password never lives in
 source. A follow-on dev-only migration
 (`database/migrations/20260903120007-auth-promote-demo-user-admin.ts`), also gated on

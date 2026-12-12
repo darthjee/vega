@@ -193,6 +193,6 @@ export class AuthController {
   }
 
   #trustedProxyHops(): number {
-    return Number(this.configService.get('CITADEL_PLACEHOLDER_TRUSTED_PROXY_HOPS') ?? DEFAULT_TRUSTED_PROXY_HOPS);
+    return Number(this.configService.get('VEGA_TRUSTED_PROXY_HOPS') ?? DEFAULT_TRUSTED_PROXY_HOPS);
   }
 }
