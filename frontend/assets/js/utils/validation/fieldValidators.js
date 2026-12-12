@@ -1,0 +1,106 @@
+/** Pattern an email address must match to be considered well-formed. */
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Minimum password length; mirrors the backend's limit. */
+export const MIN_PASSWORD_LENGTH = 8;
+
+/**
+ * Check that an email is well-formed. Only the format is checked; callers decide whether a
+ * blank email is an error.
+ *
+ * @description Returns an error map so the result can be spread into a controller's errors.
+ * @param {string} email - The email value to check.
+ * @param {string} [field] - The field name the error is keyed under.
+ * @returns {object} `{ [field]: 'Email is invalid' }` when malformed, otherwise `{}`.
+ */
+export function validateEmail(email, field = 'email') {
+  return EMAIL_PATTERN.test(email) ? {} : { [field]: 'Email is invalid' };
+}
+
+/**
+ * Check that a password meets the minimum length.
+ *
+ * @description Returns an error map so the result can be spread into a controller's errors.
+ * @param {string} password - The password value to check.
+ * @param {string} [field] - The field name the error is keyed under.
+ * @returns {object} `{ [field]: message }` when shorter than {@link MIN_PASSWORD_LENGTH},
+ *   otherwise `{}`.
+ */
+export function validatePasswordLength(password, field = 'password') {
+  if (password.length >= MIN_PASSWORD_LENGTH) {
+    return {};
+  }
+
+  return { [field]: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` };
+}
+
+/**
+ * Check that a password confirmation matches the password. Only the match is checked; callers
+ * decide whether a blank confirmation is an error.
+ *
+ * @description Returns an error map so the result can be spread into a controller's errors.
+ * @param {string} password - The password value.
+ * @param {string} confirmation - The confirmation value to compare against the password.
+ * @param {string} [field] - The field name the error is keyed under.
+ * @returns {object} `{ [field]: 'Passwords do not match' }` when they differ, otherwise `{}`.
+ */
+export function validatePasswordConfirmation(password, confirmation, field = 'passwordConfirmation') {
+  return password === confirmation ? {} : { [field]: 'Passwords do not match' };
+}
+
+/** Maximum organization name length, in code points; mirrors the backend's limit. */
+export const MAX_ORGANIZATION_NAME_LENGTH = 255;
+
+/**
+ * Check that an organization name is present and not too long, once trimmed.
+ *
+ * @description Returns an error map so the result can be spread into a controller's errors.
+ * Length is counted in code points (`[...trimmed].length`), so astral characters such as emoji
+ * count once.
+ * @param {string} name - The organization name to check.
+ * @param {string} [field] - The field name the error is keyed under.
+ * @returns {object} `{ [field]: message }` when blank or longer than
+ *   {@link MAX_ORGANIZATION_NAME_LENGTH} code points, otherwise `{}`.
+ */
+export function validateOrganizationName(name, field = 'name') {
+  const trimmed = (name ?? '').trim();
+
+  if (trimmed === '') {
+    return { [field]: 'Name is required' };
+  }
+
+  if ([...trimmed].length > MAX_ORGANIZATION_NAME_LENGTH) {
+    return { [field]: `Name must be at most ${MAX_ORGANIZATION_NAME_LENGTH} characters` };
+  }
+
+  return {};
+}
+
+/** Maximum length of a bounded text field (e.g. a todo list name), in code points. */
+export const MAX_TEXT_LENGTH = 255;
+
+/**
+ * Check that a text field is present and not too long, once trimmed.
+ *
+ * @description Mirrors the backend's rule for short required strings (todo list names and item
+ * descriptions). Returns an error map so the result can be spread into a controller's errors;
+ * length is counted in code points.
+ * @param {string} value - The value to check.
+ * @param {string} field - The field name the error is keyed under.
+ * @param {string} label - The field label used in the messages (e.g. `Name`).
+ * @returns {object} `{ [field]: message }` when blank or longer than {@link MAX_TEXT_LENGTH}
+ *   code points, otherwise `{}`.
+ */
+export function validateRequiredText(value, field, label) {
+  const trimmed = (value ?? '').trim();
+
+  if (trimmed === '') {
+    return { [field]: `${label} is required` };
+  }
+
+  if ([...trimmed].length > MAX_TEXT_LENGTH) {
+    return { [field]: `${label} must be at most ${MAX_TEXT_LENGTH} characters` };
+  }
+
+  return {};
+}

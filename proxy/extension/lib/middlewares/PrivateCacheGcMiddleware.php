@@ -1,0 +1,286 @@
+<?php
+
+namespace Tent\Middlewares;
+
+use InvalidArgumentException;
+use Iterator;
+use Tent\Cache\AccessTokenRequestHasher;
+use Tent\Cache\CacheFolderWalker;
+use Tent\Cache\GcRunBudget;
+use Tent\Cache\PrivateEntryRemover;
+use Tent\Log\Logger;
+use Tent\Models\Response;
+use Tent\Utils\SafeRemover;
+use Throwable;
+use UnexpectedValueException;
+
+/**
+ * Probabilistic garbage collection of the per-caller cache entries written
+ * with {@see AccessTokenRequestHasher}.
+ *
+ * On a fraction (`probability`) of the responses, a run is registered as a
+ * shutdown function. A run holds a non-blocking lock, starts from a random
+ * top-level folder and wraps around, saving no progress. See
+ * {@see CacheFolderWalker} (walk), {@see GcRunBudget} (limits) and
+ * {@see PrivateEntryRemover} (what is deleted). It never prints, and logs counts
+ * and durations only (Tent's {@see SafeRemover} warns when a removal fails).
+ *
+ * On mod_php (the shipped image) there is no `fastcgi_finish_request()`: the
+ * client of a request winning the draw waits for the run. PHP-FPM flushes first.
+ *
+ * ## Configuration
+ *
+ * - `location` (required): must match the cache folder of the handler.
+ * - `probability` (default `0.01`): 0 to 1; 0 disables the collection.
+ * - `maxAgeSeconds` (default `1200`): keep it greater than or equal to the
+ *   backend's access-token TTL, `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS`
+ *   (`DEFAULT_ACCESS_TOKEN_TTL_MS`, 15 minutes). A smaller value is safe but
+ *   causes extra cache misses. The proxy cannot check it.
+ * - `maxFiles` (default `5000`): positive integer.
+ * - `maxMilliseconds` (default `200`): positive integer.
+ *
+ * ```php
+ * 'middlewares' => [
+ *     [
+ *         'class' => 'Tent\\Middlewares\\PrivateCacheGcMiddleware',
+ *         'location' => $cacheFolder
+ *     ]
+ * ]
+ * ```
+ */
+class PrivateCacheGcMiddleware extends Middleware
+{
+    private const LOCK_FILE = '.private_cache_gc.lock';
+
+    private const FILE_PATTERN = '/\A(' . AccessTokenRequestHasher::KEY_PREFIX
+        . '[0-9a-f]{64})\.(?:body\.dat|meta\.json)\z/';
+
+    private const DEFAULTS = [
+        'location' => null,
+        'probability' => 0.01,
+        'maxAgeSeconds' => 1200,
+        'maxFiles' => 5000,
+        'maxMilliseconds' => 200,
+    ];
+
+    private string $location;
+
+    private float $probability;
+
+    private int $maxAgeSeconds;
+
+    private int $maxFiles;
+
+    private int $maxMilliseconds;
+
+    /** @var callable Returns a random float in [0, 1). */
+    private $random;
+
+    /** @var callable Returns the current Unix time in seconds, with a fraction. */
+    private $clock;
+
+    /** @var callable Receives the run, to be executed later. */
+    private $scheduler;
+
+    private SafeRemover $remover;
+
+    /**
+     * @param string           $location        Base cache folder.
+     * @param float            $probability     Fraction of responses triggering a run.
+     * @param integer          $maxAgeSeconds   Age after which a private file is deleted.
+     * @param integer          $maxFiles        Files visited by a run at most.
+     * @param integer          $maxMilliseconds Duration of a run at most.
+     * @param callable|null    $random          Random source, returning a float in [0, 1).
+     * @param callable|null    $clock           Clock, returning the Unix time in seconds.
+     * @param callable|null    $scheduler       Defaults to `register_shutdown_function()`.
+     * @param SafeRemover|null $remover         Deletes the files.
+     */
+    public function __construct(
+        string $location,
+        float $probability = self::DEFAULTS['probability'],
+        int $maxAgeSeconds = self::DEFAULTS['maxAgeSeconds'],
+        int $maxFiles = self::DEFAULTS['maxFiles'],
+        int $maxMilliseconds = self::DEFAULTS['maxMilliseconds'],
+        ?callable $random = null,
+        ?callable $clock = null,
+        ?callable $scheduler = null,
+        ?SafeRemover $remover = null
+    ) {
+        $this->location = $location;
+        $this->probability = $probability;
+        $this->maxAgeSeconds = $maxAgeSeconds;
+        $this->maxFiles = $maxFiles;
+        $this->maxMilliseconds = $maxMilliseconds;
+        $this->random = $random ?? static fn(): float => mt_rand(0, mt_getrandmax() - 1) / mt_getrandmax();
+        $this->clock = $clock ?? static fn(): float => microtime(true);
+        $this->scheduler = $scheduler ?? static function (callable $run): void {
+            register_shutdown_function($run);
+        };
+        $this->remover = $remover ?? new SafeRemover();
+    }
+
+    /**
+     * Builds the middleware from its configuration.
+     *
+     * @param array $attributes Requires 'location'; see the class description for the other options.
+     * @return self The constructed middleware.
+     * @throws InvalidArgumentException If any value is invalid.
+     */
+    public static function build(array $attributes): self
+    {
+        $values = array_replace(self::DEFAULTS, array_intersect_key($attributes, self::DEFAULTS));
+
+        if (!is_string($values['location']) || trim($values['location']) === '') {
+            throw new InvalidArgumentException('location must be a non-empty string');
+        }
+
+        $probability = $values['probability'];
+
+        if (!(is_int($probability) || is_float($probability)) || !($probability >= 0 && $probability <= 1)) {
+            throw new InvalidArgumentException('probability must be a number between 0 and 1');
+        }
+
+        foreach (['maxAgeSeconds', 'maxFiles', 'maxMilliseconds'] as $name) {
+            if (!is_int($values[$name]) || $values[$name] <= 0) {
+                throw new InvalidArgumentException($name . ' must be a positive integer');
+            }
+        }
+
+        return new self(
+            $values['location'],
+            $probability,
+            $values['maxAgeSeconds'],
+            $values['maxFiles'],
+            $values['maxMilliseconds']
+        );
+    }
+
+    /**
+     * Schedules a collection run when the random draw says so.
+     *
+     * @param Response $response The response being sent.
+     * @return Response The same response, unchanged.
+     */
+    public function processResponse(Response $response): Response
+    {
+        if ($this->probability > 0 && ($this->random)() < $this->probability) {
+            // Resolved now: the working directory may differ inside a shutdown function.
+            $root = realpath($this->location);
+
+            if ($root !== false) {
+                ($this->scheduler)(fn() => $this->run($root));
+            }
+        }
+
+        return $response;
+    }
+
+    /**
+     * The walk of {@see CacheFolderWalker::entries()}, used by every run.
+     * Protected as a test seam, to simulate concurrent deletions.
+     *
+     * @param string $folder Folder to walk.
+     * @return Iterator The files and folders, parents before their children.
+     * @throws UnexpectedValueException When the folder cannot be opened.
+     */
+    protected function createIterator(string $folder): Iterator
+    {
+        return CacheFolderWalker::entries($folder);
+    }
+
+    /**
+     * The scheduled job: collects under the lock, silently.
+     *
+     * @param string $root Resolved cache folder.
+     */
+    private function run(string $root): void
+    {
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
+
+        // Anything printed here would be appended to the response body.
+        ob_start();
+
+        try {
+            $this->collectUnderLock($root);
+        } catch (Throwable $exception) {
+            // The message may name a file, so only the class is logged.
+            Logger::warn('private cache GC failed — ' . get_class($exception));
+        } finally {
+            ob_end_clean();
+        }
+    }
+
+    /** Collects, unless another run holds the lock. */
+    private function collectUnderLock(string $root): void
+    {
+        $path = $root . '/' . self::LOCK_FILE;
+
+        clearstatcache(true, $path);
+
+        // Opening would follow the link, and could create its target.
+        if (is_link($path)) {
+            Logger::warn('private cache GC skipped — lock file is a symbolic link');
+            return;
+        }
+
+        $lock = @fopen($path, 'c');
+
+        if ($lock === false) {
+            Logger::warn('private cache GC skipped — lock file cannot be opened');
+            return;
+        }
+
+        try {
+            if (flock($lock, LOCK_EX | LOCK_NB)) {
+                $this->collect($root);
+            }
+        } finally {
+            // Closing the file releases the lock.
+            fclose($lock);
+        }
+    }
+
+    /** Walks the cache within the budgets, deleting the expired private files. */
+    private function collect(string $root): void
+    {
+        $budget = new GcRunBudget($this->clock, $this->maxFiles, $this->maxMilliseconds, $this->maxAgeSeconds);
+        $entries = new PrivateEntryRemover($this->remover, self::FILE_PATTERN, $budget->cutoff());
+        $deleted = 0;
+
+        foreach ($this->topFolders($root) as $folder) {
+            try {
+                foreach ($this->createIterator($folder) as $entry) {
+                    if ($budget->isExhausted()) {
+                        break 2;
+                    }
+
+                    if ($entry->isFile()) {
+                        $budget->countVisit();
+                        $deleted += $entries->removeExpired($entry);
+                    }
+                }
+            } catch (UnexpectedValueException) {
+                // The folder vanished before it could be opened.
+                continue;
+            }
+        }
+
+        Logger::debug(sprintf(
+            'private cache GC done — visited: %d, deleted: %d, duration: %.1f ms',
+            $budget->visited(),
+            $deleted,
+            $budget->elapsedMilliseconds()
+        ));
+    }
+
+    /** @return string[] The top-level cache folders, rotated to start at a random one. */
+    private function topFolders(string $root): array
+    {
+        $folders = CacheFolderWalker::topFolders($root);
+        $offset = (int) (($this->random)() * count($folders));
+
+        return array_merge(array_slice($folders, $offset), array_slice($folders, 0, $offset));
+    }
+}

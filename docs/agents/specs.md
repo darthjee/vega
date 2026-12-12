@@ -1,0 +1,143 @@
+# Feature Specs
+
+Permanent hub for **feature specs**: temporary, agreed definitions of a multi-issue feature that
+its implementation sub-issues build against. This hub is never deleted; the feature folders it
+lists are.
+
+## Purpose
+
+`docs/agents/specs/<feature>/` holds one feature's definition while its sub-issues are being
+built. While the folder exists, it is the **source of truth** for that feature: implementation
+issues read it instead of making their own decisions about the data model, API, security or UI.
+
+A spec folder is not a plan and not an issue file:
+
+| Folder | Holds | Lifetime |
+|---|---|---|
+| `issues/` | One issue's description | Until that issue is merged |
+| `plans/` | One issue's implementation steps | Until that issue is merged |
+| `specs/<feature>/` | The shared definition several issues and plans point at | Until the feature's last sub-issue folds it into the permanent docs |
+
+## Lifecycle
+
+1. A feature's **first** sub-issue writes the specs under `docs/agents/specs/<feature>/` and adds
+   an entry to [Active specs](#active-specs) below.
+2. The implementation sub-issues build against the specs. A sub-issue that changes a decision
+   updates the spec **in the same PR**.
+3. The feature's **last** sub-issue folds the lasting content into the permanent docs
+   (`product.md`, `modules/`, `backend/routes/`, `environment-variables.md`, …). The fold drops the
+   spec's issue and commit references: permanent docs describe behavior, not history.
+4. That last sub-issue then deletes `docs/agents/specs/<feature>/` and moves its entry from
+   [Active specs](#active-specs) to [Completed specs](#completed-specs), pointing at the permanent
+   docs that now hold it. That entry records only the feature and where it was folded into.
+
+This hub itself is **permanent**: it is never deleted, even when no spec is active. When no
+feature is in progress, [Active specs](#active-specs) reads "none".
+
+Root instruction files (`AGENTS.md`, `CLAUDE.md`) and the doc indexes (`index.md`, `summary.md`)
+link to this hub, never to a feature's spec folder. When a spec is added, moves or completes, only
+this file changes.
+
+## Conventions
+
+- **One `README.md` per feature**: overview, purpose, scope, the product decision behind it, and
+  an index linking every other file in the folder.
+- **Files split by concern** (e.g. `model.md`, `api/…`, `security.md`, `ui/…`), so each
+  implementation sub-issue reads only what it needs. The `README.md` maps sub-issues to files.
+- **Subfolders for variants or areas** (e.g. `api/auth.md`, `api/admin.md`).
+- **Every file ends with**:
+  - a **Reference** section — external sources linked by their GitHub web URL
+    (`https://github.com/<owner>/<repo>/blob/main/<path>`, commits and issues by URL), **never** a
+    local file-system path. These citations last only as long as the spec and are not carried into
+    the permanent docs (see [Lifecycle](#lifecycle));
+  - a **Required tests** section, next to the rules it verifies.
+- Specs describe **decisions**, not code. They name existing code only to point at the file or
+  convention to change.
+
+## Pipeline specs
+
+A pipeline spec is created by the issue pipeline and is identified by an `Origin` hub field. It follows the lifecycle below instead of the general one. Standalone specs ignore this section.
+
+### Hub fields
+
+A pipeline hub carries its fields as a bullet list directly under its H1 title, with this exact line syntax:
+
+```markdown
+- **Status:** <value>
+- **Origin:** #N
+- **Folded by:** #N
+```
+
+- A hub is a pipeline spec when it declares `- **Origin:** #N`. Any other hub is a standalone spec, keeps whatever status form it uses, and is not rewritten.
+- `Origin` and `Folded by` are required on pipeline hubs and absent on standalone hubs.
+- `Origin` names the issue the spec came from. `Folded by` names the fold issue. It is required from generation onward, because the first split creates the fold issue, so its number is known when the hub is written.
+- `Origin` and `Folded by` take a bare `#N` in the same repository. URLs and cross-repository references (`owner/repo#N`) are invalid.
+- The field lines are not a section.
+
+### Fold map
+
+Every pipeline hub carries a `## Fold map` section: a two-column table that says where each piece of the spec goes when the spec is folded.
+
+```markdown
+| Part / section | Destination |
+| --- | --- |
+| hub: Goal, Scope | `drop` |
+| `part.md` | `docs/agents/<file>.md` |
+| `other.md`: Section, Section | `docs/agents/<file>.md` (note) and `docs/agents/<other>.md` |
+| `other.md`: Section | `drop` (reason) |
+```
+
+- **Row labels** take three forms: `` `part.md` `` (the whole part), `` `part.md`: Section, Section `` (a part mapped by section), and `hub: Section, Section` (hub sections). When a part is mapped by section, every one of its `##` sections appears in some row. A single-file hub has no `## Parts` and uses only `hub:` rows.
+- **Coverage**: every part listed under `## Parts` has a row, and so does every `##` section of the hub except `## Parts` and `## Fold map`. The map itself is never folded.
+- **Destination cells** are either `drop`, optionally followed by a parenthesised reason, or one or more backticked paths joined by ` and `, each optionally followed by a parenthesised note. `drop` never appears alongside a path.
+- **Paths** start with `docs/agents/` and contain no `..`. A path that does not exist yet is allowed, and the fold creates it.
+- The generation issue starts the map, enhancement issues refine it, and the fold only carries it out.
+
+### Lifecycle
+
+A pipeline spec follows the lifecycle of the issue it came from. It is a pipeline artifact, not a permanent document.
+
+| Phase | Actor | Effect on `docs/agents/specs/` |
+| --- | --- | --- |
+| Split | issue split | Creates the generation and fold issues; the hub does not exist yet |
+| Generation issue | implementation agent | Creates the hub and parts, and adds the row to this index |
+| Enhancement issues | implementation agent | Refine the spec |
+| Implementation issues | planning and fix agents | Read the hub as the technical source of truth |
+| Fold issue | implementation agent | Writes the durable content into `docs/agents` per the Fold map, removes the spec files, and removes the spec's row from this index |
+
+The fold issue is the one named by `Folded by`, and the fold ends the lifecycle:
+
+- It can run once the hub's `Status` is `Ready` or `Implementing`, never `Drafting`, and only after its `spec_fold_check` preflight passes.
+- It writes the destinations from the Fold map first, each section that received content ending with a provenance footer (``> Folded from spec `<hub path>` by #<fold issue>.``).
+- It then removes the spec files and this index row, last, in the same PR.
+- It never edits closed or historical issues: their pointers keep naming the removed hub, and the footer tells the resolver where the content went.
+
+### Status
+
+A pipeline hub's `Status` uses a fixed vocabulary:
+
+- `Drafting`: at least one enhancement issue is open. The generation issue sets it.
+- `Ready`: every enhancement issue is closed, so the implementation issues can be created. The enhancement issue that closes last sets it.
+- `Implementing`: the implementation issues exist. The issue that creates them sets it.
+
+Rules:
+
+- There is no final status, because the fold removes the spec.
+- Status can move backwards: opening a new enhancement issue moves `Ready` or `Implementing` back to `Drafting`.
+- The issue that moves the phase updates the hub's `Status` and the Status column of the spec's row in this index, in the same PR.
+- A spec can be folded from `Ready` or `Implementing`, never from `Drafting`.
+- The index has no kind column: its Status column holds one of these words for pipeline specs and free text for standalone specs.
+
+## Active specs
+
+none
+
+## Completed specs
+
+Features whose specs were folded into the permanent docs, and where their definition lives now.
+
+| Feature | Folded into |
+|---|---|
+| User approval (optional admin approval of new registrations, plus the session-lookup gate it needs) | [modules/auth/user-approval.md](modules/auth/user-approval.md) |
+| Organizations (domain data owned by a group of users instead of one user) | [modules/auth/organizations.md](modules/auth/organizations.md), [architecture/owner-context.md](architecture/owner-context.md), [architecture/security/owner-scoped-data.md](architecture/security/owner-scoped-data.md), [architecture/caching.md](architecture/caching.md) and [backend/routes/orgs.md](backend/routes/orgs.md) |
+| Pidgey email provider (a second `EmailMethod` backed by `pidgey-client`) | [modules/pidgey.md](modules/pidgey.md), [modules/mail.md](modules/mail.md), [environment-variables.md](environment-variables.md) and [architecture/modular-pattern.md](architecture/modular-pattern.md) |
