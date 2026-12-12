@@ -31,9 +31,9 @@ describe('MailService', () => {
         const { service, deliver } = buildMailService(enabledConfig);
         deliver.mockResolvedValue({ messageId: 'abc' });
 
-        await call(service, { from: 'alerts@citadel-placeholder.local' });
+        await call(service, { from: 'alerts@vega.local' });
 
-        expect(deliver).toHaveBeenCalledWith(expect.objectContaining({ from: 'alerts@citadel-placeholder.local' }));
+        expect(deliver).toHaveBeenCalledWith(expect.objectContaining({ from: 'alerts@vega.local' }));
       });
 
       it('logs a debug line confirming the enabled flag check passed before sending', async () => {

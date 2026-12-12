@@ -7,10 +7,10 @@ import { LoggingModule } from '../../src/core/logging.module.js';
 
 /**
  * Builds a `ConfigService` double that returns `level` for
- * `CITADEL_PLACEHOLDER_LOG_LEVEL` and falls back to the caller-supplied default
+ * `VEGA_LOG_LEVEL` and falls back to the caller-supplied default
  * otherwise, mirroring how `@nestjs/config`'s real `ConfigService.get`
  * behaves.
- * @param {string} [level] - The value to return for `CITADEL_PLACEHOLDER_LOG_LEVEL`; `undefined` to fall through to the default.
+ * @param {string} [level] - The value to return for `VEGA_LOG_LEVEL`; `undefined` to fall through to the default.
  * @returns {{ get: jest.Mock }} The `ConfigService` double.
  */
 function buildConfigService(level?: string): { get: jest.Mock } {

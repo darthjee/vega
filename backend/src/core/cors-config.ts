@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 
 // Env var holding the explicit, comma-separated CORS allowlist.
-const ALLOWED_ORIGINS_VAR = 'CITADEL_PLACEHOLDER_ALLOWED_ORIGINS';
+const ALLOWED_ORIGINS_VAR = 'VEGA_ALLOWED_ORIGINS';
 // Env var used as the fallback single-origin allowlist.
 const FRONTEND_BASE_URL_VAR = 'FRONTEND_BASE_URL';
 // The only URL schemes accepted as CORS origins.
@@ -21,11 +21,11 @@ export interface CorsConfig {
 
 /**
  * Resolves the CORS options once at boot. Resolution order:
- * `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS` (comma-separated bare origins, or a sole `*`
+ * `VEGA_ALLOWED_ORIGINS` (comma-separated bare origins, or a sole `*`
  * outside production), then the origin of `FRONTEND_BASE_URL`, otherwise
  * `undefined` (CORS stays disabled; same-origin only). Pure apart from the
  * `ConfigService` reads, so it is unit-testable without booting the app.
- * @param {ConfigService} configService - Supplies `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS`,
+ * @param {ConfigService} configService - Supplies `VEGA_ALLOWED_ORIGINS`,
  *   `FRONTEND_BASE_URL` and `NODE_ENV`.
  * @returns {CorsConfig | undefined} The frozen CORS options, or `undefined`
  *   when neither variable is set.
@@ -63,7 +63,7 @@ function readTrimmed(configService: ConfigService, name: string): string {
 
 /**
  * Splits and validates the explicit allowlist.
- * @param {string} raw - The trimmed, non-blank `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS` value.
+ * @param {string} raw - The trimmed, non-blank `VEGA_ALLOWED_ORIGINS` value.
  * @param {boolean} isProduction - Whether `NODE_ENV` is `production`.
  * @returns {string[] | true} The validated origins, or `true` for a sole
  *   non-production wildcard.

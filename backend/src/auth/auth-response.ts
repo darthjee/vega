@@ -5,7 +5,7 @@ import type { AuthResult } from './token.service.js';
 
 const ACCESS_TOKEN_COOKIE = 'access_token';
 // Default access-token lifetime (15 minutes, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS` is unset — must match `app.module.ts`'s
+// `VEGA_ACCESS_TOKEN_TTL_MS` is unset — must match `app.module.ts`'s
 // `JwtModule.registerAsync` default so the cookie's `maxAge` always tracks
 // the signed JWT's actual expiry.
 const DEFAULT_ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
@@ -35,7 +35,7 @@ export function respondWithSession(
     httpOnly: true,
     secure: true,
     sameSite: 'strict',
-    maxAge: configService.get<number>('CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS', DEFAULT_ACCESS_TOKEN_TTL_MS),
+    maxAge: configService.get<number>('VEGA_ACCESS_TOKEN_TTL_MS', DEFAULT_ACCESS_TOKEN_TTL_MS),
   });
 
   return { user: serializeUser(user), refreshToken };

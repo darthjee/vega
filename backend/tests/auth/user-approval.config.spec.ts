@@ -4,7 +4,7 @@ import { UserApprovalConfig } from '../../src/auth/user-approval.config.js';
 
 function configFor(value: string | undefined): UserApprovalConfig {
   const configService = {
-    get: (key: string) => (key === 'CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED' ? value : undefined),
+    get: (key: string) => (key === 'VEGA_USER_APPROVAL_REQUIRED' ? value : undefined),
   } as unknown as ConfigService;
 
   return UserApprovalConfig.fromConfigService(configService);

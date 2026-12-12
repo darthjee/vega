@@ -6,7 +6,7 @@ exercises the [owner-context](../architecture/owner-context.md) mechanism end to
 `OwnerContextGuard`, `@MinOrgRole`, `@StrictBody()`, `ownerWhere()`, the uniform 404/403 and
 owner-subtree cache invalidation.
 
-It is kept in citadel on purpose. A derived project either copies it as the template for its own
+It is kept in vega on purpose. A derived project either copies it as the template for its own
 owner-scoped modules, or removes it with the [checklist](#removing-the-todo-module) below.
 
 **Always-on** (imported directly into `AppModule`, not lazy — see

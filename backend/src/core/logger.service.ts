@@ -30,7 +30,7 @@ const CONSOLE_WRITERS = new Map<LogLevel, (...args: unknown[]) => void>([
 /**
  * Core-layer, constructor-injectable logging service with level filtering and
  * structured attributes, backed by a console transport. The configured
- * threshold is read once from `CITADEL_PLACEHOLDER_LOG_LEVEL` (defaulting to `info`), and
+ * threshold is read once from `VEGA_LOG_LEVEL` (defaulting to `info`), and
  * a message is only emitted when its level's rank is at or above that
  * threshold's rank (mirrors scylla's `BaseLogger#shouldLog`).
  *
@@ -49,7 +49,7 @@ export class LoggerService implements NestLoggerService {
    *   correlation id, merged into every emitted line when a request context is active.
    */
   constructor(configService: ConfigService, requestContext: RequestContextService) {
-    this.threshold = configService.get<LogLevel>('CITADEL_PLACEHOLDER_LOG_LEVEL', 'info');
+    this.threshold = configService.get<LogLevel>('VEGA_LOG_LEVEL', 'info');
     this.requestContext = requestContext;
   }
 

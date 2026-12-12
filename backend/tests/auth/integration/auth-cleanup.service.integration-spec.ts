@@ -170,9 +170,9 @@ describe('AuthCleanupService#run (MySQL)', () => {
   });
 
   it('keeps rows a rate-limit window still counts when the retention is shorter', async () => {
-    config.CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = String(MINUTE_MS);
-    config.CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS = String(MINUTE_MS);
-    config.CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS = String(HOUR_MS);
+    config.VEGA_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = String(MINUTE_MS);
+    config.VEGA_AUTHORIZATION_REQUEST_RETENTION_MS = String(MINUTE_MS);
+    config.VEGA_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS = String(HOUR_MS);
 
     await seedRecoveryRequest('recovery-outside-window', ago(16 * MINUTE_MS));
     await seedRecoveryRequest('recovery-inside-window', ago(10 * MINUTE_MS));

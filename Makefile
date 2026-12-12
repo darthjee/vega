@@ -1,6 +1,6 @@
 .PHONY: build-base push-base build build-fe-base push-fe-base build-fe push-fe build-circleci-base push-circleci-base build-production-base push-production-base dev dev-up setup tests
 
-PROJECT?=citadel_placeholder
+PROJECT?=vega
 IMAGE?=$(PROJECT)
 BASE_VERSION?=0.0.1
 FE_IMAGE?=$(DOCKER_ID_USER)/vite_$(PROJECT)
@@ -35,7 +35,7 @@ push-fe-base:
 	bin/image.sh push vite_$(PROJECT)-base
 
 # ── Backend ──────────────────────────────────────────────────────────────────
-# Note: the leaf citadel_placeholder (backend app) and production_citadel_placeholder images are not
+# Note: the leaf vega (backend app) and production_vega images are not
 # published to Docker Hub — only the 4 *-base images are (see
 # .claude/agents/infra.md "Backend image publishing" and
 # docs/agents/architecture/backend.md).

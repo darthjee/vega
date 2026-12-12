@@ -51,8 +51,8 @@ folder to its CircleCI job(s) and the equivalent local commands.
 
 | Modified folder | CI job(s) | Local commands |
 |------------------|-----------|-----------------|
-| `backend/` | `backend_tests`, `backend_checks` | `docker-compose run citadel_placeholder_tests yarn coverage` and `docker-compose run citadel_placeholder_tests yarn lint` |
-| `frontend/` | `jasmine`, `frontend-checks` | `docker-compose run citadel_placeholder_fe yarn coverage` and `docker-compose run citadel_placeholder_fe yarn lint` |
+| `backend/` | `backend_tests`, `backend_checks` | `docker-compose run vega_tests yarn coverage` and `docker-compose run vega_tests yarn lint` |
+| `frontend/` | `jasmine`, `frontend-checks` | `docker-compose run vega_fe yarn coverage` and `docker-compose run vega_fe yarn lint` |
 | `proxy/` | `proxy_extension_tests`, `proxy_lint` | `docker-compose run proxy_tests` and `docker-compose run --rm proxy_lint` (PSR-12 and 300-line file ceiling check) |
 | `.circleci/`, `scripts/`, `bin/`, `dockerfiles/`, `docker-compose.yml`, `proxy/prod_configuration/` | `upload_proxy_files`, `upload_fe_files`, `build-and-release`, `release`, `warm-up-cache` | The jobs themselves run only in CI / on tagged releases. For `.circleci/config.yml`, validate the config locally with `docker-compose run --rm circleci config validate` (use `... circleci config process .circleci/config.yml` to inspect the expanded jobs); for the rest, verify by reading the job definitions in `.circleci/config.yml`. |
 
@@ -82,7 +82,7 @@ opening a PR.
   ([Stack](architecture/backend/stack.md), [Source layout](architecture/backend/source-layout.md)).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend
   (`proxy/dev_configuration/rules/backend.php`) — verify a new route through a live
-  `citadel_placeholder_proxy` container, not just by hitting the backend directly, before considering it
+  `vega_proxy` container, not just by hitting the backend directly, before considering it
   done.
 - **Dependency injection only:** classes never read env vars or import global state themselves
   — the DB connection/pool, JWT secret, etc. are constructed once (via `ConfigService`) and

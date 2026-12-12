@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-07_
 
-Citadel Placeholder is a template for web applications: a NestJS backend and a React/Vite frontend, served
+vega is a template for web applications: a NestJS backend and a React/Vite frontend, served
 together through the Tent reverse proxy. It ships a ready-made lightweight account layer
 (username/password, a JWT `access_token` cookie, and a rotating refresh token; users log in
 directly or by approving the login from an already-logged-in device via the
@@ -74,8 +74,8 @@ a `CLAUDE.md` override). The host may not even have the required runtime install
 dependencies must stay reproducible inside the project's containers. Examples:
 
 ```bash
-docker-compose run --rm citadel_placeholder_fe yarn lint
-docker-compose run --rm citadel_placeholder_tests yarn test
+docker-compose run --rm vega_fe yarn lint
+docker-compose run --rm vega_tests yarn test
 ```
 
 ## Conventions
@@ -93,10 +93,10 @@ docker-compose run --rm citadel_placeholder_tests yarn test
   max complexity 10 (backend and frontend, ESLint-enforced).
 - Keep backend controllers thin — business logic belongs in each module's service, not the
   controller, unless a change explicitly documents why an exception is warranted.
-- The backend image family (`citadel_placeholder`, `circleci_citadel_placeholder-base`, `production_citadel_placeholder-base`) is
+- The backend image family (`vega`, `circleci_vega-base`, `production_vega-base`) is
   **not published to Docker Hub** — built locally / in CI only. Only the frontend/proxy
-  (`vite_citadel_placeholder*`) images are published.
-- Citadel Placeholder has a lightweight per-user account/login — see [Flow](docs/agents/flow.md).
+  (`vite_vega*`) images are published.
+- vega has a lightweight per-user account/login — see [Flow](docs/agents/flow.md).
 
 ## Documentation
 

@@ -18,7 +18,7 @@ describe('Header', () => {
   it('renders the navigation bar', () => {
     const markup = renderToStaticMarkup(React.createElement(Header, null));
 
-    expect(markup).toContain('Citadel Placeholder');
+    expect(markup).toContain('vega');
   });
 
   it('renders its children', () => {
@@ -109,7 +109,7 @@ describe('Header', () => {
         React.createElement(AwaitingApprovalGate, { pending: true, onLogout }, 'page content'),
       ));
 
-      expect(markup).toContain('Citadel Placeholder');
+      expect(markup).toContain('vega');
       expect(markup).not.toContain('>Login<');
       expect(markup).not.toContain('>Logout<');
       expect(markup).toContain('Awaiting approval');

@@ -20,7 +20,7 @@ function build_args() {
   BUILD_ARGS=()
 
   case "$image" in
-    "citadel_placeholder-base")
+    "vega-base")
       BUILD_ARGS=(
         --build-arg "BASE_IMAGE=darthjee/node"
         --build-arg "USER_NAME=$node_user"
@@ -32,7 +32,7 @@ function build_args() {
         --build-arg "RSYNC_VERSION=3.2.7-1+deb12u6"
       )
       ;;
-    "vite_citadel_placeholder-base")
+    "vite_vega-base")
       BUILD_ARGS=(
         --build-arg "BASE_IMAGE=darthjee/node"
         --build-arg "USER_NAME=$node_user"
@@ -44,7 +44,7 @@ function build_args() {
         --build-arg "RSYNC_VERSION=3.2.7-1+deb12u6"
       )
       ;;
-    "production_citadel_placeholder-base")
+    "production_vega-base")
       BUILD_ARGS=(
         --build-arg "BASE_IMAGE=darthjee/node"
         --build-arg "USER_NAME=$node_user"
@@ -56,7 +56,7 @@ function build_args() {
         --build-arg "RSYNC_VERSION="
       )
       ;;
-    "circleci_citadel_placeholder-base")
+    "circleci_vega-base")
       BUILD_ARGS=(
         --build-arg "BASE_IMAGE=darthjee/circleci_node"
         --build-arg "USER_NAME=circleci"
@@ -70,7 +70,7 @@ function build_args() {
       ;;
     *)
       echo "Unknown image: '${image}'." >&2
-      echo "Known images: citadel_placeholder-base, vite_citadel_placeholder-base, production_citadel_placeholder-base, circleci_citadel_placeholder-base" >&2
+      echo "Known images: vega-base, vite_vega-base, production_vega-base, circleci_vega-base" >&2
       exit 1
       ;;
   esac

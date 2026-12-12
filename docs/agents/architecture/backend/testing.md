@@ -70,12 +70,12 @@ against a real MySQL:
 
 - **Integration specs** (`*.integration-spec.ts`): run by `yarn test:integration` (its own
   `jest.integration.config.mjs`, `--runInBand`, no coverage) against the throwaway
-  `citadel_placeholder_mysql_test` database (`mysql:9.3.0` on `tmpfs`; CI job
+  `vega_mysql_test` database (`mysql:9.3.0` on `tmpfs`; CI job
   `backend_integration`) — always via
-  `docker-compose run --rm citadel_placeholder_tests yarn test:integration`, never on the host.
-  The connection comes only from `CITADEL_PLACEHOLDER_TEST_MYSQL_*` (never the dev
-  `CITADEL_PLACEHOLDER_MYSQL_*` vars; the harness refuses to run without
-  `CITADEL_PLACEHOLDER_TEST_MYSQL_NAME`, since it drops every table). The shared harness lives in
+  `docker-compose run --rm vega_tests yarn test:integration`, never on the host.
+  The connection comes only from `VEGA_TEST_MYSQL_*` (never the dev
+  `VEGA_MYSQL_*` vars; the harness refuses to run without
+  `VEGA_TEST_MYSQL_NAME`, since it drops every table). The shared harness lives in
   `tests/database/integration/`: `test-data-source.ts` (`createTestDataSource()` — retries for
   up to ~60 s while MySQL boots —, `resetDatabase()`, `runMigrationsUpTo()`) and
   `schema-inspection.ts` (`INFORMATION_SCHEMA` helpers). Build the service under test directly

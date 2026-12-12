@@ -21,18 +21,18 @@ import { PidgeyModule } from '../../src/pidgey/pidgey.module.js';
 // `TypeOrmModule.forRootAsync`, which CI's `backend_tests` job has no
 // database service container for yet.
 describe('buildJwtSignOptions', () => {
-  describe('when CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS is unset', () => {
+  describe('when VEGA_ACCESS_TOKEN_TTL_MS is unset', () => {
     it('defaults expiresIn to 900 seconds (15 minutes)', () => {
       const configService = { get: jest.fn((_key: string, defaultValue: number) => defaultValue) };
 
       const signOptions = buildJwtSignOptions(configService as unknown as ConfigService);
 
-      expect(configService.get).toHaveBeenCalledWith('CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS', DEFAULT_ACCESS_TOKEN_TTL_MS);
+      expect(configService.get).toHaveBeenCalledWith('VEGA_ACCESS_TOKEN_TTL_MS', DEFAULT_ACCESS_TOKEN_TTL_MS);
       expect(signOptions).toEqual({ expiresIn: 900 });
     });
   });
 
-  describe('when CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS is set to 3600000 (1 hour)', () => {
+  describe('when VEGA_ACCESS_TOKEN_TTL_MS is set to 3600000 (1 hour)', () => {
     it('converts it to 3600 seconds', () => {
       const configService = { get: jest.fn().mockReturnValue(3_600_000) };
 
@@ -102,12 +102,12 @@ describe('AuthModule membership lookup port', () => {
 
 describe('AppModule mail and Pidgey wiring', () => {
   const smtp = {
-    CITADEL_PLACEHOLDER_EMAIL_HOST: 'smtp.example.com',
-    CITADEL_PLACEHOLDER_EMAIL_FROM: 'no-reply@citadel-placeholder.local',
+    VEGA_EMAIL_HOST: 'smtp.example.com',
+    VEGA_EMAIL_FROM: 'no-reply@vega.local',
   };
   const pidgey = {
-    CITADEL_PLACEHOLDER_PIDGEY_BASE_URL: 'https://pidgey.example.com',
-    CITADEL_PLACEHOLDER_PIDGEY_TOKEN: 'secret-token',
+    VEGA_PIDGEY_BASE_URL: 'https://pidgey.example.com',
+    VEGA_PIDGEY_TOKEN: 'secret-token',
   };
   const fake = (values: Record<string, string | undefined>) =>
     ({ get: jest.fn((key: string) => values[key]) }) as unknown as ConfigService;
@@ -125,8 +125,8 @@ describe('AppModule mail and Pidgey wiring', () => {
 
   it.each([
     ['disabled/native', {}, 'native'],
-    ['disabled/pidgey', { CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey', ...pidgey }, 'pidgey'],
-    ['enabled/native', { CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true', ...smtp, ...pidgey }, 'native'],
+    ['disabled/pidgey', { VEGA_EMAIL_METHOD: 'pidgey', ...pidgey }, 'pidgey'],
+    ['enabled/native', { VEGA_EMAILS_ENABLED: 'true', ...smtp, ...pidgey }, 'native'],
   ])('resolves %s without a Pidgey config', (_label, values, method) => {
     const resolved = resolve(values);
 
@@ -136,8 +136,8 @@ describe('AppModule mail and Pidgey wiring', () => {
 
   it('resolves enabled/pidgey with a Pidgey config and no SMTP variables', () => {
     const resolved = resolve({
-      CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-      CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey',
+      VEGA_EMAILS_ENABLED: 'true',
+      VEGA_EMAIL_METHOD: 'pidgey',
       ...pidgey,
     });
 
@@ -147,13 +147,13 @@ describe('AppModule mail and Pidgey wiring', () => {
 
   it('fails when enabled/pidgey lacks its own variables', () => {
     expect(() =>
-      resolve({ CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true', CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey' }),
-    ).toThrow('CITADEL_PLACEHOLDER_PIDGEY_BASE_URL, CITADEL_PLACEHOLDER_PIDGEY_TOKEN');
+      resolve({ VEGA_EMAILS_ENABLED: 'true', VEGA_EMAIL_METHOD: 'pidgey' }),
+    ).toThrow('VEGA_PIDGEY_BASE_URL, VEGA_PIDGEY_TOKEN');
   });
 
   it('fails on an unknown method name', () => {
-    expect(() => resolve({ CITADEL_PLACEHOLDER_EMAIL_METHOD: 'carrier-pigeon' })).toThrow(
-      'CITADEL_PLACEHOLDER_EMAIL_METHOD',
+    expect(() => resolve({ VEGA_EMAIL_METHOD: 'carrier-pigeon' })).toThrow(
+      'VEGA_EMAIL_METHOD',
     );
   });
 });

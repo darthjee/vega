@@ -1,7 +1,7 @@
 import { NativeEmailMethod } from '../../src/mail/mail.method.js';
 
 const validMessage = {
-  from: 'no-reply@citadel-placeholder.local',
+  from: 'no-reply@vega.local',
   to: 'user@example.com',
   subject: 'Subject line',
   text: 'PLAIN_BODY_SECRET',
@@ -29,7 +29,7 @@ describe('NativeEmailMethod', () => {
 
       expect(sendMail).toHaveBeenCalledTimes(1);
       expect(sendMail).toHaveBeenCalledWith({
-        from: 'no-reply@citadel-placeholder.local',
+        from: 'no-reply@vega.local',
         to: 'user@example.com',
         subject: 'Subject line',
         text: 'PLAIN_BODY_SECRET',

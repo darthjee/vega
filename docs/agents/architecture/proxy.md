@@ -5,7 +5,7 @@ small PHP reverse proxy/static file server, entirely backend-language-agnostic �
 proxies to `http://backend:8080` and `http://frontend:8080` by container link alias (dev) or a
 host-specific `$backendHost`/`$staticRoot` pair (prod). See
 [How to Use Tent](../external/how-to-use-tent.md) for the full rule/middleware/cache reference —
-this page only covers how Citadel Placeholder configures it.
+this page only covers how vega configures it.
 
 ## Rule loading order
 
@@ -16,7 +16,7 @@ this page only covers how Citadel Placeholder configures it.
    [opt-in, per-caller cache](#backend-rule-opt-in-per-caller-cache)
 3. `rules/redirects.php` — catch-all: `GET /path → /#/path` (302) — **must stay last**
 
-There is no `rules/admin.php` — Citadel Placeholder has no admin UI (see `docs/agents/product.md`).
+There is no `rules/admin.php` — vega has no admin UI (see `docs/agents/product.md`).
 
 ## Dev vs. prod configuration
 
@@ -150,7 +150,7 @@ The three extensions are `prependMiddlewares`, so they come ahead of the middlew
 
 `PrivateCacheGcMiddleware` is configured explicitly with `probability: 0.01`,
 `maxAgeSeconds: 1200`, `maxFiles: 5000` and `maxMilliseconds: 200`. `maxAgeSeconds` must stay
-greater than or equal to the access-token TTL, `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS`
+greater than or equal to the access-token TTL, `VEGA_ACCESS_TOKEN_TTL_MS`
 (`DEFAULT_ACCESS_TOKEN_TTL_MS`, 15 minutes). What it deletes and the expected disk growth are in
 [API Caching](./caching.md#garbage-collection).
 

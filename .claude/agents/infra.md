@@ -1,10 +1,10 @@
 ---
 name: infra
-description: Citadel Placeholder infrastructure specialist. Use for any task involving docker-compose, Dockerfiles, CircleCI pipeline, deployment scripts, Makefile, or production configuration. Delegate PHP proxy tasks to the proxy agent and Navi cache warmer tasks to the cache agent.
+description: vega infrastructure specialist. Use for any task involving docker-compose, Dockerfiles, CircleCI pipeline, deployment scripts, Makefile, or production configuration. Delegate PHP proxy tasks to the proxy agent and Navi cache warmer tasks to the cache agent.
 tools: Read, Edit, Write, Bash
 ---
 
-You are the infrastructure specialist for the Citadel Placeholder project —
+You are the infrastructure specialist for the vega project —
 a web application (frontend + backend) template.
 
 ## Your scope
@@ -29,19 +29,19 @@ through `docker-compose run` or the relevant image.
 
 | Service | Image | Port | Purpose |
 |---------|-------|------|---------|
-| `citadel_placeholder_app` | `darthjee/citadel_placeholder` | 3030 | Backend dev server |
-| `citadel_placeholder_tests` | `darthjee/citadel_placeholder` | — | Backend test runner |
-| `citadel_placeholder_fe` | built from `dockerfiles/vite_citadel_placeholder/` | 3010 | Vite dev server / build |
-| `citadel_placeholder_proxy` | `darthjee/tent:0.10.1` | 3000 | Reverse proxy (single entry point) |
+| `vega_app` | `darthjee/vega` | 3030 | Backend dev server |
+| `vega_tests` | `darthjee/vega` | — | Backend test runner |
+| `vega_fe` | built from `dockerfiles/vite_vega/` | 3010 | Vite dev server / build |
+| `vega_proxy` | `darthjee/tent:0.10.1` | 3000 | Reverse proxy (single entry point) |
 | `proxy_lint` | `darthjee/tent-test:0.10.4` | — | PSR-12 PHPCS check for `proxy/` (ruleset: root `phpcs.xml`) |
-| `citadel_placeholder_mysql` | `mysql:9.3.0` | configurable | Database |
-| `citadel_placeholder_navi` | `darthjee/navi-hey:1.5.1` | 3100 | Cache warmer (local) |
-| `citadel_placeholder_phpmyadmin` | `phpmyadmin/phpmyadmin` | 3050 | DB admin UI |
+| `vega_mysql` | `mysql:9.3.0` | configurable | Database |
+| `vega_navi` | `darthjee/navi-hey:1.5.1` | 3100 | Cache warmer (local) |
+| `vega_phpmyadmin` | `phpmyadmin/phpmyadmin` | 3050 | DB admin UI |
 
 ## Backend image publishing
 
-All 4 base images — `citadel_placeholder-base`, `circleci_citadel_placeholder-base`, `production_citadel_placeholder-base`, and
-`vite_citadel_placeholder-base` — are published to Docker Hub, multi-arch (amd64 + arm64), via the
+All 4 base images — `vega-base`, `circleci_vega-base`, `production_vega-base`, and
+`vite_vega-base` — are published to Docker Hub, multi-arch (amd64 + arm64), via the
 `release-image` CircleCI job on tag builds and via
 the `push`/`push-base`/`push-circleci-base`/`push-production-base`/
 `push-fe-base` Makefile targets for manual pushes. All 4 are built from the single shared
@@ -52,14 +52,14 @@ from rebuilding on every tag — `skip_if_unchanged` diffs `dockerfiles/base/` a
 a change to either rebuilds all four; `FORCE_IMAGE_BUILD` bypasses both guards when a forced
 rebuild/republish is needed.
 
-`backend_tests`/`backend_checks` now run from the published `darthjee/circleci_citadel_placeholder-base:0.1.0`
+`backend_tests`/`backend_checks` now run from the published `darthjee/circleci_vega-base:0.1.0`
 image (pinned to the version in the root `version` file, not `:latest`), `requires:`-gated on
-`release-circleci_citadel_placeholder-base`/`release-circleci_citadel_placeholder-base-arm64` so they wait for a fresh
+`release-circleci_vega-base`/`release-circleci_vega-base-arm64` so they wait for a fresh
 publish on tag builds; `yarn install` still runs but reads from the base image's pre-warmed cache
 instead of a cold network install. `jasmine`/`frontend-checks` intentionally stay on the generic
 `darthjee/circleci_node` image, since no frontend-specific CI base image exists.
 
-The **leaf app images** — `darthjee/citadel_placeholder` (backend) and `darthjee/production_citadel_placeholder` — are
+The **leaf app images** — `darthjee/vega` (backend) and `darthjee/production_vega` — are
 still **not published to Docker Hub**; they're built locally (`make build`) or, in CI, from the
 generic `darthjee/circleci_node` image. Only the `*-base` images are published. See
 `docs/agents/architecture/backend.md`.

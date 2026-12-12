@@ -20,7 +20,7 @@ describe('MailService', () => {
 
         expect(deliver).toHaveBeenCalledTimes(1);
         expect(deliver).toHaveBeenCalledWith({
-          from: 'no-reply@citadel-placeholder.local',
+          from: 'no-reply@vega.local',
           to: 'user@example.com',
           subject: 'Hi Sam',
           text: 'Body Sam PLAIN_BODY_SECRET',

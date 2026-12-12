@@ -1,8 +1,8 @@
 # Module — Auth
 
-Citadel Placeholder's first backend module, and its only **always-on** module (imported directly into
+vega's first backend module, and its only **always-on** module (imported directly into
 `AppModule` — see `docs/agents/architecture/modular-pattern.md`'s classification). Owns
-Citadel Placeholder's lightweight per-user login (username/password — see
+vega's lightweight per-user login (username/password — see
 `docs/agents/product.md`). Ported from the pre-migration Express `Authenticator`/`Registrar`/
 `UserSerializer` (`backend/lib/accounts/`, `backend/lib/serializers/`, now removed).
 

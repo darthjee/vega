@@ -105,7 +105,7 @@ describe('AuthorizationRequestService', () => {
     describe('cool-off lockout', () => {
       it('locks the row once authorizeFailedAttempts reaches the configured max-attempts threshold', async () => {
         ctx.configService.get.mockImplementation((key: string) =>
-          key === 'CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS' ? 2 : undefined,
+          key === 'VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS' ? 2 : undefined,
         );
         ctx.authorizationRequestRepository.findOneBy.mockResolvedValue({ ...openRow, authorizeFailedAttempts: 1 });
 

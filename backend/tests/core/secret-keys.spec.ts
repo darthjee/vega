@@ -15,7 +15,7 @@ function build(env: Record<string, string | undefined>): ReturnType<typeof build
 
 describe('buildSecretKeys', () => {
   it('returns no previous keys when the previous var is unset', () => {
-    expect(build({ CITADEL_PLACEHOLDER_SECRET_KEY: 'current' })).toEqual({
+    expect(build({ VEGA_SECRET_KEY: 'current' })).toEqual({
       current: 'current',
       previous: [],
       all: ['current'],
@@ -27,27 +27,27 @@ describe('buildSecretKeys', () => {
   });
 
   it('returns no previous keys when the previous var is empty', () => {
-    expect(build({ CITADEL_PLACEHOLDER_SECRET_KEY: 'current', CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS: '' }).previous).toEqual([]);
+    expect(build({ VEGA_SECRET_KEY: 'current', VEGA_PREVIOUS_SECRET_KEYS: '' }).previous).toEqual([]);
   });
 
   it('ignores whitespace and blank entries', () => {
     expect(build({
-      CITADEL_PLACEHOLDER_SECRET_KEY: 'current',
-      CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS: ' old-1 , , ,old-2 ,  ',
+      VEGA_SECRET_KEY: 'current',
+      VEGA_PREVIOUS_SECRET_KEYS: ' old-1 , , ,old-2 ,  ',
     }).previous).toEqual(['old-1', 'old-2']);
   });
 
   it('removes the current key and duplicates from the previous keys', () => {
     expect(build({
-      CITADEL_PLACEHOLDER_SECRET_KEY: 'current',
-      CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS: 'old-2,current,old-1,old-2, current ,old-1',
+      VEGA_SECRET_KEY: 'current',
+      VEGA_PREVIOUS_SECRET_KEYS: 'old-2,current,old-1,old-2, current ,old-1',
     }).previous).toEqual(['old-2', 'old-1']);
   });
 
   it('orders all as [current, ...previous]', () => {
     expect(build({
-      CITADEL_PLACEHOLDER_SECRET_KEY: 'current',
-      CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS: 'old-1,old-2',
+      VEGA_SECRET_KEY: 'current',
+      VEGA_PREVIOUS_SECRET_KEYS: 'old-1,old-2',
     }).all).toEqual(['current', 'old-1', 'old-2']);
   });
 });

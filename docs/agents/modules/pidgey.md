@@ -6,7 +6,7 @@ A second outbound-email method for the Mail module. `backend/src/pidgey/` regist
 routes and no entities**, and exports nothing: the method is reached only through `MailService`.
 See [`mail.md`](mail.md) for the registry and the send path.
 
-Select it with `CITADEL_PLACEHOLDER_EMAIL_METHOD=pidgey`, or for a single call with
+Select it with `VEGA_EMAIL_METHOD=pidgey`, or for a single call with
 `SendEmailParams.method`. `native` stays the default, so existing setups are unaffected: a `.env`
 without the Pidgey variables keeps working exactly as before.
 
@@ -44,7 +44,7 @@ Rejected alternatives:
   `mail: native method is not configured`). When email is disabled the send is skipped like any
   other, with no error.
 - An unknown method name is fatal in every state: at boot when it is the configured
-  `CITADEL_PLACEHOLDER_EMAIL_METHOD`, and on the call when it is a per-call override.
+  `VEGA_EMAIL_METHOD`, and on the call when it is a per-call override.
 
 ## Registration failure
 
@@ -56,7 +56,7 @@ Rejected alternatives:
 ## Backward compatibility and rollback
 
 `native` is unchanged: same SMTP variables, same transporter, same `messageId`. Rolling back is
-only an environment change: set `CITADEL_PLACEHOLDER_EMAIL_METHOD=native` (with email enabled, the
+only an environment change: set `VEGA_EMAIL_METHOD=native` (with email enabled, the
 SMTP variables must then be set). The `pidgey` name in `MAIL_METHOD_NAMES` and the module ship
 together, so no release accepts a method it cannot register.
 
@@ -65,29 +65,29 @@ together, so no release accepts a method it cannot register.
 Five variables, resolved once at boot by `pidgey.config.ts`'s `buildPidgeyConfig`. The exact rules
 live in [`environment-variables.md`](../environment-variables.md).
 
-- `CITADEL_PLACEHOLDER_PIDGEY_BASE_URL` (required): an absolute `https://` URL; no `http://`, not even
+- `VEGA_PIDGEY_BASE_URL` (required): an absolute `https://` URL; no `http://`, not even
   for loopback.
-- `CITADEL_PLACEHOLDER_PIDGEY_TOKEN` (required): any non-blank value; a secret.
-- `CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS` (optional, default `10000`): an integer from `1` to
+- `VEGA_PIDGEY_TOKEN` (required): any non-blank value; a secret.
+- `VEGA_PIDGEY_TIMEOUT_MS` (optional, default `10000`): an integer from `1` to
   `2147483647`.
-- `CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES` (optional, default `1`): an integer from `0` to `5`.
-- `CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION` (optional): the slug of the Pidgey integration to send
+- `VEGA_PIDGEY_MAX_RETRIES` (optional, default `1`): an integer from `0` to `5`.
+- `VEGA_PIDGEY_INTEGRATION` (optional): the slug of the Pidgey integration to send
   through. Trimmed, blank is unset, and it is not format-checked locally.
 
-They are read only when `CITADEL_PLACEHOLDER_EMAILS_ENABLED=true` and the method is `pidgey`;
+They are read only when `VEGA_EMAILS_ENABLED=true` and the method is `pidgey`;
 otherwise they are ignored. Blank counts as unset. An invalid value makes boot throw, naming every
 offending variable (never the values).
 
 ## Sending
 
 `to`, `subject`, `text` and `html` (when present) are passed to the Pidgey client, plus
-`integration` when `CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION` is set (the key is absent otherwise,
+`integration` when `VEGA_PIDGEY_INTEGRATION` is set (the key is absent otherwise,
 so Pidgey picks the usable integration with the lowest id). `integration` is a per-send field, not a
 client option. Pidgey is the only validator of the slug: a malformed one fails with
 `VALIDATION_FAILED` (400) and one the token is not linked to with `UNKNOWN_INTEGRATION` (422),
 which the client never retries; both surface through the redacted failure message below. `from` is
 dropped: the sender (`From:`) is decided by the Pidgey SMTP connection, so
-`CITADEL_PLACEHOLDER_EMAIL_FROM` and `SendEmailParams.from` have no effect with this method. A
+`VEGA_EMAIL_FROM` and `SendEmailParams.from` have no effect with this method. A
 successful send resolves to `{}`: Pidgey promises no message id. A replayed answer
 (`replayed: true`) counts as sent. One client instance, built at boot, serves every send.
 
@@ -120,7 +120,7 @@ the redaction described in **Failures**:
   supply one.
 - **Possible duplicates**: a failure with `possiblySent true` is still reported as a failure, so a
   retry by the user may send the email twice.
-- **Timeouts**: `CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS` applies to each attempt, not to the whole
+- **Timeouts**: `VEGA_PIDGEY_TIMEOUT_MS` applies to each attempt, not to the whole
   call. With the defaults (10 s per attempt, one retry after the client's default 0.5 s wait, see
   [Timeouts](../external/pidgey-nodejs/sending.md#timeouts)) the worst case is about 20.5 s. This
   matters because the admin recovery email is sent synchronously.

@@ -23,7 +23,7 @@ export const UserStatus = {
 export type UserStatus = typeof UserStatus[keyof typeof UserStatus];
 
 /**
- * A Citadel Placeholder account. Login identity is a username/password pair (see
+ * A vega account. Login identity is a username/password pair (see
  * docs/agents/product.md).
  * Owns table `auth_users` (per the Auth module's table prefix — see
  * docs/agents/architecture/backend.md).

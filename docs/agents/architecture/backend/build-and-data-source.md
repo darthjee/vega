@@ -21,7 +21,7 @@ works from `dist/mail/` as well as `src/mail/`.
 
 ## Data source
 
-`src/database/data-source.ts` reads `CITADEL_PLACEHOLDER_MYSQL_*` env vars directly (`process.env`) — the
+`src/database/data-source.ts` reads `VEGA_MYSQL_*` env vars directly (`process.env`) — the
 one deliberate exception to the [DI-only rule](validation-and-route-ids.md#dependency-injection-only), since it's also consumed standalone by the
 TypeORM CLI (`yarn migration:run`/`migration:revert`), outside Nest's DI container entirely.
 `AppModule` builds its own, DI-friendly `TypeOrmModule.forRootAsync` options through

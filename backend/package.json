@@ -1,8 +1,8 @@
 {
-  "name": "citadel-placeholder-backend",
+  "name": "vega-backend",
   "type": "module",
   "version": "0.3.3",
-  "description": "Citadel Placeholder backend — web application template API",
+  "description": "vega backend — web application template API",
   "private": true,
   "main": "dist/main.js",
   "scripts": {

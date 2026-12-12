@@ -13,7 +13,7 @@ describe('AuthCleanupService', () => {
     });
 
     it('uses the configured retention', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = String(DAY_MS);
+      cleanup.config.VEGA_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = String(DAY_MS);
 
       await cleanup.service.run(NOW);
 
@@ -21,8 +21,8 @@ describe('AuthCleanupService', () => {
     });
 
     it('lets a rate-limit window larger than the retention win', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = '1000';
-      cleanup.config.CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS = String(2 * DAY_MS);
+      cleanup.config.VEGA_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = '1000';
+      cleanup.config.VEGA_PASSWORD_RECOVERY_WINDOW_MS = String(2 * DAY_MS);
 
       await cleanup.service.run(NOW);
 
@@ -30,7 +30,7 @@ describe('AuthCleanupService', () => {
     });
 
     it('falls back to the default window (15 minutes) when it is unset', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = '1000';
+      cleanup.config.VEGA_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = '1000';
 
       await cleanup.service.run(NOW);
 
@@ -38,7 +38,7 @@ describe('AuthCleanupService', () => {
     });
 
     it('falls back to the default retention when the env var is non-numeric', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = 'abc';
+      cleanup.config.VEGA_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = 'abc';
 
       await cleanup.service.run(NOW);
 
@@ -56,9 +56,9 @@ describe('AuthCleanupService', () => {
     });
 
     it('uses the configured retention, or the default when non-numeric', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_RETENTION_MS = String(DAY_MS);
+      cleanup.config.VEGA_PASSWORD_RESET_TOKEN_RETENTION_MS = String(DAY_MS);
       await cleanup.service.run(NOW);
-      cleanup.config.CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_RETENTION_MS = 'x';
+      cleanup.config.VEGA_PASSWORD_RESET_TOKEN_RETENTION_MS = 'x';
       await cleanup.service.run(NOW);
 
       expect(cleanup.resetTokens.calls.map(({ parameters }) => parameters)).toEqual([
@@ -81,7 +81,7 @@ describe('AuthCleanupService', () => {
     });
 
     it('uses the configured retention', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS = String(DAY_MS);
+      cleanup.config.VEGA_AUTHORIZATION_REQUEST_RETENTION_MS = String(DAY_MS);
 
       await cleanup.service.run(NOW);
 
@@ -89,8 +89,8 @@ describe('AuthCleanupService', () => {
     });
 
     it('lets a create window larger than the retention win', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS = '1000';
-      cleanup.config.CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS = String(3 * DAY_MS);
+      cleanup.config.VEGA_AUTHORIZATION_REQUEST_RETENTION_MS = '1000';
+      cleanup.config.VEGA_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS = String(3 * DAY_MS);
 
       await cleanup.service.run(NOW);
 
@@ -98,8 +98,8 @@ describe('AuthCleanupService', () => {
     });
 
     it('falls back to the default create window (1 minute) when it is non-numeric', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS = '1000';
-      cleanup.config.CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS = 'nan';
+      cleanup.config.VEGA_AUTHORIZATION_REQUEST_RETENTION_MS = '1000';
+      cleanup.config.VEGA_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS = 'nan';
 
       await cleanup.service.run(NOW);
 
@@ -117,7 +117,7 @@ describe('AuthCleanupService', () => {
     });
 
     it('uses the configured retention', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_REFRESH_TOKEN_RETENTION_MS = String(DAY_MS);
+      cleanup.config.VEGA_REFRESH_TOKEN_RETENTION_MS = String(DAY_MS);
 
       await cleanup.service.run(NOW);
 
@@ -138,7 +138,7 @@ describe('AuthCleanupService', () => {
     });
 
     it('uses the configured retention', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = String(DAY_MS);
+      cleanup.config.VEGA_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = String(DAY_MS);
 
       await cleanup.service.run(NOW);
 
@@ -146,7 +146,7 @@ describe('AuthCleanupService', () => {
     });
 
     it('keeps a configured retention above the 1-day minimum', async () => {
-      cleanup.config.CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = String(2 * DAY_MS);
+      cleanup.config.VEGA_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = String(2 * DAY_MS);
 
       await cleanup.service.run(NOW);
 
@@ -156,7 +156,7 @@ describe('AuthCleanupService', () => {
     it.each(['60000', '1', String(DAY_MS - 1)])(
       'raises a configured retention of %p ms to the 1-day minimum',
       async (value) => {
-        cleanup.config.CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = value;
+        cleanup.config.VEGA_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = value;
 
         await cleanup.service.run(NOW);
 

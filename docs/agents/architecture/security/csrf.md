@@ -1,8 +1,8 @@
 # CSRF
 
-Citadel Placeholder authenticates browsers with a cookie (`access_token`, read only by `JwtGuard` in
+vega authenticates browsers with a cookie (`access_token`, read only by `JwtGuard` in
 `backend/src/core/jwt.guard.ts`), and browsers attach cookies automatically. That makes
-Cross-Site Request Forgery a real threat, so Citadel Placeholder protects against it on purpose, in layers.
+Cross-Site Request Forgery a real threat, so vega protects against it on purpose, in layers.
 The proxy's [per-caller cache](./per-caller-cache.md) keys entries on that cookie; this is
 **not** an anti-CSRF mechanism.
 
@@ -12,7 +12,7 @@ The proxy's [per-caller cache](./per-caller-cache.md) keys entries on that cooki
    (`backend/src/auth/auth-response.ts`, locked in by the login e2e spec). Browsers never send it
    on a cross-site request, so a forged request from another site arrives unauthenticated.
 2. **Credentialed CORS allowlist**: CORS is off (same-origin only) unless
-   `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS` or, as a fallback, `FRONTEND_BASE_URL` is set
+   `VEGA_ALLOWED_ORIGINS` or, as a fallback, `FRONTEND_BASE_URL` is set
    (`backend/src/core/cors-config.ts`). This stops other sites from *reading* responses. It does
    not stop a request from being *sent*: a plain HTML form `POST` needs no preflight, and Nest's
    default body parsers accept `application/x-www-form-urlencoded`.
@@ -70,7 +70,7 @@ attack.
 
 ## Accepted residual risk
 
-- **Same-site or allowlisted attackers**: an origin in `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS` is fully
+- **Same-site or allowlisted attackers**: an origin in `VEGA_ALLOWED_ORIGINS` is fully
   trusted. A compromised allowlisted origin can forge requests, so keep the allowlist minimal.
   Never use `*` outside development (boot already refuses it when `NODE_ENV=production`).
 - **Browsers that send neither header**: very old browsers fall into the "non-browser" row and
@@ -97,5 +97,5 @@ attack.
 - **Header-based auth needs its own review**: an `Authorization: Bearer` flow isn't sent
   automatically by browsers, so it changes the CSRF analysis. It also must not be added
   alongside the cookie without a security review.
-- **Allowlist changes are trust changes**: `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS`/`FRONTEND_BASE_URL` define
+- **Allowlist changes are trust changes**: `VEGA_ALLOWED_ORIGINS`/`FRONTEND_BASE_URL` define
   both CORS and CSRF trust (see `docs/agents/environment-variables.md`).

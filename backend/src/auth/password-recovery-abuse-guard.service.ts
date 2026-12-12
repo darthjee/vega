@@ -7,11 +7,11 @@ import { hashToken } from '../core/token-hash.js';
 import { PasswordRecoveryRequest } from './entities/password-recovery-request.entity.js';
 
 // Default per-IP/per-email `recover` rate limit (request count) used when
-// `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_LIMIT` is unset.
+// `VEGA_PASSWORD_RECOVERY_LIMIT` is unset.
 const DEFAULT_PASSWORD_RECOVERY_LIMIT = 5;
 
 // Default `recover` rate-limit sliding window (15 minutes, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS` is unset. Exported so `AuthCleanupService`
+// `VEGA_PASSWORD_RECOVERY_WINDOW_MS` is unset. Exported so `AuthCleanupService`
 // never prunes a row this guard still counts.
 export const DEFAULT_PASSWORD_RECOVERY_WINDOW_MS = 900000;
 
@@ -91,7 +91,7 @@ export class PasswordRecoveryAbuseGuardService {
   #limit(): number {
     return getNumberConfig(
       this.configService,
-      'CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_LIMIT',
+      'VEGA_PASSWORD_RECOVERY_LIMIT',
       DEFAULT_PASSWORD_RECOVERY_LIMIT,
     );
   }
@@ -99,7 +99,7 @@ export class PasswordRecoveryAbuseGuardService {
   #windowMs(): number {
     return getNumberConfig(
       this.configService,
-      'CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS',
+      'VEGA_PASSWORD_RECOVERY_WINDOW_MS',
       DEFAULT_PASSWORD_RECOVERY_WINDOW_MS,
     );
   }

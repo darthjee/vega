@@ -157,10 +157,10 @@ export function useAuthCleanupHarness(): AuthCleanupHarness {
  */
 export function retentions(harness: AuthCleanupHarness): Array<[string, string, () => DeleteRepoMock]> {
   return [
-    ['CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS', 'auth_password_recovery_requests', () => harness.recoveryRequests],
-    ['CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_RETENTION_MS', 'auth_password_reset_tokens', () => harness.resetTokens],
-    ['CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS', 'auth_authorization_requests', () => harness.authorizationRequests],
-    ['CITADEL_PLACEHOLDER_REFRESH_TOKEN_RETENTION_MS', 'auth_refresh_tokens', () => harness.refreshTokens],
-    ['CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS', 'auth_account_edit_lockouts', () => harness.lockouts],
+    ['VEGA_PASSWORD_RECOVERY_REQUEST_RETENTION_MS', 'auth_password_recovery_requests', () => harness.recoveryRequests],
+    ['VEGA_PASSWORD_RESET_TOKEN_RETENTION_MS', 'auth_password_reset_tokens', () => harness.resetTokens],
+    ['VEGA_AUTHORIZATION_REQUEST_RETENTION_MS', 'auth_authorization_requests', () => harness.authorizationRequests],
+    ['VEGA_REFRESH_TOKEN_RETENTION_MS', 'auth_refresh_tokens', () => harness.refreshTokens],
+    ['VEGA_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS', 'auth_account_edit_lockouts', () => harness.lockouts],
   ];
 }

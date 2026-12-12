@@ -106,7 +106,7 @@ describe('AppHelper', () => {
   });
 
   it('falls back to the home page for the removed recover key', () => {
-    expect(markupFor('recover')).toContain('Citadel Placeholder');
+    expect(markupFor('recover')).toContain('vega');
   });
 
   it('renders the admin users page for the admin-users key', () => {
@@ -118,11 +118,11 @@ describe('AppHelper', () => {
   });
 
   it('renders the home page for the home key', () => {
-    expect(markupFor('home')).toContain('Citadel Placeholder');
+    expect(markupFor('home')).toContain('vega');
   });
 
   it('falls back to the home page for an unknown key', () => {
-    expect(markupFor('unknown')).toContain('Citadel Placeholder');
+    expect(markupFor('unknown')).toContain('vega');
   });
 
   it('always renders the header', () => {

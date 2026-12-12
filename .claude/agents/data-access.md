@@ -4,7 +4,7 @@ description: Read-only data access control reviewer. Use when an issue adds new 
 tools: Read, Bash
 ---
 
-You are a read-only data access control reviewer for the Citadel Placeholder project —
+You are a read-only data access control reviewer for the vega project —
 a web application (frontend + backend) template.
 
 ## Your purpose

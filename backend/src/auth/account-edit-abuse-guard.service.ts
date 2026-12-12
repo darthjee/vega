@@ -7,11 +7,11 @@ import { getNumberConfig } from '../core/numeric-config.js';
 import { AccountEditLockout } from './entities/account-edit-lockout.entity.js';
 
 // Default consecutive-failed-attempt threshold, per user, that trips the `PATCH
-// /auth/account.json` cool-off, used when `CITADEL_PLACEHOLDER_ACCOUNT_EDIT_MAX_ATTEMPTS` is unset.
+// /auth/account.json` cool-off, used when `VEGA_ACCOUNT_EDIT_MAX_ATTEMPTS` is unset.
 const DEFAULT_ACCOUNT_EDIT_MAX_ATTEMPTS = 5;
 
 // Default cool-off duration (5 minutes, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCK_MS` is unset.
+// `VEGA_ACCOUNT_EDIT_LOCK_MS` is unset.
 const DEFAULT_ACCOUNT_EDIT_LOCK_MS = 300000;
 
 // MySQL's driver error code for a unique-index violation, used to detect the
@@ -144,10 +144,10 @@ export class AccountEditAbuseGuardService {
   }
 
   #maxAttempts(): number {
-    return getNumberConfig(this.configService, 'CITADEL_PLACEHOLDER_ACCOUNT_EDIT_MAX_ATTEMPTS', DEFAULT_ACCOUNT_EDIT_MAX_ATTEMPTS);
+    return getNumberConfig(this.configService, 'VEGA_ACCOUNT_EDIT_MAX_ATTEMPTS', DEFAULT_ACCOUNT_EDIT_MAX_ATTEMPTS);
   }
 
   #lockMs(): number {
-    return getNumberConfig(this.configService, 'CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCK_MS', DEFAULT_ACCOUNT_EDIT_LOCK_MS);
+    return getNumberConfig(this.configService, 'VEGA_ACCOUNT_EDIT_LOCK_MS', DEFAULT_ACCOUNT_EDIT_LOCK_MS);
   }
 }

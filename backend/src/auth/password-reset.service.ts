@@ -15,7 +15,7 @@ import { LoggerService } from '../core/logger.service.js';
 import { hashToken } from '../core/token-hash.js';
 
 // Default password-reset-token lifetime (30 minutes, in milliseconds) used
-// when `CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_TTL_MS` is unset.
+// when `VEGA_PASSWORD_RESET_TOKEN_TTL_MS` is unset.
 const DEFAULT_PASSWORD_RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
 
 /**
@@ -131,7 +131,7 @@ export class PasswordResetService {
   async issueToken(user: User): Promise<{ token: string; resetUrl: string }> {
     const token = randomBytes(48).toString('hex');
     const ttlMs = this.configService.get<number>(
-      'CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_TTL_MS',
+      'VEGA_PASSWORD_RESET_TOKEN_TTL_MS',
       DEFAULT_PASSWORD_RESET_TOKEN_TTL_MS,
     );
 

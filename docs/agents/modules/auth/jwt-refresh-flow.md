@@ -2,11 +2,11 @@
 
 Part of the [Auth module](../auth.md).
 
-- **Access token**: JWT (`@nestjs/jwt`), signed with `CITADEL_PLACEHOLDER_SECRET_KEY` (via `ConfigService`,
+- **Access token**: JWT (`@nestjs/jwt`), signed with `VEGA_SECRET_KEY` (via `ConfigService`,
   never read directly). `JwtGuard` verifies against the current key first, then each retired
-  key in `CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS` (resolved by `core/secret-keys.ts`), so the key can be
+  key in `VEGA_PREVIOUS_SECRET_KEYS` (resolved by `core/secret-keys.ts`), so the key can be
   rotated without logging users out — see the rotation runbook in
-  `docs/agents/environment-variables.md`. Expiry is configurable via `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS` (milliseconds;
+  `docs/agents/environment-variables.md`. Expiry is configurable via `VEGA_ACCESS_TOKEN_TTL_MS` (milliseconds;
   defaults to `900000`, 15 minutes, when unset) — see `docs/agents/environment-variables.md`. Set
   as an `httpOnly` + `Secure` + `SameSite=Strict` cookie (`access_token`), whose `maxAge` is
   driven by the same env var — never returned in the response body. The payload

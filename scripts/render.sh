@@ -1,6 +1,6 @@
 #!/bin/bash
 
-RENDER_SERVICE_NAME="${RENDER_SERVICE_NAME:-citadel-placeholder}"
+RENDER_SERVICE_NAME="${RENDER_SERVICE_NAME:-vega}"
 
 function request() {
   METHOD=$1

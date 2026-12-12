@@ -13,7 +13,7 @@ describe('password-recovery template', () => {
   it('renders the static subject', () => {
     const result = renderTemplate(registry, 'password-recovery', { resetUrl });
 
-    expect(result.subject).toBe('Reset your Citadel Placeholder password');
+    expect(result.subject).toBe('Reset your vega password');
   });
 
   it('places the reset URL on a line by itself', () => {

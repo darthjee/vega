@@ -10,89 +10,89 @@ describe('buildMailConfig', () => {
       ['unset', undefined],
       ['"false"', 'false'],
       ['"anything"', 'anything'],
-    ])('returns a frozen disabled config when CITADEL_PLACEHOLDER_EMAILS_ENABLED is %s', (_label, value) => {
-      const config = buildMailConfig(fakeConfigService({ CITADEL_PLACEHOLDER_EMAILS_ENABLED: value }));
+    ])('returns a frozen disabled config when VEGA_EMAILS_ENABLED is %s', (_label, value) => {
+      const config = buildMailConfig(fakeConfigService({ VEGA_EMAILS_ENABLED: value }));
 
       expect(config).toEqual({ enabled: false, from: '', transport: null, method: 'native' });
       expect(Object.isFrozen(config)).toBe(true);
     });
 
-    it('defaults method to native when CITADEL_PLACEHOLDER_EMAIL_METHOD is unset', () => {
+    it('defaults method to native when VEGA_EMAIL_METHOD is unset', () => {
       const config = buildMailConfig(fakeConfigService({}));
 
       expect(config.method).toBe('native');
     });
 
     it('resolves an explicit known method', () => {
-      const config = buildMailConfig(fakeConfigService({ CITADEL_PLACEHOLDER_EMAIL_METHOD: 'native' }));
+      const config = buildMailConfig(fakeConfigService({ VEGA_EMAIL_METHOD: 'native' }));
 
       expect(config.method).toBe('native');
     });
 
     it('resolves pidgey as a known method', () => {
-      const config = buildMailConfig(fakeConfigService({ CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey' }));
+      const config = buildMailConfig(fakeConfigService({ VEGA_EMAIL_METHOD: 'pidgey' }));
 
       expect(config.method).toBe('pidgey');
     });
 
-    it('throws naming CITADEL_PLACEHOLDER_EMAIL_METHOD when it is set to an unknown value', () => {
-      const config = fakeConfigService({ CITADEL_PLACEHOLDER_EMAIL_METHOD: 'carrier-pigeon' });
+    it('throws naming VEGA_EMAIL_METHOD when it is set to an unknown value', () => {
+      const config = fakeConfigService({ VEGA_EMAIL_METHOD: 'carrier-pigeon' });
 
-      expect(() => buildMailConfig(config)).toThrow('CITADEL_PLACEHOLDER_EMAIL_METHOD');
+      expect(() => buildMailConfig(config)).toThrow('VEGA_EMAIL_METHOD');
     });
   });
 
   describe('when email is enabled', () => {
     const base = {
-      CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-      CITADEL_PLACEHOLDER_EMAIL_HOST: 'smtp.example.com',
-      CITADEL_PLACEHOLDER_EMAIL_FROM: 'no-reply@citadel-placeholder.local',
+      VEGA_EMAILS_ENABLED: 'true',
+      VEGA_EMAIL_HOST: 'smtp.example.com',
+      VEGA_EMAIL_FROM: 'no-reply@vega.local',
     };
 
     it('resolves an enabled config echoing from and building a transport', () => {
       const config = buildMailConfig(fakeConfigService(base));
 
       expect(config.enabled).toBe(true);
-      expect(config.from).toBe('no-reply@citadel-placeholder.local');
+      expect(config.from).toBe('no-reply@vega.local');
       expect(config.transport).not.toBeNull();
       expect(Object.isFrozen(config)).toBe(true);
     });
 
-    it('defaults method to native when CITADEL_PLACEHOLDER_EMAIL_METHOD is unset', () => {
+    it('defaults method to native when VEGA_EMAIL_METHOD is unset', () => {
       const config = buildMailConfig(fakeConfigService(base));
 
       expect(config.method).toBe('native');
     });
 
     it('resolves an explicit known method', () => {
-      const config = buildMailConfig(fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_METHOD: 'native' }));
+      const config = buildMailConfig(fakeConfigService({ ...base, VEGA_EMAIL_METHOD: 'native' }));
 
       expect(config.method).toBe('native');
     });
 
-    it('throws naming CITADEL_PLACEHOLDER_EMAIL_METHOD when it is set to an unknown value', () => {
-      const config = fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_METHOD: 'carrier-pigeon' });
+    it('throws naming VEGA_EMAIL_METHOD when it is set to an unknown value', () => {
+      const config = fakeConfigService({ ...base, VEGA_EMAIL_METHOD: 'carrier-pigeon' });
 
-      expect(() => buildMailConfig(config)).toThrow('CITADEL_PLACEHOLDER_EMAIL_METHOD');
+      expect(() => buildMailConfig(config)).toThrow('VEGA_EMAIL_METHOD');
     });
 
     it('still requires the SMTP variables for the native method', () => {
       const config = fakeConfigService({
-        CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-        CITADEL_PLACEHOLDER_EMAIL_METHOD: 'native',
+        VEGA_EMAILS_ENABLED: 'true',
+        VEGA_EMAIL_METHOD: 'native',
       });
 
       expect(() => buildMailConfig(config)).toThrow(
-        'mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: '
-          + 'CITADEL_PLACEHOLDER_EMAIL_HOST, CITADEL_PLACEHOLDER_EMAIL_FROM',
+        'mail: VEGA_EMAILS_ENABLED is true but the following are missing/invalid: '
+          + 'VEGA_EMAIL_HOST, VEGA_EMAIL_FROM',
       );
     });
 
     it('accepts pidgey without any SMTP variable', () => {
       const config = buildMailConfig(
         fakeConfigService({
-          CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-          CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey',
+          VEGA_EMAILS_ENABLED: 'true',
+          VEGA_EMAIL_METHOD: 'pidgey',
         }),
       );
 
@@ -101,48 +101,48 @@ describe('buildMailConfig', () => {
 
     it('names the method alongside the missing SMTP variables when the method is unknown', () => {
       const config = fakeConfigService({
-        CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-        CITADEL_PLACEHOLDER_EMAIL_METHOD: 'carrier-pigeon',
+        VEGA_EMAILS_ENABLED: 'true',
+        VEGA_EMAIL_METHOD: 'carrier-pigeon',
       });
 
       expect(() => buildMailConfig(config)).toThrow(
-        'CITADEL_PLACEHOLDER_EMAIL_HOST, CITADEL_PLACEHOLDER_EMAIL_FROM, CITADEL_PLACEHOLDER_EMAIL_METHOD',
+        'VEGA_EMAIL_HOST, VEGA_EMAIL_FROM, VEGA_EMAIL_METHOD',
       );
     });
 
-    it('throws naming CITADEL_PLACEHOLDER_EMAIL_HOST when the host is missing', () => {
-      const config = fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_HOST: undefined });
+    it('throws naming VEGA_EMAIL_HOST when the host is missing', () => {
+      const config = fakeConfigService({ ...base, VEGA_EMAIL_HOST: undefined });
 
-      expect(() => buildMailConfig(config)).toThrow('CITADEL_PLACEHOLDER_EMAIL_HOST');
+      expect(() => buildMailConfig(config)).toThrow('VEGA_EMAIL_HOST');
     });
 
-    it('throws naming CITADEL_PLACEHOLDER_EMAIL_FROM when the from address is missing', () => {
-      const config = fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_FROM: undefined });
+    it('throws naming VEGA_EMAIL_FROM when the from address is missing', () => {
+      const config = fakeConfigService({ ...base, VEGA_EMAIL_FROM: undefined });
 
-      expect(() => buildMailConfig(config)).toThrow('CITADEL_PLACEHOLDER_EMAIL_FROM');
+      expect(() => buildMailConfig(config)).toThrow('VEGA_EMAIL_FROM');
     });
 
-    it('throws naming CITADEL_PLACEHOLDER_EMAIL_PORT when the port is set but not a positive number', () => {
-      const config = fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_PORT: 'not-a-port' });
+    it('throws naming VEGA_EMAIL_PORT when the port is set but not a positive number', () => {
+      const config = fakeConfigService({ ...base, VEGA_EMAIL_PORT: 'not-a-port' });
 
-      expect(() => buildMailConfig(config)).toThrow('CITADEL_PLACEHOLDER_EMAIL_PORT');
+      expect(() => buildMailConfig(config)).toThrow('VEGA_EMAIL_PORT');
     });
 
-    it('throws naming CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS when the timeout is set but not a positive number', () => {
-      const config = fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS: '-5' });
+    it('throws naming VEGA_EMAIL_TIMEOUT_MS when the timeout is set but not a positive number', () => {
+      const config = fakeConfigService({ ...base, VEGA_EMAIL_TIMEOUT_MS: '-5' });
 
-      expect(() => buildMailConfig(config)).toThrow('CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS');
+      expect(() => buildMailConfig(config)).toThrow('VEGA_EMAIL_TIMEOUT_MS');
     });
 
     it('lists every offending var in a single thrown message', () => {
       const config = fakeConfigService({
-        CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-        CITADEL_PLACEHOLDER_EMAIL_PORT: 'nope',
+        VEGA_EMAILS_ENABLED: 'true',
+        VEGA_EMAIL_PORT: 'nope',
       });
 
       expect(() => buildMailConfig(config)).toThrow(
-        'mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: '
-          + 'CITADEL_PLACEHOLDER_EMAIL_HOST, CITADEL_PLACEHOLDER_EMAIL_FROM, CITADEL_PLACEHOLDER_EMAIL_PORT',
+        'mail: VEGA_EMAILS_ENABLED is true but the following are missing/invalid: '
+          + 'VEGA_EMAIL_HOST, VEGA_EMAIL_FROM, VEGA_EMAIL_PORT',
       );
     });
 
@@ -153,21 +153,21 @@ describe('buildMailConfig', () => {
     });
 
     it('marks the transport secure with no STARTTLS upgrade on port 465', () => {
-      const config = buildMailConfig(fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_PORT: '465' }));
+      const config = buildMailConfig(fakeConfigService({ ...base, VEGA_EMAIL_PORT: '465' }));
 
       expect(config.transport?.secure).toBe(true);
       expect(config.transport?.requireTLS).toBeFalsy();
     });
 
     it('requires a STARTTLS upgrade on port 587 when USE_TLS is unset', () => {
-      const config = buildMailConfig(fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_PORT: '587' }));
+      const config = buildMailConfig(fakeConfigService({ ...base, VEGA_EMAIL_PORT: '587' }));
 
       expect(config.transport?.secure).toBe(false);
       expect(config.transport?.requireTLS).toBe(true);
     });
 
     it('does not require STARTTLS when USE_TLS is "false"', () => {
-      const config = buildMailConfig(fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_USE_TLS: 'false' }));
+      const config = buildMailConfig(fakeConfigService({ ...base, VEGA_EMAIL_USE_TLS: 'false' }));
 
       expect(config.transport?.requireTLS).toBe(false);
     });
@@ -175,10 +175,10 @@ describe('buildMailConfig', () => {
     it('forces STARTTLS when credentials are set even if USE_TLS is "false" on a non-465 port', () => {
       const config = buildMailConfig(fakeConfigService({
         ...base,
-        CITADEL_PLACEHOLDER_EMAIL_PORT: '587',
-        CITADEL_PLACEHOLDER_EMAIL_USE_TLS: 'false',
-        CITADEL_PLACEHOLDER_EMAIL_USER: 'mailer',
-        CITADEL_PLACEHOLDER_EMAIL_PASSWORD: 'test-placeholder',
+        VEGA_EMAIL_PORT: '587',
+        VEGA_EMAIL_USE_TLS: 'false',
+        VEGA_EMAIL_USER: 'mailer',
+        VEGA_EMAIL_PASSWORD: 'test-placeholder',
       }));
 
       expect(config.transport?.requireTLS).toBe(true);
@@ -187,15 +187,15 @@ describe('buildMailConfig', () => {
     it('includes auth only when both user and password are set', () => {
       const config = buildMailConfig(fakeConfigService({
         ...base,
-        CITADEL_PLACEHOLDER_EMAIL_USER: 'mailer',
-        CITADEL_PLACEHOLDER_EMAIL_PASSWORD: 'test-placeholder',
+        VEGA_EMAIL_USER: 'mailer',
+        VEGA_EMAIL_PASSWORD: 'test-placeholder',
       }));
 
       expect(config.transport?.auth).toEqual({ user: 'mailer', pass: 'test-placeholder' });
     });
 
     it('omits auth when only the user is set', () => {
-      const config = buildMailConfig(fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_USER: 'mailer' }));
+      const config = buildMailConfig(fakeConfigService({ ...base, VEGA_EMAIL_USER: 'mailer' }));
 
       expect(config.transport?.auth).toBeUndefined();
     });
@@ -209,7 +209,7 @@ describe('buildMailConfig', () => {
     });
 
     it('echoes TIMEOUT_MS into the three timeout fields when set', () => {
-      const config = buildMailConfig(fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS: '2500' }));
+      const config = buildMailConfig(fakeConfigService({ ...base, VEGA_EMAIL_TIMEOUT_MS: '2500' }));
 
       expect(config.transport?.connectionTimeout).toBe(2500);
       expect(config.transport?.greetingTimeout).toBe(2500);
@@ -218,15 +218,15 @@ describe('buildMailConfig', () => {
 
     it('trims surrounding whitespace on host, from and user', () => {
       const config = buildMailConfig(fakeConfigService({
-        CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
-        CITADEL_PLACEHOLDER_EMAIL_HOST: '  smtp.example.com  ',
-        CITADEL_PLACEHOLDER_EMAIL_FROM: '  no-reply@citadel-placeholder.local  ',
-        CITADEL_PLACEHOLDER_EMAIL_USER: '  mailer  ',
-        CITADEL_PLACEHOLDER_EMAIL_PASSWORD: 'test-placeholder',
+        VEGA_EMAILS_ENABLED: 'true',
+        VEGA_EMAIL_HOST: '  smtp.example.com  ',
+        VEGA_EMAIL_FROM: '  no-reply@vega.local  ',
+        VEGA_EMAIL_USER: '  mailer  ',
+        VEGA_EMAIL_PASSWORD: 'test-placeholder',
       }));
 
       expect(config.transport?.host).toBe('smtp.example.com');
-      expect(config.from).toBe('no-reply@citadel-placeholder.local');
+      expect(config.from).toBe('no-reply@vega.local');
       expect(config.transport?.auth).toEqual({ user: 'mailer', pass: 'test-placeholder' });
     });
   });

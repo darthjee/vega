@@ -9,24 +9,24 @@ workflows:
       - yarn_project:
           name: backend_tests
           dir: backend
-          image: darthjee/circleci_citadel_placeholder-base:0.1.0
+          image: darthjee/circleci_vega-base:0.1.0
           script: coverage
           step_name: Tests
           upload_coverage: true
-          requires: [release-circleci_citadel_placeholder-base, release-circleci_citadel_placeholder-base-arm64]
+          requires: [release-circleci_vega-base, release-circleci_vega-base-arm64]
           filters: &all_tags
             tags:
               only: /.*/
       - backend_integration:
-          requires: [release-circleci_citadel_placeholder-base, release-circleci_citadel_placeholder-base-arm64]
+          requires: [release-circleci_vega-base, release-circleci_vega-base-arm64]
           filters: *all_tags
       - yarn_project:
           name: backend_checks
           dir: backend
-          image: darthjee/circleci_citadel_placeholder-base:0.1.0
+          image: darthjee/circleci_vega-base:0.1.0
           script: lint
           step_name: Check JS Lint
-          requires: [release-circleci_citadel_placeholder-base, release-circleci_citadel_placeholder-base-arm64]
+          requires: [release-circleci_vega-base, release-circleci_vega-base-arm64]
           filters: *all_tags
       - yarn_project:
           name: jasmine
@@ -36,7 +36,7 @@ workflows:
           step_name: Tests
           upload_coverage: true
           filters: *all_tags
-      # No `check_i18n` step: Citadel Placeholder has no i18n layer (citadel_placeholder.md §16 — optional, skipped for now).
+      # No `check_i18n` step: vega has no i18n layer (vega.md §16 — optional, skipped for now).
       - yarn_project:
           name: frontend-checks
           dir: frontend
@@ -60,8 +60,8 @@ workflows:
             - frontend-checks
             - proxy_extension_tests
             - proxy_lint
-            - release-production_citadel_placeholder-base
-            - release-production_citadel_placeholder-base-arm64
+            - release-production_vega-base
+            - release-production_vega-base-arm64
           filters: &tags_only
             tags:
               only: /\d+\.\d+\.\d+/
@@ -79,8 +79,8 @@ workflows:
             - frontend-checks
             - proxy_extension_tests
             - proxy_lint
-            - release-vite_citadel_placeholder-base
-            - release-vite_citadel_placeholder-base-arm64
+            - release-vite_vega-base
+            - release-vite_vega-base-arm64
           filters: *tags_only
       - upload_extension:
           requires: [upload_proxy_files]
@@ -95,8 +95,8 @@ workflows:
             - upload_proxy_files
             - copy_proxy_configuration
             - upload_fe_files
-            - release-vite_citadel_placeholder-base
-            - release-vite_citadel_placeholder-base-arm64
+            - release-vite_vega-base
+            - release-vite_vega-base-arm64
           filters: *tags_only
       # Matrix: 4 base images x {amd64, arm64}. Generated job names are release-<image> and
       # release-<image>-arm64 (referenced by `requires:` above).
@@ -104,7 +104,7 @@ workflows:
           name: release-<< matrix.image >><< matrix.suffix >>
           matrix:
             parameters:
-              image: [citadel_placeholder-base, circleci_citadel_placeholder-base, production_citadel_placeholder-base, vite_citadel_placeholder-base]
+              image: [vega-base, circleci_vega-base, production_vega-base, vite_vega-base]
               suffix: ["", "-arm64"]
           filters: *all_tags
 commands:
@@ -170,19 +170,19 @@ jobs:
   # suite's createTestDataSource() retries the connection until MySQL is ready.
   backend_integration:
     docker:
-      - image: darthjee/circleci_citadel_placeholder-base:0.1.0
+      - image: darthjee/circleci_vega-base:0.1.0
       - image: mysql:9.3.0
         environment:
-          MYSQL_DATABASE: citadel_placeholder_test
-          MYSQL_USER: citadel_placeholder
-          MYSQL_PASSWORD: citadel_placeholder
-          MYSQL_ROOT_PASSWORD: citadel_placeholder
+          MYSQL_DATABASE: vega_test
+          MYSQL_USER: vega
+          MYSQL_PASSWORD: vega
+          MYSQL_ROOT_PASSWORD: vega
     environment:
-      CITADEL_PLACEHOLDER_TEST_MYSQL_HOST: 127.0.0.1
-      CITADEL_PLACEHOLDER_TEST_MYSQL_PORT: "3306"
-      CITADEL_PLACEHOLDER_TEST_MYSQL_USER: citadel_placeholder
-      CITADEL_PLACEHOLDER_TEST_MYSQL_PASSWORD: citadel_placeholder
-      CITADEL_PLACEHOLDER_TEST_MYSQL_NAME: citadel_placeholder_test
+      VEGA_TEST_MYSQL_HOST: 127.0.0.1
+      VEGA_TEST_MYSQL_PORT: "3306"
+      VEGA_TEST_MYSQL_USER: vega
+      VEGA_TEST_MYSQL_PASSWORD: vega
+      VEGA_TEST_MYSQL_NAME: vega_test
     steps:
       - checkout
       - setup_project:
@@ -192,11 +192,11 @@ jobs:
           command: npm run test:integration
 
   # Finalizes the aggregated Codacy coverage report once both partial uploads
-  # (backend_tests, jasmine) have completed. Reuses circleci_citadel_placeholder-base since the
+  # (backend_tests, jasmine) have completed. Reuses circleci_vega-base since the
   # get.sh uploader only needs bash/curl and the job doesn't touch repository files.
   coverage-final:
     docker:
-      - image: darthjee/circleci_citadel_placeholder-base:0.1.0
+      - image: darthjee/circleci_vega-base:0.1.0
     steps:
       - run:
           name: Finalize Codacy coverage
@@ -238,7 +238,7 @@ jobs:
           name: PHPCS
           command: vendor/bin/phpcs --standard=/tmp/checkout/phpcs.xml
 
-  # Multi-arch (amd64 + arm64) publish of Citadel Placeholder's 4 base images. Instantiated once via a workflow `matrix` (image x suffix). Runs on
+  # Multi-arch (amd64 + arm64) publish of vega's 4 base images. Instantiated once via a workflow `matrix` (image x suffix). Runs on
   # tag builds only — bin/image.sh's skip_if_not_tag/skip_if_unchanged decide whether to actually
   # build/push, unless FORCE_IMAGE_BUILD bypasses those guards.
   #
@@ -336,7 +336,7 @@ jobs:
   # workspace-scoped temp dir — staged, not yet swapped live (see the `release` job below).
   upload_fe_files:
     docker:
-      - image: darthjee/vite_citadel_placeholder-base:0.1.0
+      - image: darthjee/vite_vega-base:0.1.0
     steps:
       - checkout
       - setup_project:
@@ -360,7 +360,7 @@ jobs:
   # this job simply never runs and the previously-live build keeps serving unchanged.
   release:
     docker:
-      - image: darthjee/vite_citadel_placeholder-base:0.1.0
+      - image: darthjee/vite_vega-base:0.1.0
     steps:
       - checkout
       - run:

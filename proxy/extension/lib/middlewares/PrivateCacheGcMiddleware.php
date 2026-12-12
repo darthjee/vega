@@ -33,7 +33,7 @@ use UnexpectedValueException;
  * - `location` (required): must match the cache folder of the handler.
  * - `probability` (default `0.01`): 0 to 1; 0 disables the collection.
  * - `maxAgeSeconds` (default `1200`): keep it greater than or equal to the
- *   backend's access-token TTL, `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS`
+ *   backend's access-token TTL, `VEGA_ACCESS_TOKEN_TTL_MS`
  *   (`DEFAULT_ACCESS_TOKEN_TTL_MS`, 15 minutes). A smaller value is safe but
  *   causes extra cache misses. The proxy cannot check it.
  * - `maxFiles` (default `5000`): positive integer.

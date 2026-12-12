@@ -1,6 +1,6 @@
 # Module — Mail
 
-Citadel Placeholder's general-purpose transactional-email sender. **Always-on** — imported directly into
+vega's general-purpose transactional-email sender. **Always-on** — imported directly into
 `AppModule` (see `docs/agents/architecture/modular-pattern.md`'s classification), not
 lazy-loaded. It has **no HTTP surface** (no controller, routes, DTOs, entities, or migrations);
 other modules and event listeners consume it through the exported `MailService`, injected via
@@ -11,7 +11,7 @@ direct DI. First consumer: the password-recovery email, an
 
 ## Configuration
 
-All configuration comes from the `CITADEL_PLACEHOLDER_EMAIL_*` env vars (see
+All configuration comes from the `VEGA_EMAIL_*` env vars (see
 [`environment-variables.md`](../environment-variables.md)), read **once at boot** by
 `mail.config.ts`'s `buildMailConfig` — no class reads `process.env`. `mail.module.ts` is the only
 file that imports `nodemailer`; it turns the resolved config into a `nodemailer.Transporter`
@@ -20,29 +20,29 @@ injected into `MailService` alongside the frozen `MailConfig`.
 
 Three boot states:
 
-- **Disabled** — `CITADEL_PLACEHOLDER_EMAILS_ENABLED` is anything other than `'true'` (the default). No
-  transporter is created; `MailService.sendEmail` logs and skips. `CITADEL_PLACEHOLDER_EMAIL_METHOD` is still
+- **Disabled** — `VEGA_EMAILS_ENABLED` is anything other than `'true'` (the default). No
+  transporter is created; `MailService.sendEmail` logs and skips. `VEGA_EMAIL_METHOD` is still
   resolved and validated on this path (see **Send methods**).
-- **Enabled** — `CITADEL_PLACEHOLDER_EMAILS_ENABLED='true'`. The SMTP variables
-  (`CITADEL_PLACEHOLDER_EMAIL_HOST` and `_FROM`, required; `_PORT` and `_TIMEOUT_MS`, optional) are
+- **Enabled** — `VEGA_EMAILS_ENABLED='true'`. The SMTP variables
+  (`VEGA_EMAIL_HOST` and `_FROM`, required; `_PORT` and `_TIMEOUT_MS`, optional) are
   read and validated **only when the configured method is `native`**; for any other known method the config is
   `{ enabled: true, from: '', transport: null, method }` and no transporter is built. For `native`,
-  a valid `CITADEL_PLACEHOLDER_EMAIL_HOST` and `CITADEL_PLACEHOLDER_EMAIL_FROM` are required and
+  a valid `VEGA_EMAIL_HOST` and `VEGA_EMAIL_FROM` are required and
   the transporter is built: `465` ⇒ implicit TLS (`secure`), other ports ⇒
-  STARTTLS forced when `CITADEL_PLACEHOLDER_EMAIL_USE_TLS` (default `true`); `auth` is sent only when both
-  `CITADEL_PLACEHOLDER_EMAIL_USER` and `CITADEL_PLACEHOLDER_EMAIL_PASSWORD` are set; connection/greeting/socket timeouts
-  are bounded by `CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS` (default `10000`). When SMTP credentials are
-  configured, `CITADEL_PLACEHOLDER_EMAIL_USE_TLS=false` is ignored on non-465 ports — STARTTLS stays
+  STARTTLS forced when `VEGA_EMAIL_USE_TLS` (default `true`); `auth` is sent only when both
+  `VEGA_EMAIL_USER` and `VEGA_EMAIL_PASSWORD` are set; connection/greeting/socket timeouts
+  are bounded by `VEGA_EMAIL_TIMEOUT_MS` (default `10000`). When SMTP credentials are
+  configured, `VEGA_EMAIL_USE_TLS=false` is ignored on non-465 ports — STARTTLS stays
   required so the credentials are never offered over a plaintext fallback.
 - **Enabled but misconfigured** — enabled with `native` and a missing/invalid required var, or an
-  unknown `CITADEL_PLACEHOLDER_EMAIL_METHOD`. `buildMailConfig` throws at boot, naming every offending var.
+  unknown `VEGA_EMAIL_METHOD`. `buildMailConfig` throws at boot, naming every offending var.
 
 ## API
 
 `MailService.sendEmail(params: SendEmailParams): Promise<SendEmailResult>`
 
 - `SendEmailParams` — `{ to, subject, body, html?, from?, method? }`. `from` defaults to
-  `CITADEL_PLACEHOLDER_EMAIL_FROM`; `method` defaults to `CITADEL_PLACEHOLDER_EMAIL_METHOD` (see **Send methods**).
+  `VEGA_EMAIL_FROM`; `method` defaults to `VEGA_EMAIL_METHOD` (see **Send methods**).
 - `SendEmailResult` — `{ status: 'sent', method, messageId }` or `{ status: 'skipped', method }`.
   `method` always names whichever `EmailMethod` was resolved, on both outcomes.
 - When email is **disabled**, `sendEmail` never throws for that reason — it returns
@@ -81,9 +81,9 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   `null` transporter when email is disabled or the configured method is not `native`; `deliver`
   then throws `mail: native method is not configured` without touching the transporter.
 - **`pidgey`** — registered by the `pidgey` module (outside `mail/`) and selected with
-  `CITADEL_PLACEHOLDER_EMAIL_METHOD=pidgey`. It delivers through the Pidgey HTTP service instead of
+  `VEGA_EMAIL_METHOD=pidgey`. It delivers through the Pidgey HTTP service instead of
   SMTP; see [`pidgey.md`](pidgey.md).
-- **`CITADEL_PLACEHOLDER_EMAIL_METHOD`** selects the default method (`native` when unset/blank); `mail.config.ts`
+- **`VEGA_EMAIL_METHOD`** selects the default method (`native` when unset/blank); `mail.config.ts`
   validates it against the same known-method-names list the registry is built from
   (`MAIL_METHOD_NAMES` in `mail.tokens.ts`), so the two can't drift. An unknown configured value
   throws at boot, alongside any other missing/invalid var.
@@ -105,7 +105,7 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   disabled the send is skipped (`{ status: 'skipped', method }`) with no error. The order of
   checks is unchanged: unknown method, disabled short-circuit, header guards, `deliver`.
 - `MAIL_METHOD_NAMES` is `['native', 'pidgey']` (`native` first, so it stays the default); any other
-  `CITADEL_PLACEHOLDER_EMAIL_METHOD` value is rejected at boot. `pidgey` is registered by
+  `VEGA_EMAIL_METHOD` value is rejected at boot. `pidgey` is registered by
   `PidgeyModule` (outside `mail/`) through `registerMethod`.
 - `MailModule` exports `MAIL_CONFIG` alongside `MailService`, so a module outside `mail/` (currently
   `pidgey/`) can resolve the frozen config. `MAIL_CONFIG` holds the SMTP credentials
@@ -126,7 +126,7 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   below). The subject's single trailing newline is stripped so it never trips the
   header-injection guard.
 - **Shipped templates**
-  - `password-recovery` — subject `Reset your Citadel Placeholder password`; the only variable is
+  - `password-recovery` — subject `Reset your vega password`; the only variable is
     `{{resetUrl}}` (on its own line so mail clients linkify it); no `body.html`. Consumed by
     `auth/events/password-recovery-requested.listener.ts` (best-effort, on
     `password-recovery.requested`) and `Auth`'s `AdminService.sendRecoveryEmail` (synchronous),
@@ -162,7 +162,7 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 ## Testing
 
 - `tests/mail/mail.config.spec.ts` — unit specs for `buildMailConfig`: disabled/enabled
-  resolution, required-var validation (including `CITADEL_PLACEHOLDER_EMAIL_METHOD`; `native` still
+  resolution, required-var validation (including `VEGA_EMAIL_METHOD`; `native` still
   requires the SMTP variables, and an unknown method is fatal on both the enabled and disabled
   paths), and the port/TLS/auth/timeout mapping, with a fake `ConfigService`.
 - `tests/mail/mail.method.spec.ts` — unit specs for `NativeEmailMethod.deliver`: the `sendMail`

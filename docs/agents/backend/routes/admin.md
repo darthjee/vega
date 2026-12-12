@@ -8,7 +8,7 @@ non-admins get `403` from `AdminGuard`. The controller is thin; business logic l
 `AdminService` (`auth/admin.service.ts`).
 
 The review tools (status filter, approve, deny) are **always available**, whatever
-`CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` says — see
+`VEGA_USER_APPROVAL_REQUIRED` says — see
 [User approval](../../modules/auth/user-approval.md).
 
 ## Admin user item

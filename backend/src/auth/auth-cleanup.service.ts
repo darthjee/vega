@@ -15,23 +15,23 @@ import { LoggerService } from '../core/logger.service.js';
 import { getNumberConfig } from '../core/numeric-config.js';
 
 // Default `auth_password_recovery_requests` retention (7 days, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS` is unset.
+// `VEGA_PASSWORD_RECOVERY_REQUEST_RETENTION_MS` is unset.
 const DEFAULT_PASSWORD_RECOVERY_REQUEST_RETENTION_MS = 604800000;
 
 // Default `auth_password_reset_tokens` retention (7 days, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_RETENTION_MS` is unset.
+// `VEGA_PASSWORD_RESET_TOKEN_RETENTION_MS` is unset.
 const DEFAULT_PASSWORD_RESET_TOKEN_RETENTION_MS = 604800000;
 
 // Default `auth_authorization_requests` retention (7 days, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS` is unset.
+// `VEGA_AUTHORIZATION_REQUEST_RETENTION_MS` is unset.
 const DEFAULT_AUTHORIZATION_REQUEST_RETENTION_MS = 604800000;
 
 // Default `auth_refresh_tokens` retention (7 days, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_REFRESH_TOKEN_RETENTION_MS` is unset.
+// `VEGA_REFRESH_TOKEN_RETENTION_MS` is unset.
 const DEFAULT_REFRESH_TOKEN_RETENTION_MS = 604800000;
 
 // Default `auth_account_edit_lockouts` retention (7 days, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS` is unset.
+// `VEGA_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS` is unset.
 const DEFAULT_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = 604800000;
 
 // Minimum effective `auth_account_edit_lockouts` retention (1 day, in milliseconds): a shorter
@@ -42,7 +42,7 @@ const MIN_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = 86400000;
 /** The `SchedulerRegistry` name of the cleanup cron job. */
 export const AUTH_CLEANUP_JOB_NAME = 'auth-cleanup';
 
-/** The `CITADEL_PLACEHOLDER_AUTH_CLEANUP_CRON` value that disables the cleanup job. */
+/** The `VEGA_AUTH_CLEANUP_CRON` value that disables the cleanup job. */
 export const AUTH_CLEANUP_CRON_OFF = 'off';
 
 /** The final `auth_authorization_requests` statuses: such a row is never read again. */
@@ -63,7 +63,7 @@ type Pruner = (now: Date) => Promise<number>;
  * counts (inside its sliding window) or a lockout still in force is never deleted.
  *
  * The cron job is registered dynamically through `SchedulerRegistry` (the `@Cron()` decorator
- * cannot read `ConfigService`), from `CITADEL_PLACEHOLDER_AUTH_CLEANUP_CRON` (default: hourly).
+ * cannot read `ConfigService`), from `VEGA_AUTH_CLEANUP_CRON` (default: hourly).
  * The value `off` skips the registration. An invalid expression fails at boot.
  */
 @Injectable()
@@ -113,7 +113,7 @@ export class AuthCleanupService implements OnModuleInit {
   }
 
   /**
-   * Registers and starts the cleanup cron job, unless `CITADEL_PLACEHOLDER_AUTH_CLEANUP_CRON`
+   * Registers and starts the cleanup cron job, unless `VEGA_AUTH_CLEANUP_CRON`
    * is `off`. Within one instance, a tick never overlaps a run still in progress.
    * @returns {void}
    */
@@ -187,8 +187,8 @@ export class AuthCleanupService implements OnModuleInit {
 
   #prunePasswordRecoveryRequests(now: Date): Promise<number> {
     const age = Math.max(
-      this.#retention('CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS', DEFAULT_PASSWORD_RECOVERY_REQUEST_RETENTION_MS),
-      this.#ms('CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS', DEFAULT_PASSWORD_RECOVERY_WINDOW_MS),
+      this.#retention('VEGA_PASSWORD_RECOVERY_REQUEST_RETENTION_MS', DEFAULT_PASSWORD_RECOVERY_REQUEST_RETENTION_MS),
+      this.#ms('VEGA_PASSWORD_RECOVERY_WINDOW_MS', DEFAULT_PASSWORD_RECOVERY_WINDOW_MS),
     );
 
     return this.#deleteWhere(this.passwordRecoveryRequestRepository, 'created_at < :cutoff', {
@@ -197,7 +197,7 @@ export class AuthCleanupService implements OnModuleInit {
   }
 
   #prunePasswordResetTokens(now: Date): Promise<number> {
-    const age = this.#retention('CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_RETENTION_MS', DEFAULT_PASSWORD_RESET_TOKEN_RETENTION_MS);
+    const age = this.#retention('VEGA_PASSWORD_RESET_TOKEN_RETENTION_MS', DEFAULT_PASSWORD_RESET_TOKEN_RETENTION_MS);
 
     return this.#deleteWhere(this.passwordResetTokenRepository, '(expires_at < :cutoff OR used_at < :cutoff)', {
       cutoff: this.#cutoff(now, age),
@@ -206,8 +206,8 @@ export class AuthCleanupService implements OnModuleInit {
 
   #pruneAuthorizationRequests(now: Date): Promise<number> {
     const age = Math.max(
-      this.#retention('CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS', DEFAULT_AUTHORIZATION_REQUEST_RETENTION_MS),
-      this.#ms('CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS', DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS),
+      this.#retention('VEGA_AUTHORIZATION_REQUEST_RETENTION_MS', DEFAULT_AUTHORIZATION_REQUEST_RETENTION_MS),
+      this.#ms('VEGA_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS', DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS),
     );
 
     return this.#deleteWhere(
@@ -218,14 +218,14 @@ export class AuthCleanupService implements OnModuleInit {
   }
 
   #pruneRefreshTokens(now: Date): Promise<number> {
-    const age = this.#retention('CITADEL_PLACEHOLDER_REFRESH_TOKEN_RETENTION_MS', DEFAULT_REFRESH_TOKEN_RETENTION_MS);
+    const age = this.#retention('VEGA_REFRESH_TOKEN_RETENTION_MS', DEFAULT_REFRESH_TOKEN_RETENTION_MS);
 
     return this.#deleteWhere(this.refreshTokenRepository, 'expires_at < :cutoff', { cutoff: this.#cutoff(now, age) });
   }
 
   #pruneAccountEditLockouts(now: Date): Promise<number> {
     const age = Math.max(
-      this.#retention('CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS', DEFAULT_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS),
+      this.#retention('VEGA_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS', DEFAULT_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS),
       MIN_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS,
     );
 
@@ -264,7 +264,7 @@ export class AuthCleanupService implements OnModuleInit {
   }
 
   #cronExpression(): string {
-    const raw = this.configService.get<string>('CITADEL_PLACEHOLDER_AUTH_CLEANUP_CRON');
+    const raw = this.configService.get<string>('VEGA_AUTH_CLEANUP_CRON');
 
     return raw?.trim() || CronExpression.EVERY_HOUR;
   }

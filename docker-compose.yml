@@ -1,69 +1,69 @@
 version: '3.8'
 
 services:
-  citadel_placeholder_mysql:
+  vega_mysql:
     image: mysql:9.3.0
-    container_name: citadel_placeholder_mysql
+    container_name: vega_mysql
     env_file: .env
     environment:
-      MYSQL_DATABASE: citadel_placeholder
-      MYSQL_USER: citadel_placeholder
-      MYSQL_PASSWORD: citadel_placeholder
-      MYSQL_ROOT_PASSWORD: citadel_placeholder
+      MYSQL_DATABASE: vega
+      MYSQL_USER: vega
+      MYSQL_PASSWORD: vega
+      MYSQL_ROOT_PASSWORD: vega
     ports:
-      - 0.0.0.0:$CITADEL_PLACEHOLDER_MYSQL_PORT:3306
+      - 0.0.0.0:$VEGA_MYSQL_PORT:3306
     volumes:
       - ./docker_volumes/mysql_data:/var/lib/mysql
 
   # Throwaway database used only by the backend integration suite (`yarn test:integration`).
   # Data lives on tmpfs (no volume, no host port, no env_file), so every start is a clean slate
   # and dev `.env` values cannot leak in.
-  citadel_placeholder_mysql_test:
+  vega_mysql_test:
     image: mysql:9.3.0
-    container_name: citadel_placeholder_mysql_test
+    container_name: vega_mysql_test
     environment:
-      MYSQL_DATABASE: citadel_placeholder_test
-      MYSQL_USER: citadel_placeholder
-      MYSQL_PASSWORD: citadel_placeholder
-      MYSQL_ROOT_PASSWORD: citadel_placeholder
+      MYSQL_DATABASE: vega_test
+      MYSQL_USER: vega
+      MYSQL_PASSWORD: vega
+      MYSQL_ROOT_PASSWORD: vega
     tmpfs:
       - /var/lib/mysql
 
   #################### Base (Node build — Express + Yarn) ####################
 
   base: &base
-    image: darthjee/citadel_placeholder   # local tag only — not pushed to Docker Hub
+    image: darthjee/vega   # local tag only — not pushed to Docker Hub
     volumes:
       - ./backend:/home/node/app
     links:
-      - citadel_placeholder_mysql:mysql
+      - vega_mysql:mysql
     env_file: .env
 
   base_build:
     <<: *base
     build:
       context: .
-      dockerfile: dockerfiles/citadel_placeholder/Dockerfile
+      dockerfile: dockerfiles/vega/Dockerfile
     command: echo done
 
   base_prod: &base_prod
-    image: darthjee/production_citadel_placeholder
+    image: darthjee/production_vega
     links:
-      - citadel_placeholder_mysql:mysql
+      - vega_mysql:mysql
     env_file: .env.prod
 
   base_prod_build:
     <<: *base_prod
     build:
       context: .
-      dockerfile: dockerfiles/production_citadel_placeholder/Dockerfile
+      dockerfile: dockerfiles/production_vega/Dockerfile
     command: echo done
 
   #################### DEV CONTAINERS ####################
 
-  citadel_placeholder_app:
+  vega_app:
     <<: *base
-    container_name: citadel_placeholder_app
+    container_name: vega_app
     # ./backend is bind-mounted over the image's /home/node/app (see the `base`
     # anchor above), so the image's own dist/ would go stale as soon as source
     # changes — run Nest's watch-mode build against the live-mounted source
@@ -71,48 +71,48 @@ services:
     command: yarn start:dev
     depends_on:
       - base_build
-      - citadel_placeholder_mysql
-      - citadel_placeholder_phpmyadmin
+      - vega_mysql
+      - vega_phpmyadmin
     ports:
       - 0.0.0.0:3030:8080
     environment:
-      - CITADEL_PLACEHOLDER_MYSQL_PORT=3306
+      - VEGA_MYSQL_PORT=3306
 
-  citadel_placeholder_tests:
+  vega_tests:
     <<: *base
-    container_name: citadel_placeholder_tests
+    container_name: vega_tests
     # `links` replaces the list inherited from `base`, so the dev `mysql` link is repeated.
     links:
-      - citadel_placeholder_mysql:mysql
-      - citadel_placeholder_mysql_test:mysql_test
+      - vega_mysql:mysql
+      - vega_mysql_test:mysql_test
     depends_on:
       - base_build
-      - citadel_placeholder_mysql_test
+      - vega_mysql_test
     # Integration suite connection (also set here so an existing `.env` without them still works).
     environment:
-      - CITADEL_PLACEHOLDER_TEST_MYSQL_HOST=mysql_test
-      - CITADEL_PLACEHOLDER_TEST_MYSQL_PORT=3306
-      - CITADEL_PLACEHOLDER_TEST_MYSQL_USER=citadel_placeholder
-      - CITADEL_PLACEHOLDER_TEST_MYSQL_PASSWORD=citadel_placeholder
-      - CITADEL_PLACEHOLDER_TEST_MYSQL_NAME=citadel_placeholder_test
+      - VEGA_TEST_MYSQL_HOST=mysql_test
+      - VEGA_TEST_MYSQL_PORT=3306
+      - VEGA_TEST_MYSQL_USER=vega
+      - VEGA_TEST_MYSQL_PASSWORD=vega
+      - VEGA_TEST_MYSQL_NAME=vega_test
 
-  citadel_placeholder_prod_app:
+  vega_prod_app:
     <<: *base_prod
-    container_name: citadel_placeholder_prod_app
+    container_name: vega_prod_app
     depends_on:
       - base_prod_build
-      - citadel_placeholder_mysql
+      - vega_mysql
     ports:
       - 0.0.0.0:3030:8080
     environment:
-      - CITADEL_PLACEHOLDER_MYSQL_PORT=3306
+      - VEGA_MYSQL_PORT=3306
       - STAGE=production
 
-  citadel_placeholder_fe:
-    container_name: citadel_placeholder_fe
+  vega_fe:
+    container_name: vega_fe
     build:
       context: .
-      dockerfile: dockerfiles/vite_citadel_placeholder/Dockerfile
+      dockerfile: dockerfiles/vite_vega/Dockerfile
     volumes:
       - ./frontend:/home/node/app
       - ./docker_volumes/node_modules:/home/node/app/node_modules
@@ -121,9 +121,9 @@ services:
       - 0.0.0.0:3010:8080
     env_file: .env
 
-  citadel_placeholder_proxy:
+  vega_proxy:
     image: darthjee/tent:1.4.0
-    container_name: citadel_placeholder_proxy
+    container_name: vega_proxy
     env_file: .env
     volumes:
       - ./docker_volumes/static/:/var/www/html/static/
@@ -131,11 +131,11 @@ services:
       - ./docker_volumes/proxy_cache:/var/www/html/cache/
       - ./proxy/extension:/var/www/html/extension
     links:
-      - citadel_placeholder_app:backend
-      - citadel_placeholder_fe:frontend
+      - vega_app:backend
+      - vega_fe:frontend
     depends_on:
-      - citadel_placeholder_app
-      - citadel_placeholder_fe
+      - vega_app
+      - vega_fe
     ports:
       - 0.0.0.0:3000:80
 
@@ -156,13 +156,13 @@ services:
       - ./proxy:/repo/proxy:ro
     command: vendor/bin/phpcs --standard=/repo/phpcs.xml
 
-  citadel_placeholder_navi:
+  vega_navi:
     image: darthjee/navi-hey:1.6.1
     volumes:
       - ./navi/:/home/node/app
     command: navi-hey --config navi_config.yaml
     environment:
-      - CITADEL_PLACEHOLDER_PRODUCTION_URL=$CITADEL_PLACEHOLDER_PRODUCTION_URL
+      - VEGA_PRODUCTION_URL=$VEGA_PRODUCTION_URL
       - NAVI_PORT=3000
       - NAVI_NAMEPACE=$NAVI_NAMEPACE
     ports:
@@ -179,17 +179,17 @@ services:
       - ./.circleci:/repo/.circleci:ro
     entrypoint: circleci
 
-  citadel_placeholder_phpmyadmin:
+  vega_phpmyadmin:
     image: phpmyadmin/phpmyadmin
-    container_name: citadel_placeholder_phpmyadmin
-    depends_on: [citadel_placeholder_mysql]
+    container_name: vega_phpmyadmin
+    depends_on: [vega_mysql]
     links:
-      - citadel_placeholder_mysql:mysql
+      - vega_mysql:mysql
     environment:
       PMA_HOST: mysql
       PMA_PORT: 3306
       MYSQL_USER: root
-      MYSQL_ROOT_PASSWORD: citadel_placeholder
-      MYSQL_PASSWORD: citadel_placeholder
+      MYSQL_ROOT_PASSWORD: vega
+      MYSQL_PASSWORD: vega
     ports:
       - 0.0.0.0:3050:80

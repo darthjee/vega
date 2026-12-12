@@ -93,13 +93,13 @@
 
 ## `dockerfiles/` — Service Images
 
-The four `*-base` images (`citadel_placeholder-base`, `vite_citadel_placeholder-base`, `production_citadel_placeholder-base`,
-`circleci_citadel_placeholder-base`) are all built from the single parameterised `dockerfiles/base/Dockerfile`:
+The four `*-base` images (`vega-base`, `vite_vega-base`, `production_vega-base`,
+`circleci_vega-base`) are all built from the single parameterised `dockerfiles/base/Dockerfile`:
 one named target per image (`docker build --target <image>`), with the per-image build args
 (base image, user, directories, rsync pin, ...) defined in the `build_args` function of
-`bin/image.sh`. The leaf images (`citadel_placeholder`, `production_citadel_placeholder`, `vite_citadel_placeholder`) keep their own
+`bin/image.sh`. The leaf images (`vega`, `production_vega`, `vite_vega`) keep their own
 directory under `dockerfiles/`, each `FROM` its published base image. See `ls dockerfiles/` for
-the current list. The backend image family (`citadel_placeholder-base`,
-`circleci_citadel_placeholder-base`, `production_citadel_placeholder-base`) is built but not published to Docker Hub —
+the current list. The backend image family (`vega-base`,
+`circleci_vega-base`, `production_vega-base`) is built but not published to Docker Hub —
 see `docs/agents/architecture/infra.md` for the CircleCI `release-image` jobs that publish each
 image family (and which ones actually push to Docker Hub).

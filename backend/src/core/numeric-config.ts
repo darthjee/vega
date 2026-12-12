@@ -6,7 +6,7 @@ import { ConfigService } from '@nestjs/config';
  * abuse-guard services (`AccountEditAbuseGuardService`, `AuthorizationRequestAbuseGuardService`)
  * against a malformed env var silently becoming `NaN` and disabling their thresholds/windows.
  * @param {ConfigService} configService - Supplies the raw, unparsed config value.
- * @param {string} key - The config key to read (e.g. `CITADEL_PLACEHOLDER_ACCOUNT_EDIT_MAX_ATTEMPTS`).
+ * @param {string} key - The config key to read (e.g. `VEGA_ACCOUNT_EDIT_MAX_ATTEMPTS`).
  * @param {number} fallback - The value to return when `key` is unset or non-numeric.
  * @returns {number} The parsed numeric value, or `fallback`.
  */

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Citadel Placeholder is structured as two independent applications — a NestJS backend and a React/Vite
+vega is structured as two independent applications — a NestJS backend and a React/Vite
 frontend — served together through the Tent proxy. This repository
 documents the architecture split by concern to keep agent contexts small.
 

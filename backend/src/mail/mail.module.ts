@@ -67,7 +67,7 @@ function createMailMethods(transport: MailTransporter | null): Record<string, Em
 
 /**
  * Always-on outbound-email module (imported directly into `AppModule`, not
- * lazy-loaded). Resolves `CITADEL_PLACEHOLDER_EMAIL_*` once into a frozen `MailConfig`,
+ * lazy-loaded). Resolves `VEGA_EMAIL_*` once into a frozen `MailConfig`,
  * builds the nodemailer transporter from it, and exports `MailService` for
  * other modules' direct-DI use, along with the resolved `MAIL_CONFIG` (so
  * modules registering extra methods can read it). This is the only file that

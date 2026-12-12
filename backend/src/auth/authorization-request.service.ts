@@ -21,7 +21,7 @@ import { AuthorizationRequestLoggedEvent } from './events/authorization-request-
 import { TokenService } from './token.service.js';
 import { hashToken } from '../core/token-hash.js';
 
-// Default authorization-request lifetime (1 hour, ms), used when `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_TTL_MS` is unset.
+// Default authorization-request lifetime (1 hour, ms), used when `VEGA_AUTHORIZATION_REQUEST_TTL_MS` is unset.
 const DEFAULT_AUTHORIZATION_REQUEST_TTL_MS = 3600000;
 
 // Uniform failure message shared by every `authorize`/`deny` rejection branch, so a business
@@ -274,7 +274,7 @@ export class AuthorizationRequestService {
 
   #ttlMs(): number {
     return Number(
-      this.configService.get('CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_TTL_MS') ?? DEFAULT_AUTHORIZATION_REQUEST_TTL_MS,
+      this.configService.get('VEGA_AUTHORIZATION_REQUEST_TTL_MS') ?? DEFAULT_AUTHORIZATION_REQUEST_TTL_MS,
     );
   }
 

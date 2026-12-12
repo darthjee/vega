@@ -80,8 +80,8 @@ describe('PasswordRecoveryAbuseGuardService', () => {
 
     it('respects configured limit and window overrides', async () => {
       configService.get.mockImplementation((key: string) => {
-        if (key === 'CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_LIMIT') return '2';
-        if (key === 'CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS') return '60000';
+        if (key === 'VEGA_PASSWORD_RECOVERY_LIMIT') return '2';
+        if (key === 'VEGA_PASSWORD_RECOVERY_WINDOW_MS') return '60000';
         return undefined;
       });
       repository.count.mockResolvedValue(2);

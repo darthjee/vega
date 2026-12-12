@@ -1,6 +1,6 @@
 # Architecture — API Caching Strategy
 
-This page is the single source of truth for how Citadel Placeholder's API responses are cached. Other docs
+This page is the single source of truth for how vega's API responses are cached. Other docs
 (proxy, cache warmer, flow, auth routes) link here rather than restating the rules.
 
 ## Model: opt-in, per-caller caching
@@ -243,7 +243,7 @@ per-caller entries are orphaned. `PrivateCacheGcMiddleware` runs on a fraction o
 `private_*` files older than `maxAgeSeconds: 1200`. Shared entries are never touched.
 
 - **Pairing:** the GC age must be **≥** the access-token TTL,
-  `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS` (`DEFAULT_ACCESS_TOKEN_TTL_MS` in
+  `VEGA_ACCESS_TOKEN_TTL_MS` (`DEFAULT_ACCESS_TOKEN_TTL_MS` in
   `backend/src/app.module.ts`, 900 s). A smaller age is safe but causes extra misses; the proxy
   cannot check it. Change them together.
 - **Disk growth:** entries ≈ active tokens × `user-scoped` routes × query variants, and orphans

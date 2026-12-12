@@ -1,8 +1,8 @@
 {
-  "name": "citadel-placeholder-frontend",
+  "name": "vega-frontend",
   "type": "module",
   "version": "0.3.3",
-  "description": "Citadel Placeholder frontend",
+  "description": "vega frontend",
   "main": "index.js",
   "scripts": {
     "build": "vite build",

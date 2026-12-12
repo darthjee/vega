@@ -21,7 +21,7 @@ describe('MailService', () => {
 
         expect(deliver).toHaveBeenCalledTimes(1);
         expect(deliver).toHaveBeenCalledWith({
-          from: 'no-reply@citadel-placeholder.local',
+          from: 'no-reply@vega.local',
           to: 'user@example.com',
           subject: 'Subject line',
           text: 'PLAIN_BODY_SECRET',
@@ -36,7 +36,7 @@ describe('MailService', () => {
 
         await service.sendEmail({ ...validParams });
 
-        expect(deliver).toHaveBeenCalledWith(expect.objectContaining({ from: 'no-reply@citadel-placeholder.local' }));
+        expect(deliver).toHaveBeenCalledWith(expect.objectContaining({ from: 'no-reply@vega.local' }));
       });
     });
 

@@ -12,7 +12,7 @@ function fakeLogger() {
 function nativeConfig(): MailConfig {
   return {
     enabled: true,
-    from: 'no-reply@citadel-placeholder.local',
+    from: 'no-reply@vega.local',
     method: 'native',
     transport: {
       host: 'smtp.example.com',

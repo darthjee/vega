@@ -2,11 +2,11 @@ import { ConfigService } from '@nestjs/config';
 import { UserStatus } from './entities/user.entity.js';
 
 // Env var deciding whether a new self-registration starts `pending` (exactly `'true'`) or `approved`.
-const APPROVAL_REQUIRED_VAR = 'CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED';
+const APPROVAL_REQUIRED_VAR = 'VEGA_USER_APPROVAL_REQUIRED';
 
 /**
  * Immutable user-approval configuration, resolved once at boot from
- * `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` (exactly `'true'` → on; anything else,
+ * `VEGA_USER_APPROVAL_REQUIRED` (exactly `'true'` → on; anything else,
  * including unset, `'TRUE'` or `'1'`, → off). The only reader of that env var,
  * provided to the Auth module by a factory. The flag decides **only** the status
  * of a new self-registration: existing users keep theirs, and the gate requires
@@ -25,7 +25,7 @@ export class UserApprovalConfig {
 
   /**
    * Builds the config from `ConfigService`. Called once, by the Auth module's factory provider.
-   * @param {ConfigService} configService - Supplies `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED`.
+   * @param {ConfigService} configService - Supplies `VEGA_USER_APPROVAL_REQUIRED`.
    * @returns {UserApprovalConfig} The frozen config.
    */
   static fromConfigService(configService: ConfigService): UserApprovalConfig {
