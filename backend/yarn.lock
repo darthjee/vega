@@ -2603,6 +2603,11 @@ define-properties@^1.2.1:
     has-property-descriptors "^1.0.0"
     object-keys "^1.1.1"
 
+deku-swarm@1.14.0:
+  version "1.14.0"
+  resolved "https://registry.yarnpkg.com/deku-swarm/-/deku-swarm-1.14.0.tgz#998946a329d8f8a35c28a92ffd3132fd3896634b"
+  integrity sha512-9xhZuaNjxijfOq6YsjqCIEC8SfMaH/bTNm931QAhYbAuC9AjDsGbh8C67Rfb/iOQRDLFoej6xMqvsAfISBhXnQ==
+
 delayed-stream@~1.0.0:
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/delayed-stream/-/delayed-stream-1.0.0.tgz#df3ae199acadfb7d440aaae0b29e2272b24ec619"
