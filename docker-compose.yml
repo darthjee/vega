@@ -1,5 +1,8 @@
 version: '3.8'
 
+# No `ports:` belong in this file: published host ports live in docker-compose.ports.yml,
+# so that test commands (which load this file only) never bind a host port.
+
 services:
   vega_mysql:
     image: mysql:9.3.0
@@ -10,8 +13,6 @@ services:
       MYSQL_USER: vega
       MYSQL_PASSWORD: vega
       MYSQL_ROOT_PASSWORD: vega
-    ports:
-      - 0.0.0.0:$VEGA_MYSQL_PORT:3306
     volumes:
       - ./docker_volumes/mysql_data:/var/lib/mysql
 
@@ -45,6 +46,9 @@ services:
       context: .
       dockerfile: dockerfiles/vega/Dockerfile
     command: echo done
+    # Drops the dev database link inherited from `base`: `vega_tests` depends on this service
+    # and must not start `vega_mysql`.
+    links: []
 
   base_prod: &base_prod
     image: darthjee/production_vega
@@ -73,17 +77,15 @@ services:
       - base_build
       - vega_mysql
       - vega_phpmyadmin
-    ports:
-      - 0.0.0.0:3030:8080
     environment:
       - VEGA_MYSQL_PORT=3306
 
   vega_tests:
     <<: *base
     container_name: vega_tests
-    # `links` replaces the list inherited from `base`, so the dev `mysql` link is repeated.
+    # `links` replaces the list inherited from `base`, leaving out the dev `mysql` link so that
+    # running tests never starts or recreates `vega_mysql`.
     links:
-      - vega_mysql:mysql
       - vega_mysql_test:mysql_test
     depends_on:
       - base_build
@@ -102,8 +104,6 @@ services:
     depends_on:
       - base_prod_build
       - vega_mysql
-    ports:
-      - 0.0.0.0:3030:8080
     environment:
       - VEGA_MYSQL_PORT=3306
       - STAGE=production
@@ -117,8 +117,6 @@ services:
       - ./frontend:/home/node/app
       - ./docker_volumes/node_modules:/home/node/app/node_modules
       - ./docker_volumes/static:/home/node/app/dist
-    ports:
-      - 0.0.0.0:3010:8080
     env_file: .env
 
   vega_proxy:
@@ -136,8 +134,6 @@ services:
     depends_on:
       - vega_app
       - vega_fe
-    ports:
-      - 0.0.0.0:3000:80
 
   proxy_tests:
     image: darthjee/tent-test:1.5.0
@@ -165,8 +161,6 @@ services:
       - VEGA_PRODUCTION_URL=$VEGA_PRODUCTION_URL
       - NAVI_PORT=3000
       - NAVI_NAMEPACE=$NAVI_NAMEPACE
-    ports:
-      - 0.0.0.0:3100:3000
 
   # CircleCI CLI, for validating/processing .circleci/config.yml without installing anything on
   # the host, e.g.:
@@ -191,5 +185,3 @@ services:
       MYSQL_USER: root
       MYSQL_ROOT_PASSWORD: vega
       MYSQL_PASSWORD: vega
-    ports:
-      - 0.0.0.0:3050:80
