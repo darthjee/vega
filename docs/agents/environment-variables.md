@@ -36,7 +36,8 @@ running `vega_prod_app` locally to sanity-check the production image).
 | `NODE_ENV` | **Consumed**, set to `production` in production | Read only by the CORS resolver: when exactly `production`, a `*` entry in `VEGA_ALLOWED_ORIGINS` fails boot. The guard fails open — if it is unset or mistyped (`prod`), a `*` is accepted and reflects any origin with credentials — so production deployments must set `NODE_ENV=production`. Nothing else depends on it — the access-token cookie is always `Secure`/`httpOnly`/`SameSite=Strict` regardless of environment. | `backend/src/core/cors-config.ts` |
 | `PORT` | **Consumed**, optional | Port the Nest HTTP server listens on (defaults to `8080`). Render injects its own `PORT` automatically — only set this explicitly for other hosts. | `backend/src/main.ts` |
 | `VEGA_MYSQL_HOST` | **Consumed** | Production MySQL connection. | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
-| `VEGA_MYSQL_PORT` | **Consumed** | ditto | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
+| `VEGA_MYSQL_PORT` | **Consumed** | ditto. The connection port only; it does not set any published host port. | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
+| `VEGA_MYSQL_HOST_PORT` | Local development only, optional | Host port `vega_mysql` is published on (`127.0.0.1` only). Defaults to `3306`. Never read by the backend. | `docker-compose.ports.yml` |
 | `VEGA_MYSQL_USER` | **Consumed** | ditto | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
 | `VEGA_MYSQL_PASSWORD` | **Consumed** | ditto | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
 | `VEGA_MYSQL_NAME` | **Consumed** | ditto | `backend/src/database/data-source.ts`, `backend/src/app.module.ts` |
@@ -118,7 +119,7 @@ Used by the `vega_navi` compose service and the CI `warm-up-cache`/`wake-navi` j
 |---|---|---|
 | `VEGA_PRODUCTION_URL` | Base URL Navi warms requests against. | `navi/resources/clients.yml`, `docker-compose.yml` |
 | `NAVI_NAMEPACE` | Navi cache namespace. | `navi/resources/clients.yml`, `scripts/warm_navi_cache.sh` |
-| `NAVI_PORT` | Port Navi's own web UI listens on locally (`3100` in dev). | `navi/navi_config.yaml`, `docker-compose.yml` |
+| `NAVI_PORT` | Port Navi's own web UI listens on locally (`3000` in the container, published on host port `3100` in dev). | `navi/navi_config.yaml`, `docker-compose.yml`, `docker-compose.ports.yml` |
 
 ## 4. CircleCI project variables (deploy pipeline)
 

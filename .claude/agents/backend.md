@@ -43,8 +43,11 @@ docker-compose run --rm vega_tests yarn coverage       # Jest with coverage (CI:
 docker-compose run --rm vega_tests yarn lint           # ESLint check (CI: backend_checks)
 docker-compose run --rm vega_tests yarn lint_fix       # ESLint auto-fix
 docker-compose run --rm vega_tests yarn build          # nest build (tsc, via tsconfig.build.json)
-docker-compose run --rm vega_app yarn migration:run    # apply TypeORM migrations
-docker-compose run --rm vega_app yarn migration:revert # revert the last migration
+
+# vega_app starts vega_mysql, so load both compose files (the base file alone would recreate a
+# running dev database without its host port)
+docker-compose -f docker-compose.yml -f docker-compose.ports.yml run --rm vega_app yarn migration:run    # apply TypeORM migrations
+docker-compose -f docker-compose.yml -f docker-compose.ports.yml run --rm vega_app yarn migration:revert # revert the last migration
 ```
 
 To open an interactive shell inside the backend container:

@@ -81,10 +81,10 @@ Environment Variables), the same convention used for `$VEGA_PRODUCTION_URL`.
 ## Local testing (Docker Compose)
 
 ```bash
-docker-compose up vega_navi
+docker-compose -f docker-compose.yml -f docker-compose.ports.yml up vega_navi
 ```
 
-The Navi web UI will be available at <http://localhost:3100> while the container is running.
+Both files are needed: the base file alone publishes no host port. The Navi web UI will be available at <http://localhost:3100> while the container is running.
 `VEGA_PRODUCTION_URL` defaults to `http://localhost:3000` in `.env.dev.sample`.
 `NAVI_NAMEPACE` doesn't need to be set manually for local dev — it defaults to `default`,
 matching Navi's own "absent `namespace:` falls back to `default`" convention.

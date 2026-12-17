@@ -62,7 +62,8 @@ vega/
 ├── docker_volumes/       # Bind-mounted volumes (static assets, proxy cache)
 ├── navi/                 # Navi cache-warmer configuration
 ├── docs/                 # Project documentation
-└── docker-compose.yml    # Full stack service definitions
+├── docker-compose.yml    # Full stack service definitions (no host ports)
+└── docker-compose.ports.yml # Opt-in host port mappings for development
 ```
 
 ## Starting a New Project from This Template
@@ -113,6 +114,25 @@ The application will be available at:
 - **Full stack (proxy):** <http://localhost:3000>
 - **Backend API:** <http://localhost:3030>
 - **Frontend dev server:** <http://localhost:3010>
+
+#### Compose files and host ports
+
+- `docker-compose.yml` defines the services and publishes no host port. Test commands use it
+  alone (`make tests`, `docker-compose run vega_tests ...`), so they never collide with other
+  projects or local services.
+- `docker-compose.ports.yml` holds the port mappings, bound to `127.0.0.1` only. It is not loaded
+  automatically: anything that starts `vega_mysql` or needs a host port must load both files, as
+  `make dev-up`, `make dev` and `make setup` do:
+
+  ```bash
+  docker-compose -f docker-compose.yml -f docker-compose.ports.yml up <service>
+  ```
+
+  Using the base file alone would recreate a running `vega_mysql` without its port.
+
+MySQL is published on `VEGA_MYSQL_HOST_PORT` (default `3306`); `VEGA_MYSQL_PORT` is only the port
+the backend connects to. If your `.env` set a custom host port through `VEGA_MYSQL_PORT`, move it
+to `VEGA_MYSQL_HOST_PORT`.
 
 ### Development Shells
 

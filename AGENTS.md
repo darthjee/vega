@@ -66,6 +66,12 @@ make setup
 
 Backend runs on port `3030`, frontend dev server on `3010`, full stack proxy on `3000`.
 
+`docker-compose.yml` publishes no host port; the mappings live in the opt-in
+`docker-compose.ports.yml`. Tests use the base file only. Anything that starts `vega_mysql` or
+needs a host port loads both files (`docker-compose -f docker-compose.yml -f
+docker-compose.ports.yml ...`), as `make dev-up`, `make dev` and `make setup` do. MySQL's host
+port is `VEGA_MYSQL_HOST_PORT`; `VEGA_MYSQL_PORT` is only the connection port.
+
 **Always run project commands through `docker-compose`.** Never install packages or invoke
 tooling (`yarn`, `npm`, `php`, etc.) directly on the host machine. The only exception is when the
 user explicitly allows running a specific command on the host — either in their message in the
