@@ -7,6 +7,7 @@ FE_IMAGE?=$(DOCKER_ID_USER)/vite_$(PROJECT)
 PUSH_IMAGE=$(DOCKER_ID_USER)/$(PROJECT)
 DOCKER_FILE=dockerfiles/$(PROJECT)/Dockerfile
 DOCKER_FILE_FE=dockerfiles/vite_$(PROJECT)/Dockerfile
+DEV_COMPOSE=docker-compose -f docker-compose.yml -f docker-compose.ports.yml
 
 # ── Base images ────────────────────────────────────────────────────────────────
 
@@ -55,14 +56,16 @@ push-fe:
 
 # ── Development ───────────────────────────────────────────────────────────────
 
+# setup, dev and dev-up load the ports file too: they start vega_mysql, and using the base file
+# only would recreate a running one without its published port. tests uses the base file only.
 setup: .env
-	docker-compose run --rm $(PROJECT)_app yarn migration:run
+	$(DEV_COMPOSE) run --rm $(PROJECT)_app yarn migration:run
 
 dev:
-	docker-compose run $(PROJECT)_app /bin/bash
+	$(DEV_COMPOSE) run $(PROJECT)_app /bin/bash
 
 dev-up:
-	docker-compose up $(PROJECT)_proxy $(PROJECT)_app $(PROJECT)_fe
+	$(DEV_COMPOSE) up $(PROJECT)_proxy $(PROJECT)_app $(PROJECT)_fe
 
 tests:
 	docker-compose run $(PROJECT)_tests /bin/bash

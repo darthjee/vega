@@ -183,6 +183,16 @@ rm frontend -rf; cp backend/* ./ -r; rm backend -rf
 rm backend -rf; cp frontend/* ./ -r; rm frontend -rf
 ```
 
+## Compose files and host ports
+
+- `docker-compose.yml` publishes no host port. Test commands use it alone.
+- `docker-compose.ports.yml` holds every port mapping, bound to `127.0.0.1`. It is opt-in (Compose
+  does not auto-load it). Any command that starts `vega_mysql` or needs a host port loads both
+  files, as `make dev-up`, `make dev` and `make setup` do; with the base file only, Compose would
+  recreate a running `vega_mysql` without its port.
+- `vega_tests` and `base_build` override `links` so that running tests never starts
+  `vega_mysql`.
+
 ## Integration test database
 
 Backend unit/e2e specs (`*.spec.ts`, `*.e2e-spec.ts`; `yarn test`/`yarn coverage`,
@@ -193,7 +203,7 @@ Backend unit/e2e specs (`*.spec.ts`, `*.e2e-spec.ts`; `yarn test`/`yarn coverage
   `MYSQL_DATABASE=vega_test`, user/password `vega`). Its data dir
   `/var/lib/mysql` is on `tmpfs`, with no volume, no host port and no `env_file`, so each start is
   empty and dev `.env` values cannot leak in. `vega_tests` links it as `mysql_test`
-  (alongside the dev `mysql` link), `depends_on` it, and sets the
+  (its only link: the dev database is not linked), `depends_on` it, and sets the
   `VEGA_TEST_MYSQL_*` vars in its own `environment:` so an existing `.env` without
   them still works:
 

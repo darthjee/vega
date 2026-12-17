@@ -10,6 +10,7 @@ a web application (frontend + backend) template.
 ## Your scope
 
 - `docker-compose.yml` — full stack service definitions
+- `docker-compose.ports.yml` — opt-in host port mappings for development
 - `dockerfiles/` — all service images (backend, frontend, production, CI variants)
 - `.circleci/config.yml` — CI/CD pipeline
 - `scripts/` — deployment and release scripts
@@ -27,6 +28,11 @@ through `docker-compose run` or the relevant image.
 
 ## Services (docker-compose.yml)
 
+The ports below are published by `docker-compose.ports.yml`, on `127.0.0.1` only;
+`docker-compose.yml` must never declare `ports:`. Tests use the base file only. Anything that
+starts `vega_mysql` or needs a host port loads both files
+(`docker-compose -f docker-compose.yml -f docker-compose.ports.yml ...`).
+
 | Service | Image | Port | Purpose |
 |---------|-------|------|---------|
 | `vega_app` | `darthjee/vega` | 3030 | Backend dev server |
@@ -34,7 +40,7 @@ through `docker-compose run` or the relevant image.
 | `vega_fe` | built from `dockerfiles/vite_vega/` | 3010 | Vite dev server / build |
 | `vega_proxy` | `darthjee/tent:0.10.1` | 3000 | Reverse proxy (single entry point) |
 | `proxy_lint` | `darthjee/tent-test:0.10.4` | — | PSR-12 PHPCS check for `proxy/` (ruleset: root `phpcs.xml`) |
-| `vega_mysql` | `mysql:9.3.0` | configurable | Database |
+| `vega_mysql` | `mysql:9.3.0` | `VEGA_MYSQL_HOST_PORT` (3306) | Database |
 | `vega_navi` | `darthjee/navi-hey:1.5.1` | 3100 | Cache warmer (local) |
 | `vega_phpmyadmin` | `phpmyadmin/phpmyadmin` | 3050 | DB admin UI |
 

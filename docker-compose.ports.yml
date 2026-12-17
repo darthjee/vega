@@ -1,0 +1,28 @@
+# Published host ports. Opt-in: Compose does not load this file automatically, so pass both
+# files to any development command (the `make dev-up`, `make dev` and `make setup` targets do):
+#
+#   docker-compose -f docker-compose.yml -f docker-compose.ports.yml up <service>
+#
+# Test commands use docker-compose.yml alone. Every port is bound to 127.0.0.1 only.
+services:
+  vega_mysql:
+    ports:
+      - "127.0.0.1:${VEGA_MYSQL_HOST_PORT:-3306}:3306"
+  vega_app:
+    ports:
+      - "127.0.0.1:3030:8080"
+  vega_prod_app:
+    ports:
+      - "127.0.0.1:3030:8080"
+  vega_fe:
+    ports:
+      - "127.0.0.1:3010:8080"
+  vega_proxy:
+    ports:
+      - "127.0.0.1:3000:80"
+  vega_navi:
+    ports:
+      - "127.0.0.1:3100:3000"
+  vega_phpmyadmin:
+    ports:
+      - "127.0.0.1:3050:80"
