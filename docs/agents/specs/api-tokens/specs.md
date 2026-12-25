@@ -14,12 +14,11 @@ deliberately generic — the chat epic is one consumer, not the only one.
 ## Scope
 
 In scope: the token entity and its scoping model, storage (format, hashing, rotation), a
-non-cookie (Bearer-style) authentication guard, the create/list/revoke API, and the security
-properties that follow from them.
+non-cookie (Bearer-style) authentication guard, the create/list/revoke API, the security
+properties that follow from them, and the design of the token management UI.
 
-Out of scope (per #5 and this issue's own body): a token-management UI (split off separately as
-#12), and implementing any of this — the implementation-split issue (#7) and its own sub-issues do
-that once this hub's `Status` is `Ready`.
+Out of scope: implementing any of this — the implementation-split issue (#7) and its own
+sub-issues do that once this hub's `Status` is `Ready`.
 
 ## Parts
 
@@ -28,6 +27,7 @@ that once this hub's `Status` is `Ready`.
 - [auth-guard.md](auth-guard.md) — the Bearer-style authentication guard.
 - [api.md](api.md) — the create/list/revoke API.
 - [security.md](security.md) — security notes and open questions.
+- [ui.md](ui.md) — the token management UI.
 
 ## Fold map
 
@@ -39,3 +39,4 @@ that once this hub's `Status` is `Ready`.
 | `auth-guard.md` | `docs/agents/modules/auth/api-tokens.md` |
 | `api.md` | `docs/agents/backend/routes/api-tokens.md` |
 | `security.md` | `docs/agents/architecture/security/api-tokens.md` |
+| `ui.md` | `docs/agents/modules/auth/api-tokens/frontend.md` |
