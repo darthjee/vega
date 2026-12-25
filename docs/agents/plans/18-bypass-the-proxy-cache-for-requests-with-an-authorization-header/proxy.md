@@ -2,7 +2,7 @@
 
 Main plan: [plan.md](plan.md)
 
-Spec: [API tokens](../../specs/api-tokens/specs.md)
+Spec: [API tokens](docs/agents/specs/api-tokens/specs.md)
 Spec revision: `sha256:fa0a0b31239bb32fb0dc91ac0150a59fda222bcb9f0ae9ed5176eb2ee9f9d9bb`
 The spec wins on technical detail; the issue on scope.
 
