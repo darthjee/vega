@@ -17,6 +17,7 @@ import { OriginGuard } from './core/origin.guard.js';
 import { OwnerContextGuard } from './core/owner-context.guard.js';
 import { RequestContextMiddleware } from './core/request-context.middleware.js';
 import { buildSecretKeys } from './core/secret-keys.js';
+import { APP_VERSION, readAppVersion } from './health/app-version.js';
 import { HealthController } from './health/health.controller.js';
 import { HealthService } from './health/health.service.js';
 import { MailModule } from './mail/mail.module.js';
@@ -130,6 +131,8 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
   controllers: [HealthController],
   providers: [
     HealthService,
+    // Read once, at boot: a missing version fails the start.
+    { provide: APP_VERSION, useFactory: (): string => readAppVersion() },
     LazyModuleLoaderService,
     {
       provide: APP_GUARD,

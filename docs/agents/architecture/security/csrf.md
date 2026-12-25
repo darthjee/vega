@@ -8,9 +8,12 @@ The proxy's [per-caller cache](./per-caller-cache.md) keys entries on that cooki
 
 ## Layers
 
-1. **`SameSite=Strict` cookie**: `access_token` is `httpOnly` + `Secure` + `SameSite=Strict`
-   (`backend/src/auth/auth-response.ts`, locked in by the login e2e spec). Browsers never send it
-   on a cross-site request, so a forged request from another site arrives unauthenticated.
+1. **`SameSite=Strict` cookie**: `access_token` is `httpOnly` + `SameSite=Strict`, and `Secure`
+   unless `VEGA_COOKIE_SECURE` relaxes it (see
+   [environment variables](../../environment-variables.md)). It is set in
+   `backend/src/auth/auth-response.ts`, and the default is locked in by the login e2e spec.
+   Browsers never send it on a cross-site request, so a forged request from another site arrives
+   unauthenticated.
 2. **Credentialed CORS allowlist**: CORS is off (same-origin only) unless
    `VEGA_ALLOWED_ORIGINS` or, as a fallback, `FRONTEND_BASE_URL` is set
    (`backend/src/core/cors-config.ts`). This stops other sites from *reading* responses. It does
@@ -91,7 +94,8 @@ attack.
 - **No state change over `GET`** (or `HEAD`/`OPTIONS`). Those methods skip `OriginGuard`. Today
   the only `GET` routes are the public `/health.json` and `/ready.json` probes; `/ready.json`
   exposes only per-check `up`/`down` states, never error details.
-- **Don't relax the cookie**: `access_token` stays `httpOnly` + `Secure` + `SameSite=Strict`.
+- **Don't relax the cookie**: `access_token` stays `httpOnly` + `SameSite=Strict`, and `Secure`
+  by default. The only relaxation of `Secure` is the `VEGA_COOKIE_SECURE` setting.
 - **Don't bypass `OriginGuard`**: new mutating routes get it automatically as a global guard.
   Don't add an opt-out, and don't register another guard ahead of it that short-circuits.
 - **Header-based auth needs its own review**: an `Authorization: Bearer` flow isn't sent

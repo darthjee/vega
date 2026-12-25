@@ -13,7 +13,20 @@ describe('HealthService', () => {
     service = new HealthService(
       { query } as unknown as DataSource,
       logger as unknown as LoggerService,
+      '1.2.3',
     );
+  });
+
+  describe('liveness', () => {
+    it('reports status ok, the application name and the injected version', () => {
+      expect(service.liveness()).toEqual({ status: 'ok', app: 'vega', version: '1.2.3' });
+    });
+
+    it('touches no dependency', () => {
+      service.liveness();
+
+      expect(query).not.toHaveBeenCalled();
+    });
   });
 
   describe('when the database answers', () => {

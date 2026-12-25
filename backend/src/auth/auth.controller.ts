@@ -2,8 +2,9 @@ import { Body, Controller, Delete, HttpCode, HttpStatus, Patch, Post, Req, Res }
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { AccountService } from './account.service.js';
-import { respondWithSession } from './auth-response.js';
+import { clearSessionCookie, respondWithSession } from './auth-response.js';
 import { AuthService } from './auth.service.js';
+import { CookieSecureConfig } from './cookie-secure.config.js';
 import { SessionStatusService } from './session-status.service.js';
 import type { AccessTokenPayload } from '../core/access-token-payload.js';
 import { CacheClass } from '../core/cache-class.js';
@@ -18,8 +19,6 @@ import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { UpdateAccountDto } from './dto/update-account.dto.js';
-
-const ACCESS_TOKEN_COOKIE = 'access_token';
 
 /**
  * Auth module routes — thin, delegating all business logic to
@@ -42,6 +41,7 @@ export class AuthController {
   private readonly configService: ConfigService;
   private readonly accountService: AccountService;
   private readonly sessionStatusService: SessionStatusService;
+  private readonly cookieSecureConfig: CookieSecureConfig;
 
   /**
    * @param {AuthService} authService - The Auth module's business logic.
@@ -50,17 +50,20 @@ export class AuthController {
    *   resolve the client IP for `recover.json`'s throttling.
    * @param {AccountService} accountService - The self-service "My Account" update flow's business logic.
    * @param {SessionStatusService} sessionStatusService - Answers `status.json`.
+   * @param {CookieSecureConfig} cookieSecureConfig - Decides the access-token cookie's `Secure` attribute.
    */
   constructor(
     authService: AuthService,
     configService: ConfigService,
     accountService: AccountService,
     sessionStatusService: SessionStatusService,
+    cookieSecureConfig: CookieSecureConfig,
   ) {
     this.authService = authService;
     this.configService = configService;
     this.accountService = accountService;
     this.sessionStatusService = sessionStatusService;
+    this.cookieSecureConfig = cookieSecureConfig;
   }
 
   /**
@@ -85,7 +88,7 @@ export class AuthController {
   @Public()
   @Post('login.json')
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response): Promise<object> {
-    return respondWithSession(await this.authService.login(dto), res, this.configService);
+    return respondWithSession(await this.authService.login(dto), res, this.configService, this.cookieSecureConfig);
   }
 
   /**
@@ -100,7 +103,7 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(@Body() dto: RefreshTokenDto, @Res({ passthrough: true }) res: Response): Promise<void> {
     await this.authService.logout(dto.refreshToken);
-    res.clearCookie(ACCESS_TOKEN_COOKIE);
+    clearSessionCookie(res, this.cookieSecureConfig);
   }
 
   /**
@@ -138,7 +141,7 @@ export class AuthController {
     @Body() dto: RefreshTokenDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<object> {
-    return respondWithSession(await this.authService.refresh(dto.refreshToken), res, this.configService);
+    return respondWithSession(await this.authService.refresh(dto.refreshToken), res, this.configService, this.cookieSecureConfig);
   }
 
   /**
@@ -153,7 +156,7 @@ export class AuthController {
     @Body() dto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<object> {
-    return respondWithSession(await this.authService.register(dto), res, this.configService);
+    return respondWithSession(await this.authService.register(dto), res, this.configService, this.cookieSecureConfig);
   }
 
   /**

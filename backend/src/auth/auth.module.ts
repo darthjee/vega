@@ -11,6 +11,7 @@ import { AuthService } from './auth.service.js';
 import { AuthorizationRequestAbuseGuardService } from './authorization-request-abuse-guard.service.js';
 import { AuthorizationRequestController } from './authorization-request.controller.js';
 import { AuthorizationRequestService } from './authorization-request.service.js';
+import { CookieSecureConfig } from './cookie-secure.config.js';
 import { MailModule } from '../mail/mail.module.js';
 import { AccountEditLockout } from './entities/account-edit-lockout.entity.js';
 import { AuthorizationRequest } from './entities/authorization-request.entity.js';
@@ -90,6 +91,12 @@ import { SESSION_LOOKUP } from '../core/session-lookup.js';
       inject: [ConfigService],
       useFactory: (configService: ConfigService): UserApprovalConfig =>
         UserApprovalConfig.fromConfigService(configService),
+    },
+    {
+      provide: CookieSecureConfig,
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService): CookieSecureConfig =>
+        CookieSecureConfig.fromConfigService(configService),
     },
   ],
   exports: [AuthService, SESSION_LOOKUP, OrganizationService, ORGANIZATION_MEMBERSHIP_LOOKUP],

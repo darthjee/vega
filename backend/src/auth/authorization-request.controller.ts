@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { respondWithSession } from './auth-response.js';
 import { AuthorizationRequestService } from './authorization-request.service.js';
+import { CookieSecureConfig } from './cookie-secure.config.js';
 import { AuthorizeAuthorizationRequestDto } from './dto/authorize-authorization-request.dto.js';
 import { CreateAuthorizationRequestDto } from './dto/create-authorization-request.dto.js';
 import { PollAuthorizationRequestDto } from './dto/poll-authorization-request.dto.js';
@@ -33,16 +34,23 @@ import { Public } from '../core/public.decorator.js';
 export class AuthorizationRequestController {
   private readonly authorizationRequestService: AuthorizationRequestService;
   private readonly configService: ConfigService;
+  private readonly cookieSecureConfig: CookieSecureConfig;
 
   /**
    * @param {AuthorizationRequestService} authorizationRequestService - The device-authorization
    *   flow's business logic.
    * @param {ConfigService} configService - Supplies the access-token TTL used for the winning
    *   poll's cookie `maxAge`, and the trusted-proxy-hop count used to resolve the requesting IP.
+   * @param {CookieSecureConfig} cookieSecureConfig - Decides the winning poll's cookie `Secure` attribute.
    */
-  constructor(authorizationRequestService: AuthorizationRequestService, configService: ConfigService) {
+  constructor(
+    authorizationRequestService: AuthorizationRequestService,
+    configService: ConfigService,
+    cookieSecureConfig: CookieSecureConfig,
+  ) {
     this.authorizationRequestService = authorizationRequestService;
     this.configService = configService;
+    this.cookieSecureConfig = cookieSecureConfig;
   }
 
   /**
@@ -84,7 +92,9 @@ export class AuthorizationRequestController {
     const result = await this.authorizationRequestService.poll(uuid, dto.pollToken);
 
     if (result.status === 'approved') {
-      return { status: 'approved', ...respondWithSession(result.authResult, res, this.configService) };
+      const session = respondWithSession(result.authResult, res, this.configService, this.cookieSecureConfig);
+
+      return { status: 'approved', ...session };
     }
 
     return { status: result.status };

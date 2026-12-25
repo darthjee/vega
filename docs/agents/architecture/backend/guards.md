@@ -17,10 +17,11 @@ specs) pass. See [`security/csrf.md`](../security/csrf.md) for the decision tabl
 
 | Route | Purpose | Success | Failure |
 |---|---|---|---|
-| `GET /health.json` | liveness — the process is up; touches no dependency | `200 { "status": "ok" }` | — |
+| `GET /health.json` | liveness — the process is up; touches no dependency | `200 { "status": "ok", "app": "vega", "version": "<version>" }` | — |
 | `GET /ready.json` | readiness — dependencies are reachable | `200 { "status": "ok", "checks": { "database": "up" } }` | `503 { "status": "error", "checks": { "database": "down" } }` |
 
-The readiness logic lives in `health/health.service.ts` (`HealthService#checkReadiness`), which
+`version` is the one in `backend/package.json`, read once at boot (`health/app-version.ts`); a
+missing or blank version fails the boot. The readiness logic lives in `health/health.service.ts` (`HealthService#checkReadiness`), which
 runs `SELECT 1` through the injected TypeORM `DataSource`. Only the database is checked — SMTP
 is deliberately not. The body never carries error messages, hosts or stack
 traces; a failed check is logged through `LoggerService` instead. The `503` is set on the

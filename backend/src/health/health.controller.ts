@@ -1,6 +1,6 @@
 import { Controller, Get, HttpCode, HttpStatus, Res } from '@nestjs/common';
 import type { Response } from 'express';
-import { HealthService, type ReadinessResult } from './health.service.js';
+import { HealthService, type LivenessResult, type ReadinessResult } from './health.service.js';
 import { CacheClass } from '../core/cache-class.js';
 import { CachePolicy } from '../core/cache-policy.decorator.js';
 import { Public } from '../core/public.decorator.js';
@@ -21,7 +21,7 @@ export class HealthController {
   private readonly healthService: HealthService;
 
   /**
-   * @param {HealthService} healthService - Runs the readiness checks.
+   * @param {HealthService} healthService - Answers both probes.
    */
   constructor(healthService: HealthService) {
     this.healthService = healthService;
@@ -29,13 +29,13 @@ export class HealthController {
 
   /**
    * Liveness probe.
-   * @returns {{ status: string }} Always `{ status: 'ok' }`.
+   * @returns {LivenessResult} `{ status: 'ok', app: 'vega', version }`.
    */
   @Public()
   @Get('health.json')
   @HttpCode(200)
-  check(): { status: string } {
-    return { status: 'ok' };
+  check(): LivenessResult {
+    return this.healthService.liveness();
   }
 
   /**

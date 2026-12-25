@@ -3,6 +3,7 @@ import type { Response } from 'express';
 import { AccountService } from '../../src/auth/account.service.js';
 import { AuthController } from '../../src/auth/auth.controller.js';
 import { AuthService } from '../../src/auth/auth.service.js';
+import { CookieSecureConfig } from '../../src/auth/cookie-secure.config.js';
 import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
 import { SessionStatusService } from '../../src/auth/session-status.service.js';
 
@@ -28,6 +29,7 @@ function defaultConfigService(): { get: jest.Mock } {
 
 function responseMock(): jest.Mocked<Pick<Response, 'cookie' | 'set' | 'clearCookie'>> {
   return {
+    req: { headers: {} },
     cookie: jest.fn(),
     set: jest.fn(),
     clearCookie: jest.fn(),
@@ -62,6 +64,7 @@ describe('AuthController', () => {
       configService as unknown as ConfigService,
       accountService as unknown as AccountService,
       sessionStatusService as unknown as SessionStatusService,
+      new CookieSecureConfig(undefined),
     );
   }
 
@@ -105,7 +108,11 @@ describe('AuthController', () => {
       await controller.logout({ refreshToken: 'a-refresh-token' }, res as unknown as Response);
 
       expect(authService.logout).toHaveBeenCalledWith('a-refresh-token');
-      expect(res.clearCookie).toHaveBeenCalledWith('access_token');
+      expect(res.clearCookie).toHaveBeenCalledWith('access_token', {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'strict',
+      });
     });
   });
 

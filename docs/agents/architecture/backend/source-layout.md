@@ -40,13 +40,16 @@ backend/src/
 │   └── migrations/            # <timestamp>-<module>-<action>.ts
 ├── health/
 │   ├── health.controller.ts   # GET /health.json (liveness) + GET /ready.json (readiness) — @Public()
-│   └── health.service.ts      # readiness checks (database only)
+│   ├── health.service.ts      # liveness body + readiness checks (database only)
+│   └── app-version.ts         # APP_VERSION token; reads package.json's version at boot
 ├── auth/                      # first feature module — see docs/agents/modules/auth.md
 │   ├── auth.module.ts
 │   ├── auth.controller.ts
 │   ├── auth.service.ts
 │   ├── organization.service.ts # organizations + memberships (only membership writer) — see docs/agents/modules/auth/organizations.md
 │   ├── organization.controller.ts # /orgs.json, /orgs/:orgId.json
+│   ├── cookie-secure.ts       # pure rule for the access-token cookie's `Secure` attribute
+│   ├── cookie-secure.config.ts # VEGA_COOKIE_SECURE, resolved once at boot
 │   ├── dto/
 │   ├── entities/
 │   └── events/

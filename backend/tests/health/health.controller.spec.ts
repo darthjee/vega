@@ -1,8 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { INestApplication } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { DataSource } from 'typeorm';
 import { CachePolicyInterceptor } from '../../src/core/cache-policy.interceptor.js';
+import { LoggerService } from '../../src/core/logger.service.js';
+import { APP_VERSION, readAppVersion } from '../../src/health/app-version.js';
 import { HealthController } from '../../src/health/health.controller.js';
 import { HealthService } from '../../src/health/health.service.js';
 
@@ -13,11 +18,15 @@ describe('HealthController', () => {
     checkReadiness = jest.fn();
   });
 
-  it('responds with a status ok payload', () => {
-    const service = { checkReadiness } as unknown as HealthService;
-    const result = new HealthController(service).check();
+  const packageVersion = (JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8')) as {
+    version: string;
+  }).version;
 
-    expect(result).toEqual({ status: 'ok' });
+  it('returns the liveness body built by the service', () => {
+    const body = { status: 'ok', app: 'vega', version: '1.2.3' };
+    const service = { liveness: () => body } as unknown as HealthService;
+
+    expect(new HealthController(service).check()).toBe(body);
   });
 
   describe('HTTP routes', () => {
@@ -27,12 +36,18 @@ describe('HealthController', () => {
       const moduleRef = await Test.createTestingModule({
         controllers: [HealthController],
         providers: [
-          { provide: HealthService, useValue: { checkReadiness: (): unknown => checkReadiness() } },
+          HealthService,
+          { provide: APP_VERSION, useFactory: (): string => readAppVersion() },
+          { provide: DataSource, useValue: {} },
+          { provide: LoggerService, useValue: {} },
           { provide: APP_INTERCEPTOR, useClass: CachePolicyInterceptor },
         ],
       }).compile();
       app = moduleRef.createNestApplication();
       await app.init();
+      jest
+        .spyOn(app.get(HealthService), 'checkReadiness')
+        .mockImplementation(() => checkReadiness() as ReturnType<HealthService['checkReadiness']>);
     });
 
     afterAll(async () => {
@@ -46,8 +61,8 @@ describe('HealthController', () => {
         response = await request(app.getHttpServer()).get('/health.json').expect(200);
       });
 
-      it('responds with a status ok payload', () => {
-        expect(response.body).toEqual({ status: 'ok' });
+      it('responds with the status, name and package.json version', () => {
+        expect(response.body).toEqual({ status: 'ok', app: 'vega', version: packageVersion });
       });
 
       it('does not run the readiness checks', () => {

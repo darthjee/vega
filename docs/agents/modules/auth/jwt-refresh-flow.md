@@ -8,7 +8,8 @@ Part of the [Auth module](../auth.md).
   rotated without logging users out — see the rotation runbook in
   `docs/agents/environment-variables.md`. Expiry is configurable via `VEGA_ACCESS_TOKEN_TTL_MS` (milliseconds;
   defaults to `900000`, 15 minutes, when unset) — see `docs/agents/environment-variables.md`. Set
-  as an `httpOnly` + `Secure` + `SameSite=Strict` cookie (`access_token`), whose `maxAge` is
+  as an `httpOnly` + `SameSite=Strict` cookie (`access_token`), `Secure` unless
+  `VEGA_COOKIE_SECURE` relaxes it, whose `maxAge` is
   driven by the same env var — never returned in the response body. The payload
   (`core/access-token-payload.ts`'s `AccessTokenPayload`) is `{ sub, sid, username, isAdmin }`:
   `sid` is the `sessionUuid` of the refresh-token row the token was minted with (set by
