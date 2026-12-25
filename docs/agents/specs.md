@@ -133,6 +133,7 @@ Rules:
 | Feature | Status | Hub |
 |---|---|---|
 | API tokens (general, resource-scoped API token mechanism — a prerequisite for the agent-to-agent chat epic) | Ready | [specs/api-tokens/specs.md](specs/api-tokens/specs.md) |
+| Standalone distribution (vega and its database, proxy and frontend as one Vault-based image, with a `vega` client) | Ready | [specs/standalone-distribution/specs.md](specs/standalone-distribution/specs.md) |
 
 ## Completed specs
 
