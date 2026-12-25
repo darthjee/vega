@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { APP_VERSION } from './app-version.js';
 import { LoggerService } from '../core/logger.service.js';
 
 /** State of one readiness dependency check. */
@@ -20,9 +21,17 @@ export interface ReadinessResult {
   checks: ReadinessChecks;
 }
 
+/** Body of the liveness probe. */
+export interface LivenessResult {
+  status: 'ok';
+  app: 'vega';
+  version: string;
+}
+
 /**
- * Readiness logic behind `GET /ready.json`, kept out of `HealthController`
- * so the controller stays thin. Only the database is checked; SMTP is
+ * Logic behind `GET /health.json` and `GET /ready.json`, kept out of
+ * `HealthController` so the controller stays thin. Liveness touches no
+ * dependency. For readiness only the database is checked; SMTP is
  * deliberately not (a readiness probe must not flap on third-party
  * outages).
  */
@@ -30,15 +39,26 @@ export interface ReadinessResult {
 export class HealthService {
   private readonly dataSource: DataSource;
   private readonly logger: LoggerService;
+  private readonly version: string;
 
   /**
    * @param {DataSource} dataSource - The TypeORM connection to probe.
    * @param {LoggerService} logger - The injected Core logger, used to record
    *   check failures without exposing them to the caller.
+   * @param {string} version - The application version, read once at boot.
    */
-  constructor(dataSource: DataSource, logger: LoggerService) {
+  constructor(dataSource: DataSource, logger: LoggerService, @Inject(APP_VERSION) version: string) {
     this.dataSource = dataSource;
     this.logger = logger;
+    this.version = version;
+  }
+
+  /**
+   * Builds the liveness body.
+   * @returns {LivenessResult} The status, application name and version.
+   */
+  liveness(): LivenessResult {
+    return { status: 'ok', app: 'vega', version: this.version };
   }
 
   /**

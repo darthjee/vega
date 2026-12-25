@@ -10,6 +10,7 @@ import { JwtGuard } from '../../src/core/jwt.guard.js';
 import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../../src/core/organization-membership-lookup.js';
 import { OriginGuard } from '../../src/core/origin.guard.js';
 import { OwnerContextGuard } from '../../src/core/owner-context.guard.js';
+import { APP_VERSION, readAppVersion } from '../../src/health/app-version.js';
 import { buildMailConfig } from '../../src/mail/mail.config.js';
 import { MailModule } from '../../src/mail/mail.module.js';
 import { buildPidgeyConfig } from '../../src/pidgey/pidgey.config.js';
@@ -75,6 +76,12 @@ describe('AppModule providers', () => {
 
   it('does not bind the membership lookup port itself', () => {
     expect(classesFor(ORGANIZATION_MEMBERSHIP_LOOKUP)).toEqual([]);
+  });
+
+  it('provides APP_VERSION from a factory reading package.json', () => {
+    const entry = providers().find((provider) => typeof provider === 'object' && provider.provide === APP_VERSION);
+
+    expect((entry as { useFactory: () => string }).useFactory()).toBe(readAppVersion());
   });
 
   it('imports AuthModule, which provides the port', () => {
