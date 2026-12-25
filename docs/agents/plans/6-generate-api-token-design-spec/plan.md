@@ -10,7 +10,7 @@ resource-scoped API token mechanism for #5. Pure documentation: no backend code,
 endpoint. This plan's one remaining step is to verify the existing content against the issue's
 acceptance criteria before the PR is opened.
 
-Spec: [API tokens](../../specs/api-tokens/specs.md)
+Spec: [API tokens](docs/agents/specs/api-tokens/specs.md)
 
 Spec revision: `sha256:582eab3e004e3aced12a589db809994386589b1ea30f12e979f21a593002b322`
 
