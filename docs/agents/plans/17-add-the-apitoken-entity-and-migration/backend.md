@@ -6,7 +6,7 @@ Main plan: [plan.md](plan.md)
 
 One new table, entity and tests. No service, controller or guard (issues #19 and #20). The schema table in the issue is authoritative for names, types and nullability, including the owner columns `user_id` / `organization_id`.
 
-Spec: [API tokens](../../specs/api-tokens/specs.md)
+Spec: [API tokens](docs/agents/specs/api-tokens/specs.md)
 Spec revision: `sha256:380f0f863451bdf85e56e45d884c716c1f6b6d73f130539e6d46def2a4a64041`
 The spec wins on technical detail; the issue on scope.
 
