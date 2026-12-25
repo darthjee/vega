@@ -19,6 +19,9 @@
  * Prepended middlewares, ahead of Tent's FileCacheMiddleware:
  * - AccessTokenCacheGuardMiddleware bypasses the cache, in-process, for an
  *   unusable (duplicated, malformed or expired) token;
+ * - AuthorizationCacheGuardMiddleware bypasses the cache (no read, write or
+ *   refresh) for any request with an Authorization header, whatever its scheme;
+ *   write invalidation still happens;
  * - CacheInvalidateHeaderMiddleware clears, for every caller, the paths listed
  *   by X-Cache-Invalidate on a successful write, and strips that header;
  * - PrivateCacheGcMiddleware deletes old per-caller entries. On mod_php the
@@ -55,6 +58,9 @@ Configuration::buildRule([
     'prependMiddlewares' => [
         [
             'class' => 'Tent\\Middlewares\\AccessTokenCacheGuardMiddleware'
+        ],
+        [
+            'class' => 'Tent\\Middlewares\\AuthorizationCacheGuardMiddleware'
         ],
         [
             'class'    => 'Tent\\Middlewares\\CacheInvalidateHeaderMiddleware',

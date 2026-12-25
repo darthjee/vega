@@ -13,7 +13,8 @@ all of these hold:
 - it carries the `X-Cache-Allow` header (the rule's `require_cache_header`);
 - neither the request nor the response carries `X-Skip-Cache` (the rule's `skip_cache_header`, see
   [`X-Skip-Cache` semantics](#x-skip-cache-semantics));
-- the request's access-token cookie is usable or absent (see [Cache keys](#cache-keys)).
+- the request's access-token cookie is usable or absent (see [Cache keys](#cache-keys));
+- the request has no `Authorization` header (see [`Authorization` bypass](#authorization-bypass)).
 
 These conditions apply to storing on a miss; stale refreshes follow their own rule (see
 [Freshness](#freshness)). Entries are stored under `<cache folder>/<request path>/<METHOD>`, under
@@ -119,6 +120,17 @@ browser from storing the response.
 - JWTs are high-entropy, so the hash needs no salt, and the raw token never appears in a filename.
 - Tent's default excluded headers (`Set-Cookie` among them) are never stored. Other response
   headers are replayed from the entry.
+
+### `Authorization` bypass
+
+A request with an `Authorization` header gets no cache read, write or stale refresh, with or without
+a cookie (`AuthorizationCacheGuardMiddleware`). The key does not cover that header, and a cache hit
+skips the backend, so there is deliberately no per-token key: a cached entry would outlive the
+token's revocation. Only the header's presence counts, and its value is never read or logged.
+
+- It covers **any** scheme. A deployment protected by HTTP Basic authentication makes the browser
+  send the header on every request, so it gets no API caching at all.
+- The header still reaches the backend, and a write carrying it still [invalidates](#invalidation).
 
 ## Freshness
 

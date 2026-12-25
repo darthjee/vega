@@ -34,6 +34,14 @@ the `Authorization` header the same way it already must treat a session cookie (
 printed verbatim). This is an implementation-time requirement that follows directly from
 introducing a new bearer-style credential, not a new general logging policy.
 
+## Proxy cache
+
+A request with an `Authorization` header gets no cache read, write or refresh at the proxy. There is
+deliberately no per-token cache key: a cache hit skips the backend, so a cached entry would outlive
+the token's revocation. Only the header's presence counts, whatever its scheme or value
+(`AuthorizationCacheGuardMiddleware`, see [API Caching](../../architecture/caching.md)). Write
+invalidation is not affected.
+
 ## Precedent considered (Kerghan)
 
 A comparable system, Kerghan, was checked for precedent before this spec was drafted and found not
@@ -57,3 +65,6 @@ unreviewed state is not treated as a precedent to lean on.
 - No route exposes another owner's tokens to a global admin absent a future, separately-reviewed
   feature; the existing owner-scoped guard test suite's "admin gets no bypass" cases extend
   unchanged to this entity, once that suite is extended to cover it.
+- A request with an `Authorization` header, with or without a valid session cookie, neither reads a
+  seeded proxy cache entry nor writes one, and each such request reaches the backend; a write
+  carrying it still invalidates. Checked against both the dev and prod proxy rules.

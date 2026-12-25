@@ -21,5 +21,6 @@ require_once __DIR__ . '/lib/cache/PrivateEntryRemover.php';
 require_once __DIR__ . '/lib/cache/InvalidationPath.php';
 require_once __DIR__ . '/lib/cache/InvalidationTargets.php';
 require_once __DIR__ . '/lib/middlewares/AccessTokenCacheGuardMiddleware.php';
+require_once __DIR__ . '/lib/middlewares/AuthorizationCacheGuardMiddleware.php';
 require_once __DIR__ . '/lib/middlewares/CacheInvalidateHeaderMiddleware.php';
 require_once __DIR__ . '/lib/middlewares/PrivateCacheGcMiddleware.php';

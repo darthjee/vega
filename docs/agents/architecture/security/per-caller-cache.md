@@ -11,7 +11,11 @@ it from leaking:
   request never reads the shared (cookieless) key.
 - **Cookie-only identity:** the key covers the `access_token` cookie, nothing else. A route whose
   response depends on another header or cookie must be `never`, and any new authentication
-  channel (e.g. `Authorization`) needs the hasher and the guard reviewed first.
+  channel needs the hasher and the guard reviewed first.
+- **Bearer channel (`Authorization`):** the hasher and the access-token guard were reviewed for it
+  and left unchanged. `AuthorizationCacheGuardMiddleware` instead keeps any request with that header
+  out of the cache (no read, write or refresh), whatever its scheme. There is no per-token key: a
+  cache hit skips the backend and would outlive the token's revocation.
 - **`public` is a security claim:** a `public` response is shared between cookieless callers.
 - **A cache hit skips every backend guard.** The proxy checks only the token's `exp`, not its
   signature or session, so the [session-lookup gate](./session-lookup-gate.md) does not apply to
