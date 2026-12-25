@@ -5,7 +5,7 @@ Issue: [26-report-name-and-version-in-the-health-endpoint-and-add-vega-cookie-se
 ## Overview
 `GET /health.json` reports the application name and version, and `VEGA_COOKIE_SECURE` controls the `Secure` attribute of the `access_token` cookie.
 
-Spec: [Standalone distribution](../../specs/standalone-distribution/specs.md)
+Spec: [Standalone distribution](docs/agents/specs/standalone-distribution/specs.md)
 Spec revision: `sha256:65c858b30f7586fa407496d1650641e96bd6a044d12ee350c88c88a6deebf432`
 The spec wins on technical detail; the issue on scope.
 
