@@ -130,7 +130,9 @@ Rules:
 
 ## Active specs
 
-none
+| Feature | Status | Hub |
+|---|---|---|
+| API tokens (general, resource-scoped API token mechanism — a prerequisite for the agent-to-agent chat epic) | Ready | [specs/api-tokens/specs.md](specs/api-tokens/specs.md) |
 
 ## Completed specs
 
