@@ -46,13 +46,21 @@ abstract class BackendRuleLeakTestCase extends TestCase
             'httpCode' => $this->upstreamStatus,
             'headers' => $this->upstreamHeaders,
         ]);
-        $this->handler = BackendRuleLoader::load(
-            BackendRuleLoader::DEV,
+        $this->handler = $this->loadHandler(BackendRuleLoader::DEV);
+        $this->installStrictErrors();
+    }
+
+    /**
+     * @return RequestHandler The handler of a configuration's rule, on this test's cache and upstream.
+     */
+    protected function loadHandler(string $configuration): RequestHandler
+    {
+        return BackendRuleLoader::load(
+            $configuration,
             $this->cache->location(),
             $this->upstream,
             gcProbability: 0.0
         )->handler();
-        $this->installStrictErrors();
     }
 
     protected function tearDown(): void

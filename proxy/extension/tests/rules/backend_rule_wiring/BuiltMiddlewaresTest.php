@@ -6,6 +6,7 @@ use Tent\Cache\AccessTokenRequestHasher;
 use Tent\Content\ExcludedHeaderFilter;
 use Tent\Matchers\StatusCodeMatcher;
 use Tent\Middlewares\AccessTokenCacheGuardMiddleware;
+use Tent\Middlewares\AuthorizationCacheGuardMiddleware;
 use Tent\Middlewares\CacheCleanupMiddleware;
 use Tent\Middlewares\CacheInvalidateHeaderMiddleware;
 use Tent\Middlewares\CacheStalenessMiddleware;
@@ -55,6 +56,7 @@ class BuiltMiddlewaresTest extends BackendRuleWiringTestCase
         $this->assertSame(
             [
                 AccessTokenCacheGuardMiddleware::class,
+                AuthorizationCacheGuardMiddleware::class,
                 CacheInvalidateHeaderMiddleware::class,
                 PrivateCacheGcMiddleware::class,
                 RenameHeaderMiddleware::class,
