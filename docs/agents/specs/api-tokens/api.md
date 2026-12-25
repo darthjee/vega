@@ -1,7 +1,8 @@
 # Create / list / revoke API
 
 Mounted as an ordinary owner-scoped controller (`@OwnerScopedController('api-tokens')`), so it is
-reachable both personally (`/api-tokens`) and per-organization (`/orgs/:orgId/api-tokens`) —
+reachable both personally (`/api-tokens.json`) and per-organization
+(`/orgs/:orgId/api-tokens.json`) —
 whichever owner the caller is acting as, per
 [Owner context](../../architecture/owner-context.md). This directly answers [model.md](model.md)'s
 "how a token relates to the owner-context model": a token is created, listed and revoked exactly
@@ -12,7 +13,18 @@ Depends on [model.md](model.md) (the entity/scoping fields exposed below) and
 [storage.md](storage.md) (confirms there is no separate "rotate"/"regenerate" action, since tokens
 are static).
 
-## `POST /api-tokens` (and `/orgs/:orgId/api-tokens`) — create
+## Paths and roles
+
+- Every route path ends in `.json`, as every other API route does: the proxy forwards only
+  `*.json` URLs to the backend. The collection paths, `/api-tokens.json` and
+  `/orgs/:orgId/api-tokens.json`, sit beside the `api-tokens` prefix rather than under it, so the
+  controller must be mounted in a way that serves exactly these URLs and still invalidates the
+  owner's `api-tokens` paths on a write.
+- In an organization, listing needs only membership. Creating and revoking need the `admin` role:
+  credential management is a structural write, not everyday data entry. The personal context
+  counts as `owner`.
+
+## `POST /api-tokens.json` (and `/orgs/:orgId/api-tokens.json`) — create
 
 Request body: `{ label: string, resourceType: string, resourceId: number }`.
 
@@ -20,9 +32,11 @@ Response (`201`): `{ id, token, label, resourceType, resourceId, createdAt }` �
 secret (see [storage.md](storage.md)'s format), present **only** in this response. No other
 endpoint, including the list endpoint below, ever returns it again.
 
-## `GET /api-tokens` (and `/orgs/:orgId/api-tokens`) — list
+## `GET /api-tokens.json` (and `/orgs/:orgId/api-tokens.json`) — list
 
 Response (`200`): an array of `{ id, label, resourceType, resourceId, createdAt, lastUsedAt }`.
+Only tokens that are not revoked are listed: there is no `revokedAt` field, so a revoked row could
+not be told apart from a live one.
 
 **Never returns the raw secret or the stored hash** — only this metadata. This is an explicit,
 named requirement (per the issue body), not an incidental omission: the serializer is an allowlist
@@ -30,7 +44,7 @@ that does not include `tokenHash`, matching the allowlist-serializer convention
 [owner-scoped-data.md](../../architecture/security/owner-scoped-data.md) already describes for
 every other owner-scoped response.
 
-## `DELETE /api-tokens/:id` (and `/orgs/:orgId/api-tokens/:id`) — revoke
+## `DELETE /api-tokens/:id.json` (and `/orgs/:orgId/api-tokens/:id.json`) — revoke
 
 Sets `revoked_at` and answers `204`. Idempotent in effect (revoking an already-revoked token is not
 an error distinguishable from revoking it the first time), but a token id the caller does not own,
@@ -48,7 +62,7 @@ leaked credential is create-a-new-one, revoke-the-old-one as two separate calls.
   acceptance of a narrow, unavoidable race (the lookup and the rest of the request are not one
   transaction), not a gap — the very next request with that token is rejected.
 - **More than one token per resource.** See [model.md](model.md#edge-cases); the list endpoint
-  returns every token the caller owns, scoped resource included, so distinguishing them by `label`
+  returns every non-revoked token of the owner, scoped resource included, so distinguishing them by `label`
   is the caller's own job.
 - **The raw secret is single-use-visible.** Returned once, by create, and never again — not even
   to the owner who created it. Losing it means revoking it and creating a replacement.
@@ -69,3 +83,6 @@ leaked credential is create-a-new-one, revoke-the-old-one as two separate calls.
 - Revoking a token twice is not an error the second time.
 - A request authenticated with a token already in flight when that token is revoked completes;
   the next request with the same token is rejected.
+- A member below `admin` can list an organization's tokens, but creating or revoking one answers
+  `403`; an `admin` can do both.
+- A revoked token no longer appears in the list.
