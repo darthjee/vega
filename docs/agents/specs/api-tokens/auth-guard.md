@@ -31,7 +31,7 @@ On a valid Bearer token, the guard:
 
 1. Hashes the presented secret and looks it up by exact match (see [storage.md](storage.md)).
    No row, or a row with `revoked_at` set → `401`, identical to a missing/invalid cookie session.
-2. Resolves the row's owner (`owner_user_id` or `owner_organization_id`) into the same
+2. Resolves the row's owner (`user_id` or `organization_id`) into the same
    `OwnerContext`/`request.user` shape the cookie/JWT path already produces, so downstream code
    (`OwnerContextGuard`, `@CurrentOwner()`, handlers) needs no special-casing for "was this request
    authenticated by a token." For an organization-owned token this still re-reads the caller's

@@ -19,19 +19,42 @@ Fields:
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | PK, auto-increment | |
-| `token_hash` | string, unique index | SHA-256 hex digest via `hashToken()` (`backend/src/core/token-hash.ts`) — see [storage.md](storage.md) |
-| `owner_user_id` | nullable FK-by-convention into `auth_users` | set when the owner is a user |
-| `owner_organization_id` | nullable FK-by-convention into `auth_organizations` | set when the owner is an organization |
-| `resource_type` | string | the kind of resource the token is scoped to (e.g. `channel`); kept generic so mechanisms other than chat can reuse this entity |
+| `token_hash` | varchar(64), unique index | SHA-256 hex digest via `hashToken()` (`backend/src/core/token-hash.ts`) — see [storage.md](storage.md) |
+| `user_id` | nullable int, indexed, FK-by-convention into `auth_users` | set when the owner is a user; always the owner, never the creator |
+| `organization_id` | nullable int, indexed, FK-by-convention into `auth_organizations` | set when the owner is an organization |
+| `created_by_user_id` | int, FK-by-convention into `auth_users` | the user who created the token |
+| `resource_type` | varchar(64) | the kind of resource the token is scoped to (e.g. `channel`); kept generic so mechanisms other than chat can reuse this entity |
 | `resource_id` | integer | the one resource instance the token grants access to |
-| `label` | string | human-readable, set by the owner at creation, shown in the list endpoint |
+| `label` | varchar(255) | human-readable, set by the owner at creation, shown in the list endpoint |
 | `created_at` | datetime | |
 | `last_used_at` | nullable datetime | updated on successful authentication (see [auth-guard.md](auth-guard.md)) |
 | `revoked_at` | nullable datetime | set once, on revocation; never cleared |
 
-Exactly one of `owner_user_id` / `owner_organization_id` is set, mirroring `ownerWhere()` /
+Exactly one of `user_id` / `organization_id` is set, mirroring `ownerWhere()` /
 `ownerSqlWhere()`'s existing two-column constraint — the same filters apply here unchanged, so the
-entity never writes its own owner filter.
+entity never writes its own owner filter. The column names are the ones those filters (and the
+owner-root convention in `owner-context.md`) expect; `owner_`-prefixed columns mapped to the
+`userId` / `organizationId` properties were rejected, since `ownerSqlWhere()` hard-codes `user_id` /
+`organization_id`.
+
+**Creator.** An organization token follows its member's current role, so the row records that member
+in `created_by_user_id`. This is a deliberate exception to `owner-context.md`'s "there is no
+`created_by` column" rule; `user_id` still means owner. A personal token's creator is its owner,
+because the guard authenticates a request as the creator.
+
+**Column sizes.** `resource_type` (64) and `label` (255) are the length limits the create API
+validates against.
+
+**Constraints.** Two CHECK constraints, added with a raw `ALTER TABLE` (TypeORM's MySQL driver
+ignores `Table#checks`):
+
+- `chk_auth_api_tokens_exactly_one_owner`: `(user_id IS NULL) <> (organization_id IS NULL)`;
+- `chk_auth_api_tokens_personal_creator`: `user_id IS NULL OR user_id = created_by_user_id`.
+
+There are no physical foreign keys: the references are by convention, as in the other token tables.
+
+**Retention.** Revoked rows are kept; `AuthCleanupService` does not prune this table. Users and
+organizations cannot be deleted today, so no orphan cleanup is needed.
 
 ## Scoping model
 
@@ -70,8 +93,10 @@ which one resource it is limited to); it never grants a frozen *authorization* s
 
 ## Required tests
 
-- A token row persists with exactly one of `owner_user_id` / `owner_organization_id` set; the
+- A token row persists with exactly one of `user_id` / `organization_id` set; the
   entity/migration should make the other `NULL`, never `0` or omitted.
+- A row with no owner, with both owners, or with a personal owner other than
+  `created_by_user_id` is rejected.
 - Two tokens may coexist for the same `(owner, resource_type, resource_id)` pair, each revocable
   independently of the other.
 - A token has no `expires_at` column to violate; a long-lived unrevoked token stays valid

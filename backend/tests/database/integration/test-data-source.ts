@@ -1,6 +1,7 @@
 import { DataSource, MigrationInterface } from 'typeorm';
 import type { MysqlConnectionOptions } from 'typeorm/driver/mysql/MysqlConnectionOptions.js';
 import { AccountEditLockout } from '../../../src/auth/entities/account-edit-lockout.entity.js';
+import { ApiToken } from '../../../src/auth/entities/api-token.entity.js';
 import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
 import { OrganizationMembership } from '../../../src/auth/entities/organization-membership.entity.js';
 import { Organization } from '../../../src/auth/entities/organization.entity.js';
@@ -26,6 +27,7 @@ import { AuthAddUsersStatus20261019120014 } from '../../../src/database/migratio
 import { AuthCreateOrganizations20261107120015 } from '../../../src/database/migrations/20261107120015-auth-create-organizations.js';
 import { TodoCreateListsAndItems20261125120016 } from '../../../src/database/migrations/20261125120016-todo-create-lists-and-items.js';
 import { AuthCreatePasswordRecoveryRequests20261207120017 } from '../../../src/database/migrations/20261207120017-auth-create-password-recovery-requests.js';
+import { AuthCreateApiTokens20261225120018 } from '../../../src/database/migrations/20261225120018-auth-create-api-tokens.js';
 import { TodoItem } from '../../../src/todo/entities/todo-item.entity.js';
 import { TodoList } from '../../../src/todo/entities/todo-list.entity.js';
 
@@ -59,11 +61,13 @@ export const MIGRATIONS: ReadonlyArray<{ file: string; migration: MigrationClass
     file: '20261207120017-auth-create-password-recovery-requests',
     migration: AuthCreatePasswordRecoveryRequests20261207120017,
   },
+  { file: '20261225120018-auth-create-api-tokens', migration: AuthCreateApiTokens20261225120018 },
 ];
 
 /** Every entity the app maps, so repositories resolve against the test database. */
 export const ENTITIES = [
   AccountEditLockout,
+  ApiToken,
   AuthorizationRequest,
   Organization,
   OrganizationMembership,

@@ -14,6 +14,7 @@ import { AuthorizationRequestService } from './authorization-request.service.js'
 import { CookieSecureConfig } from './cookie-secure.config.js';
 import { MailModule } from '../mail/mail.module.js';
 import { AccountEditLockout } from './entities/account-edit-lockout.entity.js';
+import { ApiToken } from './entities/api-token.entity.js';
 import { AuthorizationRequest } from './entities/authorization-request.entity.js';
 import { OrganizationMembership } from './entities/organization-membership.entity.js';
 import { Organization } from './entities/organization.entity.js';
@@ -64,6 +65,7 @@ import { SESSION_LOOKUP } from '../core/session-lookup.js';
       AccountEditLockout,
       Organization,
       OrganizationMembership,
+      ApiToken,
     ]),
     MailModule,
   ],
