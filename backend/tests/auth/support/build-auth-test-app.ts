@@ -17,6 +17,7 @@ import { createInMemoryRepo } from './in-memory-repo.js';
 import { InMemorySessionLookup } from './in-memory-session-lookup.js';
 import { AuthModule } from '../../../src/auth/auth.module.js';
 import { AccountEditLockout } from '../../../src/auth/entities/account-edit-lockout.entity.js';
+import { ApiToken } from '../../../src/auth/entities/api-token.entity.js';
 import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
 import { OrganizationMembership } from '../../../src/auth/entities/organization-membership.entity.js';
 import { Organization } from '../../../src/auth/entities/organization.entity.js';
@@ -69,7 +70,7 @@ export interface BuildAuthTestAppResult {
 // and the `APP_FILTER`/`HttpExceptionFilter` provider (so error responses use
 // the standard error body, as under the real `AppModule`);
 // overrides the `User`, `RefreshToken`, `PasswordResetToken`, `PasswordRecoveryRequest`,
-// `AuthorizationRequest`, and `AccountEditLockout` repository tokens with fresh
+// `AuthorizationRequest`, `AccountEditLockout`, and `ApiToken` repository tokens with fresh
 // `createInMemoryRepo()` instances, and the `Organization`/`OrganizationMembership`
 // tokens with `createInMemoryOrganizationRepos()` (sharing a fake transaction manager); overrides `SESSION_LOOKUP` with an
 // `InMemorySessionLookup` over the user/refresh-token repos' live rows (the
@@ -150,6 +151,8 @@ export async function buildAuthTestApp({
     .useValue(organizationRepo)
     .overrideProvider(getRepositoryToken(OrganizationMembership))
     .useValue(membershipRepo)
+    .overrideProvider(getRepositoryToken(ApiToken))
+    .useValue(createInMemoryRepo<ApiToken>())
     .overrideProvider(SESSION_LOOKUP)
     .useValue(new InMemorySessionLookup(userRepo.rows, refreshTokenRepo.rows));
 
