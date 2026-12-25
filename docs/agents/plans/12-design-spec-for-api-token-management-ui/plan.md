@@ -10,7 +10,7 @@ depends on. Documentation only: no code.
 The hub's backend parts are `Ready`. All changes are under `docs/agents/specs/api-tokens/`, so the
 architect owns the whole plan.
 
-Spec: [API tokens](../../specs/api-tokens/specs.md)
+Spec: [API tokens](docs/agents/specs/api-tokens/specs.md)
 Spec revision: `sha256:582eab3e004e3aced12a589db809994386589b1ea30f12e979f21a593002b322`
 The spec wins on technical detail; the issue on scope.
 
