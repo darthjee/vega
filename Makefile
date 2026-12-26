@@ -4,7 +4,7 @@ PROJECT?=vega
 IMAGE?=$(PROJECT)
 BASE_VERSION?=0.0.1
 FE_IMAGE?=$(DOCKER_ID_USER)/vite_$(PROJECT)
-PUSH_IMAGE=$(DOCKER_ID_USER)/$(PROJECT)
+PUSH_IMAGE=$(DOCKER_ID_USER)/dev_$(PROJECT)
 DOCKER_FILE=dockerfiles/$(PROJECT)/Dockerfile
 DOCKER_FILE_FE=dockerfiles/vite_$(PROJECT)/Dockerfile
 DEV_COMPOSE=docker-compose -f docker-compose.yml -f docker-compose.ports.yml
@@ -36,10 +36,11 @@ push-fe-base:
 	bin/image.sh push vite_$(PROJECT)-base
 
 # ── Backend ──────────────────────────────────────────────────────────────────
-# Note: the leaf vega (backend app) and production_vega images are not
-# published to Docker Hub — only the 4 *-base images are (see
-# .claude/agents/infra.md "Backend image publishing" and
-# docs/agents/architecture/backend.md).
+# Note: the 4 *-base images are published to Docker Hub; the leaf images vega
+# (backend app) and production_vega, and the local dev_vega, are not. The
+# exception is darthjee/vega, the planned release image of the standalone
+# distribution (nothing publishes it yet). See .claude/agents/infra.md
+# "Backend image publishing" and docs/agents/architecture/infra.md.
 
 build:
 	docker build -f $(DOCKER_FILE) . -t $(IMAGE) -t $(PUSH_IMAGE) -t $(PUSH_IMAGE):$(BASE_VERSION)

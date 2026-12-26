@@ -100,7 +100,8 @@ one named target per image (`docker build --target <image>`), with the per-image
 (base image, user, directories, rsync pin, ...) defined in the `build_args` function of
 `bin/image.sh`. The leaf images (`vega`, `production_vega`, `vite_vega`) keep their own
 directory under `dockerfiles/`, each `FROM` its published base image. See `ls dockerfiles/` for
-the current list. The backend image family (`vega-base`,
-`circleci_vega-base`, `production_vega-base`) is built but not published to Docker Hub —
-see `docs/agents/architecture/infra.md` for the CircleCI `release-image` jobs that publish each
-image family (and which ones actually push to Docker Hub).
+the current list. The four `*-base` images are published to Docker Hub; the leaf images `vega`
+and `production_vega`, and the local `dev_vega`, are not. The exception is `darthjee/vega`, the
+planned release image of the standalone distribution (nothing publishes it yet). See
+`docs/agents/architecture/infra.md` for the CircleCI `release-image` jobs that publish the base
+images.

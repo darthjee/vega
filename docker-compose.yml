@@ -33,7 +33,7 @@ services:
   #################### Base (Node build — Express + Yarn) ####################
 
   base: &base
-    image: darthjee/vega   # local tag only — not pushed to Docker Hub
+    image: darthjee/dev_vega   # local tag only — not pushed to Docker Hub
     volumes:
       - ./backend:/home/node/app
     links:
