@@ -32,7 +32,8 @@ interface SessionClaims {
  * of any feature module (per the issue's "Core" module classification).
  * Reads the token from the httpOnly `access_token` cookie set by the Auth
  * module. Routes (or controllers) annotated with `@Public()` skip
- * verification entirely.
+ * verification entirely, and so do requests already authenticated by
+ * `ApiTokenGuard` (`request.apiToken` set).
  *
  * Supports zero-downtime `VEGA_SECRET_KEY` rotation: a token is first
  * verified against the module secret (the current key), then against each
@@ -75,7 +76,7 @@ export class JwtGuard implements CanActivate {
   }
 
   /**
-   * Allows public routes through, otherwise requires a valid access token
+   * Allows public routes and token-authenticated requests through, otherwise requires a valid access token
    * bound to an active session of the token's user.
    * @param {ExecutionContext} context - The current request's execution context.
    * @returns {Promise<boolean>} Whether the request may proceed.
@@ -86,6 +87,11 @@ export class JwtGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<Request>();
+
+    if (request.apiToken) {
+      return true;
+    }
+
     const token = this.#extractToken(request);
     const { sub, sid } = this.#validateClaims(this.#verify(token));
 
