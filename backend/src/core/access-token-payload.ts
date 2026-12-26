@@ -3,14 +3,16 @@
  * (`backend/src/auth/token.service.ts`) and verified by `JwtGuard`
  * (`backend/src/core/jwt.guard.ts`), which assigns it to `request.user`.
  * `sid` is the `session_uuid` of the refresh-token row the token was minted
- * with. `username`/`isAdmin` are informational for the frontend: the backend
+ * with; it is absent only on a `request.user` built by `ApiTokenGuard` (no
+ * session exists for an API token), and only `JwtGuard` reads it.
+ * `username`/`isAdmin` are informational for the frontend: the backend
  * reads them from the database on every request (see `JwtGuard`).
  * Lives in `core/` (not `auth/`) to avoid an `auth → core` type import
  * cycle and to let `express.d.ts` import it directly.
  */
 export interface AccessTokenPayload {
   sub: number;
-  sid: string;
+  sid?: string;
   username: string;
   isAdmin: boolean;
 }
