@@ -4,9 +4,12 @@ namespace Tent\Integration\Tests;
 
 use PHPUnit\Framework\TestCase;
 use Tent\Configuration;
+use Tent\Log\Logger;
+use Tent\Log\LoggerInstance;
 use Tent\Tests\Support\BackendRuleLoader;
 use Tent\Tests\Support\CacheFixtureBuilder;
 use Tent\Tests\Support\FakeHttpClient;
+use Tent\Tests\Support\RecordingLoggerInstance;
 use Tent\Tests\Support\RequestFactory;
 
 /**
@@ -16,7 +19,7 @@ use Tent\Tests\Support\RequestFactory;
  * Run via docker-compose:
  *   docker-compose run proxy_tests
  *
- * @SuppressWarnings(PHPMD.StaticAccess) The rule loader is static.
+ * @SuppressWarnings(PHPMD.StaticAccess) The rule loader and Tent's logger are static.
  */
 class ForwardedHostRuleTest extends TestCase
 {
@@ -37,10 +40,12 @@ class ForwardedHostRuleTest extends TestCase
     protected function setUp(): void
     {
         $this->cache = new CacheFixtureBuilder();
+        Logger::setInstance(new RecordingLoggerInstance());
     }
 
     protected function tearDown(): void
     {
+        Logger::setInstance(new LoggerInstance());
         Configuration::reset();
         $this->cache->cleanup();
     }
