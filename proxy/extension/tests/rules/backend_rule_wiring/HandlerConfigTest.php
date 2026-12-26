@@ -8,6 +8,7 @@ use Tent\Middlewares\AuthorizationCacheGuardMiddleware;
 use Tent\Middlewares\CacheCleanupMiddleware;
 use Tent\Middlewares\CacheInvalidateHeaderMiddleware;
 use Tent\Middlewares\CacheStalenessMiddleware;
+use Tent\Middlewares\ForwardedHostMiddleware;
 use Tent\Middlewares\PrivateCacheGcMiddleware;
 use Tent\Middlewares\SetClientIpMiddleware;
 use Tent\Tests\Support\BackendRuleWiringTestCase;
@@ -53,6 +54,7 @@ class HandlerConfigTest extends BackendRuleWiringTestCase
     {
         $this->assertSame(
             [
+                ['class' => ForwardedHostMiddleware::class],
                 ['class' => AccessTokenCacheGuardMiddleware::class],
                 ['class' => AuthorizationCacheGuardMiddleware::class],
                 ['class' => CacheInvalidateHeaderMiddleware::class, 'location' => self::CACHE_FOLDER],
