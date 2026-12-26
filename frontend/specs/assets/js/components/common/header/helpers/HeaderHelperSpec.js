@@ -134,6 +134,23 @@ describe('HeaderHelper', () => {
       expect(markupOf(false, false)).not.toContain('To-do');
     });
 
+    it('links the API tokens item to the Personal tokens by default', () => {
+      const markup = markupOf(true, false);
+
+      expect(markup).toContain('href="#/api-tokens"');
+      expect(markup).toContain('API tokens');
+    });
+
+    it('links the API tokens item to the given context', () => {
+      const markup = renderToStaticMarkup(React.createElement(
+        'div', null, HeaderHelper.render(
+          true, false, onLogout, onOpenLogin, false, undefined, '#/orgs/5/api-tokens',
+        ),
+      ));
+
+      expect(markup).toContain('href="#/orgs/5/api-tokens"');
+    });
+
     it('links to the Personal todo lists by default once logged in', () => {
       const markup = markupOf(true, false);
 

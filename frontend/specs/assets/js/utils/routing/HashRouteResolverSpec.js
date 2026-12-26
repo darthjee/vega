@@ -59,10 +59,13 @@ describe('HashRouteResolver', () => {
         ['/todo/lists/:id/edit', 'todo-list-edit'],
         ['/todo/lists/:id', 'todo-list-show'],
         ['/todo/lists', 'todo-lists'],
+        ['/api-tokens', 'api-tokens'],
       ]);
     });
 
     [
+      ['#/api-tokens', 'api-tokens', PERSONAL],
+      ['#/orgs/5/api-tokens', 'api-tokens', organization(5)],
       ['#/todo/lists', 'todo-lists', PERSONAL],
       ['#/todo/lists/new', 'todo-list-new', PERSONAL],
       ['#/todo/lists/7', 'todo-list-show', PERSONAL],

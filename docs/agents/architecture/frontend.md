@@ -51,7 +51,9 @@ frontend/assets/js/
       organizations/pages/     # OrganizationNew, OrganizationOverview, OrganizationEdit +
                                #   controllers/ (shared OrganizationFormController, loader,
                                #   navigation) and helpers/
-  client/                      # AccountsClient, AdminClient, ApiClient, ApiError,
+      apiTokens/pages/         # ApiTokens, CreateTokenSection, CreateTokenForm, SecretPanel +
+                               #   controllers/, helpers/, hooks/
+  client/                      # AccountsClient, AdminClient, ApiClient, ApiError, ApiTokensClient,
                                 #   AuthSession, AuthEvents, AuthStatus, LoginModalEvents,
                                 #   OrganizationsClient, PermissionEvents,
                                 #   pickDefined.js (drops undefined keys from request bodies)
@@ -59,6 +61,7 @@ frontend/assets/js/
     routing/                   # Router, Route, HashRouteResolver, routes.js (route tables),
                                #   sectionTarget.js, hashQuery.js, redirects.js
     context/                   # ownerContext.js, ContextStorage.js, entryResolution.js
+    apiTokens/                 # resourceTypes.js (registry of token resource types)
     permissions/               # orgPermissions.js (can(role, action), fails closed)
     polling/AuthorizationRequestPoller.js
     validation/                # fieldValidators, formValidators (shared client-side form rules)
@@ -82,6 +85,31 @@ context, `can()` and the `OwnerContextProvider` are described in
 New application views should follow the shape already used above (`components/`, `client/`,
 `utils/`) rather than inventing a new one — see `frontend.md` in `.claude/agents/` for the full
 component-extraction conventions to apply as it grows.
+
+## API tokens page
+
+`#/api-tokens` and `#/orgs/:orgId/api-tokens` (page key `api-tokens`, "API tokens" in the "My
+account" dropdown) list, create and revoke the API tokens of the active context. The raw token is
+shown once, in a panel, and lives only in component state.
+
+Creating and revoking are gated by `ACTIONS.MANAGE_API_TOKENS` (`'manage_api_tokens'`, minimum
+role `admin`; the personal context counts as `owner`). Any organization member sees the list.
+
+### Registering a resource type
+
+`utils/apiTokens/resourceTypes.js` exports the registry of resource types a token can be scoped
+to. It starts empty, so the page shows an explanation instead of the create form. A consuming
+module makes creation available by adding an entry:
+
+```js
+{
+  type: 'the_resource_type',   // the token's resourceType
+  displayName: 'Resource',     // shown in the form and in the list
+  loadResources: (context) => Promise.resolve([{ id: 1, name: 'First' }]),
+}
+```
+
+`loadResources` receives the owner context and resolves the current owner's resources.
 
 ## Auth flow
 

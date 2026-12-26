@@ -43,6 +43,7 @@ export const ROUTES_CONTEXT = [
   ['/todo/lists/:id/edit', 'todo-list-edit'],
   ['/todo/lists/:id', 'todo-list-show'],
   ['/todo/lists', 'todo-lists'],
+  ['/api-tokens', 'api-tokens'],
 ];
 
 /**
@@ -56,4 +57,5 @@ export const ROUTES_CONTEXT = [
  */
 export const SECTIONS_CONTEXT = [
   ['/todo/lists', '/todo/lists'],
+  ['/api-tokens', '/api-tokens'],
 ];

@@ -34,6 +34,7 @@ describe('orgPermissions', () => {
       [ACTIONS.RENAME_ORGANIZATION, { user: false, admin: true, owner: true }],
       [ACTIONS.DELETE, { user: false, admin: true, owner: true }],
       [ACTIONS.MANAGE_LISTS, { user: false, admin: true, owner: true }],
+      [ACTIONS.MANAGE_API_TOKENS, { user: false, admin: true, owner: true }],
     ];
 
     it('covers every action', () => {

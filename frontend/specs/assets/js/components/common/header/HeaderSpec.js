@@ -44,7 +44,7 @@ describe('Header', () => {
 
     renderToStaticMarkup(React.createElement(Header, null));
 
-    expect(HeaderHelper.render).toHaveBeenCalledWith(false, false, jasmine.any(Function), jasmine.any(Function), false, '#/todo/lists');
+    expect(HeaderHelper.render).toHaveBeenCalledWith(false, false, jasmine.any(Function), jasmine.any(Function), false, '#/todo/lists', '#/api-tokens');
   });
 
   it('passes the logged-in state to HeaderHelper when a refresh token is stored', () => {
@@ -53,7 +53,7 @@ describe('Header', () => {
 
     renderToStaticMarkup(React.createElement(Header, null));
 
-    expect(HeaderHelper.render).toHaveBeenCalledWith(true, false, jasmine.any(Function), jasmine.any(Function), false, '#/todo/lists');
+    expect(HeaderHelper.render).toHaveBeenCalledWith(true, false, jasmine.any(Function), jasmine.any(Function), false, '#/todo/lists', '#/api-tokens');
   });
 
   it('passes the To-do link of the active organization context to HeaderHelper', () => {
@@ -66,6 +66,7 @@ describe('Header', () => {
     ));
 
     expect(HeaderHelper.render.calls.mostRecent().args[5]).toBe('#/orgs/5/todo/lists');
+    expect(HeaderHelper.render.calls.mostRecent().args[6]).toBe('#/orgs/5/api-tokens');
   });
 
   it('logs out and prevents the default navigation when the logout handler fires', async () => {

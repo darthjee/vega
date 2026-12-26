@@ -39,6 +39,9 @@ function renderAdminLink(isAdmin) {
 /** Fallback href of the To-do link (the Personal list index). */
 const DEFAULT_TODO_HREF = '#/todo/lists';
 
+/** Fallback href of the "API tokens" item (the Personal tokens). */
+const DEFAULT_API_TOKENS_HREF = '#/api-tokens';
+
 /**
  * Render the To-do nav link, only shown once logged in and approved.
  *
@@ -60,13 +63,15 @@ function renderTodoLink(isLoggedIn, pending, todoHref) {
  * {@link renderAdminLink}, it takes no `isAdmin`-style gate. Holds one item per
  * account page; anticipates further account pages nesting under it later.
  *
+ * @param {string} apiTokensHref - The token page hash in the active owner context.
  * @returns {React.ReactElement} The rendered "My account" dropdown.
  */
-function renderMyAccountDropdown() {
+function renderMyAccountDropdown(apiTokensHref) {
   return (
     <NavDropdown title="My account" id="my-account-dropdown" renderMenuOnMount>
       <NavDropdown.Item href="#/account/authorization-requests">Authorizations</NavDropdown.Item>
       <NavDropdown.Item href="#/account/my-account">Account</NavDropdown.Item>
+      <NavDropdown.Item href={apiTokensHref}>API tokens</NavDropdown.Item>
     </NavDropdown>
   );
 }
@@ -82,9 +87,10 @@ function renderMyAccountDropdown() {
  * @param {Function} onOpenLogin - Called with a mode string (`'password'` / `'register'` /
  *   `'recover'`) to open the login modal, used by the Login/Register/Recover links.
  * @param {boolean} pending - Whether the session is awaiting admin approval.
+ * @param {string} apiTokensHref - The token page hash in the active owner context.
  * @returns {React.ReactElement|null} The rendered auth nav links, or `null` while pending.
  */
-function renderAuthLinks(isLoggedIn, isAdmin, onLogout, onOpenLogin, pending) {
+function renderAuthLinks(isLoggedIn, isAdmin, onLogout, onOpenLogin, pending, apiTokensHref) {
   if (pending) {
     return null;
   }
@@ -93,7 +99,7 @@ function renderAuthLinks(isLoggedIn, isAdmin, onLogout, onOpenLogin, pending) {
     return (
       <>
         {renderAdminLink(isAdmin)}
-        {renderMyAccountDropdown()}
+        {renderMyAccountDropdown(apiTokensHref)}
         <Nav.Link href="#" onClick={onLogout}>Logout</Nav.Link>
       </>
     );
@@ -126,9 +132,14 @@ const HeaderHelper = {
    *   auth link (the brand stays).
    * @param {string} [todoHref] - The To-do link target in the active owner context (e.g.
    *   `#/orgs/5/todo/lists`); defaults to the Personal `#/todo/lists`.
+   * @param {string} [apiTokensHref] - The "API tokens" item target in the active owner context;
+   *   defaults to the Personal `#/api-tokens`.
    * @returns {React.ReactElement} The rendered navigation bar.
    */
-  render(isLoggedIn, isAdmin, onLogout, onOpenLogin, pending = false, todoHref = DEFAULT_TODO_HREF) {
+  render(
+    isLoggedIn, isAdmin, onLogout, onOpenLogin, pending = false, todoHref = DEFAULT_TODO_HREF,
+    apiTokensHref = DEFAULT_API_TOKENS_HREF,
+  ) {
     return (
       <Navbar bg="light" expand="md">
         <Container fluid>
@@ -138,7 +149,9 @@ const HeaderHelper = {
             <Nav className="me-auto">
               <ContextSwitcher loggedIn={isLoggedIn} pending={pending} />
               {renderTodoLink(isLoggedIn, pending, todoHref)}
-              {renderAuthLinks(isLoggedIn, isAdmin, onLogout, onOpenLogin, pending)}
+              {renderAuthLinks(
+                isLoggedIn, isAdmin, onLogout, onOpenLogin, pending, apiTokensHref,
+              )}
             </Nav>
           </Navbar.Collapse>
         </Container>
