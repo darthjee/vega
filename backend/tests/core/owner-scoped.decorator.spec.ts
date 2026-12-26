@@ -4,11 +4,24 @@ import { PATH_METADATA } from '@nestjs/common/constants.js';
 import { CacheClass } from '../../src/core/cache-class.js';
 import { INVALIDATION_KEY } from '../../src/core/cache-invalidation.decorator.js';
 import { CACHE_CLASS_KEY } from '../../src/core/cache-policy.decorator.js';
-import { IS_OWNER_SCOPED_KEY, OwnerScoped, OwnerScopedController } from '../../src/core/owner-scoped.decorator.js';
+import {
+  IS_OWNER_SCOPED_KEY,
+  OwnerScoped,
+  OwnerScopedCollection,
+  OwnerScopedController,
+} from '../../src/core/owner-scoped.decorator.js';
 
 @OwnerScopedController('things')
 class ThingsController {
   @Get('list.json')
+  list(): string[] {
+    return [];
+  }
+}
+
+@OwnerScopedCollection('gadgets')
+class GadgetsController {
+  @Get('gadgets.json')
   list(): string[] {
     return [];
   }
@@ -34,6 +47,24 @@ describe('OwnerScopedController', () => {
 
   it('declares the owner invalidation by default', () => {
     expect(Reflect.getMetadata(INVALIDATION_KEY, ThingsController)).toEqual({ kind: 'owner' });
+  });
+});
+
+describe('OwnerScopedCollection', () => {
+  it('mounts the controller at the root and under the organization', () => {
+    expect(Reflect.getMetadata(PATH_METADATA, GadgetsController)).toEqual(['', 'orgs/:orgId']);
+  });
+
+  it('marks the controller owner-scoped', () => {
+    expect(Reflect.getMetadata(IS_OWNER_SCOPED_KEY, GadgetsController)).toBe(true);
+  });
+
+  it('declares the user-scoped cache class', () => {
+    expect(Reflect.getMetadata(CACHE_CLASS_KEY, GadgetsController)).toBe(CacheClass.UserScoped);
+  });
+
+  it('declares the owner invalidation with the explicit base', () => {
+    expect(Reflect.getMetadata(INVALIDATION_KEY, GadgetsController)).toEqual({ kind: 'owner', base: 'gadgets' });
   });
 });
 

@@ -23,6 +23,12 @@ class SlashedController {
   handler(): void {}
 }
 
+@Controller(['', 'orgs/:orgId'])
+@InvalidatesOwner('flat-things')
+class FlatController {
+  handler(): void {}
+}
+
 @InvalidatesOwner()
 class NoPathController {
   handler(): void {}
@@ -99,6 +105,14 @@ describe('CacheInvalidationInterceptor', () => {
     it('trims slashes around the controller path', async () => {
       await run({ ownerContext: USER, controller: SlashedController, handler: SlashedController.prototype.handler });
       expect(set).toHaveBeenCalledWith(CACHE_INVALIDATE_HEADER, '/slashed');
+    });
+
+    it.each([
+      ['personal', USER, '/flat-things'],
+      ['organization', ORGANIZATION, '/orgs/3/flat-things'],
+    ])('uses the explicit base over the controller path in the %s context', async (_label, ownerContext, expected) => {
+      await run({ ownerContext, controller: FlatController, handler: FlatController.prototype.handler });
+      expect(set).toHaveBeenCalledWith(CACHE_INVALIDATE_HEADER, expected);
     });
 
     it('sets nothing without an owner context', async () => {
