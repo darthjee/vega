@@ -20,6 +20,14 @@ describe('sectionTarget', () => {
       expect(SECTIONS_CONTEXT).toContain(['/todo/lists', '/todo/lists']);
     });
 
+    it('switches from the Personal token page to the organization one', () => {
+      expect(switchTargetFor('#/api-tokens')(ORG_5)).toBe('#/orgs/5/api-tokens');
+    });
+
+    it('switches from an organization token page to the Personal one', () => {
+      expect(switchTargetFor('#/orgs/1/api-tokens')(PERSONAL)).toBe('#/api-tokens');
+    });
+
     it('maps a todo page to the todo lists index by default', () => {
       expect(sectionListPathFor('#/orgs/5/todo/lists/7/edit')).toBe('/todo/lists');
     });

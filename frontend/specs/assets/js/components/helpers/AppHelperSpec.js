@@ -8,6 +8,7 @@ import ResetPasswordLanding from '../../../../../assets/js/components/resources/
 import OrganizationNew from '../../../../../assets/js/components/resources/organizations/pages/OrganizationNew.jsx';
 import OrganizationOverview from '../../../../../assets/js/components/resources/organizations/pages/OrganizationOverview.jsx';
 import OrganizationEdit from '../../../../../assets/js/components/resources/organizations/pages/OrganizationEdit.jsx';
+import ApiTokens from '../../../../../assets/js/components/resources/apiTokens/pages/ApiTokens.jsx';
 import NotFound from '../../../../../assets/js/components/common/notFound/NotFound.jsx';
 import HashRouteResolver from '../../../../../assets/js/utils/routing/HashRouteResolver.js';
 
@@ -51,6 +52,10 @@ describe('AppHelper', () => {
 
   it('wraps the page in the header', () => {
     expect(partsOf('home').header.type).toBe(Header);
+  });
+
+  it('renders the API token page', () => {
+    expect(partsOf('api-tokens').page.type).toBe(ApiTokens);
   });
 
   describe('context key', () => {

@@ -16,8 +16,8 @@ import { contextHash } from '../../../utils/context/ownerContext.js';
  * local check for admin status, so it is only known once `checkStatus()` resolves. `pending`
  * (a session awaiting admin approval) also starts `false`; while it is set, the nav shows no auth
  * links and the page content is replaced by the Awaiting-approval view
- * ({@link AwaitingApprovalGate}). The To-do link follows the active owner context (Personal
- * when no owner-context provider is mounted).
+ * ({@link AwaitingApprovalGate}). The To-do link and the "API tokens" item follow the active
+ * owner context (Personal when no owner-context provider is mounted).
  *
  * @param {object} props - Component props.
  * @param {React.ReactNode} [props.children] - Current page content, rendered below the nav bar
@@ -41,10 +41,13 @@ export default function Header({ children }) {
 
   const handleOpenLogin = (mode) => controller.openLoginModal(mode);
   const todoHref = contextHash(context, '/todo/lists');
+  const apiTokensHref = contextHash(context, '/api-tokens');
 
   return (
     <>
-      {HeaderHelper.render(loggedIn, isAdmin, handleLogout, handleOpenLogin, pending, todoHref)}
+      {HeaderHelper.render(
+        loggedIn, isAdmin, handleLogout, handleOpenLogin, pending, todoHref, apiTokensHref,
+      )}
       <AwaitingApprovalGate pending={pending} onLogout={handleLogout}>
         {children}
       </AwaitingApprovalGate>
