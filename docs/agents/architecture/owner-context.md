@@ -21,7 +21,7 @@ All in `backend/src/core/`:
 | `OwnerContextGuard` | `owner-context.guard.ts` | Global `APP_GUARD`: resolves the owner and enforces the minimum role |
 | `OwnerContext`, `OwnerScope`, `ownerRole()` | `owner-context.ts` | The resolved owner types; the caller's effective role |
 | `ownerWhere()`, `ownerSqlWhere()` | `owner-context.ts` | The owner filters |
-| `@OwnerScoped()`, `@OwnerScopedController(path)` | `owner-scoped.decorator.ts` | Mark a route or controller owner-scoped |
+| `@OwnerScoped()`, `@OwnerScopedController(path)`, `@OwnerScopedCollection(base)` | `owner-scoped.decorator.ts` | Mark a route or controller owner-scoped |
 | `@CurrentOwner()` | `current-owner.decorator.ts` | Injects `request.ownerContext` into a handler |
 | `@MinOrgRole(role)` | `min-org-role.decorator.ts` | A route's minimum organization role |
 | `OrgRole`, `hasMinRole()`, `orgRoleForbidden()` | `org-role.ts` | The ranking and the uniform 403 |
@@ -100,6 +100,12 @@ depends only on the body.
   `@CachePolicy(CacheClass.UserScoped)` and declares `InvalidatesOwner()` (a successful write clears
   the owner's `/<path>` or `/orgs/<id>/<path>` subtree). A route may narrow the cache class to
   `never`, never widen it to `public`. Never hand-mount the two prefixes.
+- **`@OwnerScopedCollection(base)`** is the sibling for a flat collection, whose URLs sit beside
+  its prefix rather than under it (`/<base>.json`, which `@OwnerScopedController(base)` would turn
+  into `/<base>/.json`). It mounts the controller at the root **and** under `orgs/:orgId`, so each
+  route repeats the base (`<base>.json`, `<base>/:id.json`), and bundles the same three decisions,
+  with `InvalidatesOwner(base)` naming the base explicitly. API tokens
+  ([routes](../backend/routes/api-tokens.md)) use it.
 - **`@OwnerScoped()`** is the bare marker the guard reads; prefer the controller decorator.
 - **`@CurrentOwner()`** injects the resolved `OwnerContext`. A missing context throws a 500: the
   handler is not owner-scoped, which is a programming error. Never rebuild the owner from the
@@ -210,7 +216,8 @@ In the todo module, `todo_lists` is the owner root (`chk_todo_lists_exactly_one_
 
 1. Add `user_id` / `organization_id` to the owner-root table: nullable, indexed, logical, with the
    exactly-one CHECK (added by raw `ALTER TABLE`; TypeORM's MySQL driver drops `Table#checks`).
-2. Mount the controller with `@OwnerScopedController(path)`; add it to `KNOWN_CONTROLLERS`
+2. Mount the controller with `@OwnerScopedController(path)` (or `@OwnerScopedCollection(base)` for
+   a flat collection); add it to `KNOWN_CONTROLLERS`
    (`tests/core/support/route-discovery.ts`).
 3. Read the owner with `@CurrentOwner()`; pass it to the service.
 4. Filter **every** query through `ownerWhere()` / `ownerSqlWhere()`; resolve children under their

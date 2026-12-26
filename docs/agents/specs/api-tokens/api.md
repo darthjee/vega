@@ -1,6 +1,6 @@
 # Create / list / revoke API
 
-Mounted as an ordinary owner-scoped controller (`@OwnerScopedController('api-tokens')`), so it is
+Mounted as an owner-scoped flat collection (`@OwnerScopedCollection('api-tokens')`), so it is
 reachable both personally (`/api-tokens.json`) and per-organization
 (`/orgs/:orgId/api-tokens.json`) —
 whichever owner the caller is acting as, per
@@ -17,12 +17,32 @@ are static).
 
 - Every route path ends in `.json`, as every other API route does: the proxy forwards only
   `*.json` URLs to the backend. The collection paths, `/api-tokens.json` and
-  `/orgs/:orgId/api-tokens.json`, sit beside the `api-tokens` prefix rather than under it, so the
-  controller must be mounted in a way that serves exactly these URLs and still invalidates the
-  owner's `api-tokens` paths on a write.
+  `/orgs/:orgId/api-tokens.json`, sit beside the `api-tokens` prefix rather than under it, so
+  `@OwnerScopedController()` cannot serve them. Its sibling `@OwnerScopedCollection(base)` mounts
+  the controller at the root and under `orgs/:orgId` (routes are `api-tokens.json` and
+  `api-tokens/:id.json`) and still bundles owner scoping, the `user-scoped` cache class and owner
+  invalidation, with the explicit base `api-tokens`: a write clears `/api-tokens` or
+  `/orgs/<id>/api-tokens`, which also clears `<path>.json`. A plain controller declaring each
+  decorator by hand was rejected, since the pieces could then drift apart.
+- These routes authenticate with the cookie session only (a token cannot manage tokens): a request
+  carrying only a Bearer header answers `401`. `OriginGuard` applies to the writes as usual.
 - In an organization, listing needs only membership. Creating and revoking need the `admin` role:
   credential management is a structural write, not everyday data entry. The personal context
   counts as `owner`.
+
+## Validation
+
+The create body is taken through `@StrictBody()`, so unknown fields (owner fields included) answer
+`400`. Request and response fields are camelCase, although earlier routes answer in snake_case.
+
+| Field | Rule |
+| --- | --- |
+| `label` | string, trimmed, non-empty, at most 255 code points, no control characters; duplicates allowed |
+| `resourceType` | string, trimmed, non-empty, at most 64 code points, no control characters; no list of allowed values |
+| `resourceId` | a JSON integer from 1 to `MAX_ID` (`2147483647`); a numeric string answers `400` |
+
+Only the shape of the resource scope is checked: no resource type exists yet, so consuming routes
+check ownership and scope later.
 
 ## `POST /api-tokens.json` (and `/orgs/:orgId/api-tokens.json`) — create
 
@@ -36,7 +56,7 @@ endpoint, including the list endpoint below, ever returns it again.
 
 Response (`200`): an array of `{ id, label, resourceType, resourceId, createdAt, lastUsedAt }`.
 Only tokens that are not revoked are listed: there is no `revokedAt` field, so a revoked row could
-not be told apart from a live one.
+not be told apart from a live one. The list is ordered by id, ascending, with no pagination.
 
 **Never returns the raw secret or the stored hash** — only this metadata. This is an explicit,
 named requirement (per the issue body), not an incidental omission: the serializer is an allowlist
@@ -46,9 +66,10 @@ every other owner-scoped response.
 
 ## `DELETE /api-tokens/:id.json` (and `/orgs/:orgId/api-tokens/:id.json`) — revoke
 
-Sets `revoked_at` and answers `204`. Idempotent in effect (revoking an already-revoked token is not
+Sets `revoked_at`, only when it is still empty (a second revoke keeps the first timestamp), and
+answers `204`. Idempotent in effect (revoking an already-revoked token is not
 an error distinguishable from revoking it the first time), but a token id the caller does not own,
-or that does not exist, answers the uniform `404` — same as any other owner-scoped record, never a
+is malformed, or does not exist, answers the uniform `404` — same as any other owner-scoped record, never a
 different error that would reveal whether the id exists under a different owner.
 
 There is no "regenerate" action: per [storage.md](storage.md), a token never rotates — replacing a
@@ -69,7 +90,7 @@ leaked credential is create-a-new-one, revoke-the-old-one as two separate calls.
 
 ## Reference
 
-- [`@OwnerScopedController`](https://github.com/darthjee/vega/blob/main/docs/agents/architecture/owner-context.md#decorators-and-helpers)
+- [`@OwnerScopedCollection`](https://github.com/darthjee/vega/blob/main/docs/agents/architecture/owner-context.md#decorators-and-helpers)
 - [Owner-scoped data](https://github.com/darthjee/vega/blob/main/docs/agents/architecture/security/owner-scoped-data.md)
 
 ## Required tests

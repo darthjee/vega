@@ -11,5 +11,7 @@ entity/event-focused `docs/agents/modules/` pages.
   rename the caller's organizations
 - [Todo](routes/todo.md) — `/todo/*.json` and `/orgs/:orgId/todo/*.json`: the owner-scoped example
   module's lists and items
+- [API tokens](routes/api-tokens.md) — `/api-tokens*.json` and `/orgs/:orgId/api-tokens*.json`:
+  create, list and revoke API tokens
 
 Future backend modules add their own entry here as they land.
