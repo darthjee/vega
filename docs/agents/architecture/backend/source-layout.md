@@ -9,10 +9,15 @@ backend/src/
 ├── main.ts                    # boots the app: cookie-parser, global ValidationPipe, PORT
 ├── app.module.ts              # root module: ConfigModule, TypeOrmModule, JwtModule (global),
 │                               #   EventEmitterModule, AuthModule, core providers, global
-│                               #   OriginGuard + JwtGuard + OwnerContextGuard + AdminGuard,
+│                               #   OriginGuard + ApiTokenGuard + JwtGuard + OwnerContextGuard + AdminGuard,
 │                               #   CachePolicy/CacheInvalidation interceptors, HttpExceptionFilter
 ├── core/                      # Core layer — always resident, independent of any feature module
 │   ├── origin.guard.ts        #   global CanActivate rejecting cross-site mutating requests (CSRF)
+│   ├── api-token.guard.ts     #   global CanActivate authenticating Bearer tokens on @AllowApiToken() routes
+│   ├── api-token-lookup.ts    #   API_TOKEN_LOOKUP port (implemented by auth/)
+│   ├── allow-api-token.decorator.ts #  @AllowApiToken(resourceType) route opt-in
+│   ├── current-api-token.decorator.ts #  @CurrentApiToken(): injects request.apiToken
+│   ├── request-api-token.ts   #   shape of request.apiToken
 │   ├── jwt.guard.ts           #   global CanActivate verifying the access-token cookie
 │   ├── public.decorator.ts    #   @Public() escape hatch from the JWT guard
 │   ├── admin.guard.ts         #   global CanActivate enforcing @AdminOnly() routes

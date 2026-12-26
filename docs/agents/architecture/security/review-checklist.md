@@ -15,3 +15,4 @@ For user-or-organization-owned modules and the organization routes (the `data-ac
 | 8 | The non-member `404` comes before any `403` | The guard's or service's ordering |
 | 9 | The `403` body is uniform | `orgRoleForbidden()` versus a hand-built error |
 | 10 | There is no `isAdmin` bypass | Anything consulting `User.isAdmin` in an owner-scoped path |
+| 11 | A handler on an `@AllowApiToken()` route compares `@CurrentApiToken().resourceId` with the resource it addresses (the guard checks only owner and resource type) | The handler or service of the opted-in route |

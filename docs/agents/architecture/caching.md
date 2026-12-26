@@ -70,13 +70,16 @@ method:
 | `never` (any method), and every method other than GET/HEAD | *(absent)* | `true` | `no-store` |
 | no class declared (must never ship) | *(absent)* | *(absent)* | *(absent)* |
 
+- **API-token requests are forced to `never`**: a request authenticated by `ApiTokenGuard`
+  (`request.apiToken`) gets the `never` headers whatever class the route declares, and even when it
+  declares none.
 - **Writes are forced to `never`**, whatever class the route declares: only reads are cacheable.
   This is enforced in the backend interceptor rather than with a method matcher in the proxy rule.
 - **HEAD is never opted in.** Tent stores it under its own method folder, which the nested-path
   scan of [`X-Cache-Invalidate`](#invalidation) (`GET` folders only) would miss.
 - **Errors:** the headers are set **before** the handler runs, so errors thrown by pipes or the
   handler carry them too, `X-Cache-Allow` included. Only `2xx` responses are stored, so they never
-  are. Rejections from global guards (`OriginGuard`, `JwtGuard`, `OwnerContextGuard`,
+  are. Rejections from global guards (`OriginGuard`, `ApiTokenGuard`, `JwtGuard`, `OwnerContextGuard`,
   `AdminGuard`) happen before interceptors and carry no cache headers.
 
 ### `X-Skip-Cache` semantics

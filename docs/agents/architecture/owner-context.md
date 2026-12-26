@@ -66,9 +66,10 @@ type OwnerScope =
 
 ## Guard flow and check order
 
-Global guards run in registration order: `OriginGuard` → `JwtGuard` → `OwnerContextGuard` →
-`AdminGuard` (`tests/core/app.module.spec.ts` pins it). `OwnerContextGuard` needs `request.user`,
-so it stays right after `JwtGuard`. On a route without `@OwnerScoped()` it is a no-op.
+Global guards run in registration order: `OriginGuard` → `ApiTokenGuard` → `JwtGuard` →
+`OwnerContextGuard` → `AdminGuard` (`tests/core/app.module.spec.ts` pins it). `OwnerContextGuard`
+needs `request.user`, set by `ApiTokenGuard` or `JwtGuard` (see
+[API tokens](backend/guards.md#api-token-guard)), so it stays right after `JwtGuard`. On a route without `@OwnerScoped()` it is a no-op.
 
 On an owner-scoped route, **the order is the contract**:
 

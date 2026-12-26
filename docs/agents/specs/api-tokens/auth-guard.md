@@ -14,10 +14,20 @@ request would recognize on sight, for no present benefit.
 
 ## Guard behavior
 
-A new guard, `ApiTokenGuard`, parallel to the existing `JwtGuard` (`backend/src/auth/`) rather than
-folded into it. A route opts in explicitly (e.g. `@AllowApiToken()`) to accept a Bearer token in
-addition to the normal cookie/JWT session; routes that do not opt in only ever authenticate the
-existing cookie way.
+A new guard, `ApiTokenGuard` (`backend/src/core/api-token.guard.ts`), parallel to the existing
+`JwtGuard` rather than folded into it. It reads tokens through the `API_TOKEN_LOOKUP` port, which
+the Auth module implements, because `core/` never imports `auth/`. A route opts in explicitly with
+`@AllowApiToken(resourceType)` to accept a Bearer token in addition to the normal cookie/JWT
+session; routes that do not opt in only ever authenticate the existing cookie way and ignore a
+Bearer header. The handler reads the token's scope with `@CurrentApiToken()` (`undefined` on cookie
+requests).
+
+The global guard order is `OriginGuard` -> `ApiTokenGuard` -> `JwtGuard` -> `OwnerContextGuard` ->
+`AdminGuard`. `ApiTokenGuard` sets `request.user` and `request.apiToken`, and `JwtGuard` passes a
+request that carries `request.apiToken`.
+
+The opt-in is valid only on an `@OwnerScoped()` route that is neither `@Public()` nor
+`@AdminOnly()`; a coverage spec enforces it.
 
 **Alternatives considered:** a single global guard that tries Bearer first and falls back to the
 cookie/JWT path, applied everywhere `JwtGuard` is, was considered. Rejected: an API token is
@@ -43,6 +53,37 @@ On a valid Bearer token, the guard:
    addresses — that check is the handler's own, the same way any owner-scoped handler already
    checks that the record it loaded belongs to the resolved owner.
 4. Updates `last_used_at` on the row.
+
+## Request handling
+
+On an opted-in route:
+
+| Request | Result |
+| --- | --- |
+| No `Authorization`, or a non-`Bearer` scheme (e.g. `Basic`) | Cookie path, unchanged |
+| `Bearer` scheme (case-insensitive), empty or malformed value included | Token only, no cookie fallback |
+| Unknown or revoked token, missing or non-`approved` creator | `401` `Invalid or expired access token` |
+| Valid token, wrong owner (including a malformed `:orgId`) or wrong resource type | Uniform `404` |
+| Organization token, creator no longer a member | Uniform `404` (from `OwnerContextGuard`) |
+| Organization token, creator's role below `@MinOrgRole` | Uniform `403` |
+
+- The request is authenticated as the token's `created_by_user_id`, with
+  `request.user = { sub, username, isAdmin: false }`: a token never grants admin access.
+- A token works only under its own owner: a personal token only on personal paths, an organization
+  token only on its organization's paths.
+- The creator must be `approved`, whether or not `VEGA_USER_APPROVAL_REQUIRED` is enabled (the flag
+  only sets the status of new registrations), as for a session.
+- The resource type passed to `@AllowApiToken()` must match the token's, so a handler comparing only
+  ids cannot accept a token for another kind of resource. The handler still checks `resourceId`.
+- `findRole()` is called by `OwnerContextGuard`, not by `ApiTokenGuard`.
+- `last_used_at` is written on every request `ApiTokenGuard` accepts, without throttling; a later
+  `404` or `403` from `OwnerContextGuard` does not undo it.
+
+## Cache headers
+
+A token-authenticated request is always treated as the `never` cache class (`X-Skip-Cache`,
+`Cache-Control: no-store`, no `X-Cache-Allow`), whatever the route declares. Write invalidation is
+unchanged. Guard rejections carry no cache headers.
 
 ## Security: timing-safe comparison
 
