@@ -4,10 +4,13 @@ import { join, resolve } from 'node:path';
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA, ROUTE_ARGS_METADATA } from '@nestjs/common/constants.js';
 import { RouteParamtypes } from '@nestjs/common/enums/route-paramtypes.enum.js';
+import { IS_ADMIN_ONLY_KEY } from '../../../src/core/admin-only.decorator.js';
+import { ALLOW_API_TOKEN_KEY } from '../../../src/core/allow-api-token.decorator.js';
 import { type CacheInvalidation, INVALIDATION_KEY } from '../../../src/core/cache-invalidation.decorator.js';
 import { CACHE_CLASS_KEY } from '../../../src/core/cache-policy.decorator.js';
 import { MIN_ORG_ROLE_KEY } from '../../../src/core/min-org-role.decorator.js';
 import { IS_OWNER_SCOPED_KEY } from '../../../src/core/owner-scoped.decorator.js';
+import { IS_PUBLIC_KEY } from '../../../src/core/public.decorator.js';
 
 // Static route discovery shared by the coverage specs in `tests/core/`: walks every
 // `*.controller.ts` under `src/` (skipping `tests/` folders), imports it and reads each route's
@@ -40,6 +43,10 @@ export interface RouteEntry {
   invalidation: CacheInvalidation | undefined;
   invalidationOnHandler: boolean;
   minOrgRole: unknown;
+  /** The `@AllowApiToken()` resource type, `undefined` when the route does not opt in. */
+  apiTokenResource: unknown;
+  isPublic: boolean;
+  adminOnly: boolean;
 }
 
 export const READ_METHODS = [RequestMethod.GET, RequestMethod.HEAD];
@@ -107,6 +114,9 @@ export function routesOf(controller: ClassConstructor): RouteEntry[] {
         invalidation: metadataOf(INVALIDATION_KEY, handler, controller) as CacheInvalidation | undefined,
         invalidationOnHandler: Reflect.getMetadata(INVALIDATION_KEY, handler) !== undefined,
         minOrgRole: metadataOf(MIN_ORG_ROLE_KEY, handler, controller),
+        apiTokenResource: metadataOf(ALLOW_API_TOKEN_KEY, handler, controller),
+        isPublic: metadataOf(IS_PUBLIC_KEY, handler, controller) === true,
+        adminOnly: metadataOf(IS_ADMIN_ONLY_KEY, handler, controller) === true,
       };
     });
 }

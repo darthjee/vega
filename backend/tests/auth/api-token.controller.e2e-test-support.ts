@@ -2,7 +2,11 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createOrganization, registerAndLogin } from './organization.controller.e2e-test-support.js';
 import { loginCookie } from './support/auth-requests.js';
-import { buildAuthTestApp, type BuildAuthTestAppResult } from './support/build-auth-test-app.js';
+import {
+  buildAuthTestApp,
+  type BuildAuthTestAppOptions,
+  type BuildAuthTestAppResult,
+} from './support/build-auth-test-app.js';
 import { createInMemoryRepo } from './support/in-memory-repo.js';
 import { ApiToken } from '../../src/auth/entities/api-token.entity.js';
 import { OrgRole } from '../../src/core/org-role.js';
@@ -58,9 +62,10 @@ export function member(orgId: number | null, id: number | string): string {
  * Registers the API token e2e lifecycle: one app per spec file (auth harness with the admin and
  * owner-context guards, over an in-memory token repo), with its users and organizations. Token rows
  * are cleared before each test. Must be called synchronously inside a `describe` body.
+ * @param {BuildAuthTestAppOptions} options - Extra harness options (e.g. test-only controllers).
  * @returns {ApiTokenTestContext} The app, its repos and a logged-in request helper.
  */
-export function useApiTokenTestApp(): ApiTokenTestContext {
+export function useApiTokenTestApp(options: BuildAuthTestAppOptions = {}): ApiTokenTestContext {
   const tokens = createInMemoryRepo<ApiToken>();
   const cookies = new Map<string, string>();
   let auth: BuildAuthTestAppResult;
@@ -78,6 +83,7 @@ export function useApiTokenTestApp(): ApiTokenTestContext {
       adminGuard: true,
       ownerContextGuard: true,
       repoOverrides: [[ApiToken, tokens]],
+      ...options,
     });
     cookies.set(ALICE, await loginCookie(auth.app));
 

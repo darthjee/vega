@@ -275,13 +275,12 @@ describe('JwtGuard', () => {
   });
 
   describe('on a token-authenticated request', () => {
-    it('passes without reading a cookie or a session, keeping the token user', async () => {
+    it('passes without a cookie or a session lookup', async () => {
       const lookup = lookupReturning();
       const user = { sub: 7, username: 'agent', isAdmin: false };
-      const request = { user, apiToken: { id: 1, resourceType: 'channel', resourceId: 2 }, cookies: {} };
-
+      const request = { user, apiToken: {}, cookies: {} };
       await expect(buildGuard({}, lookup).canActivate(contextFor(request))).resolves.toBe(true);
-      expect(request.user).toBe(user);
+      expect(request.user).toBe(user); // neither rebuilt nor replaced
       expect(lookup.findActiveSessionUser).not.toHaveBeenCalled();
     });
   });
