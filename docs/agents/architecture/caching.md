@@ -31,7 +31,7 @@ level; a route-level class overrides the controller's.
 |---|---|---|---|---|
 | `public` | `CacheClass.Public` | Yes (shared between cookieless callers) | Data identical for every caller, readable by anyone | Reference data readable by anyone (none exist yet) |
 | `user-scoped` | `CacheClass.UserScoped` | Yes, per caller only | Data that depends on who the caller is | `GET /orgs.json`, `GET /orgs/:orgId.json`; every owner-scoped route |
-| `never` | `CacheClass.Never` | No | Auth, tokens, admin, and operational endpoints | Every `AuthController`, `AdminController` and `AuthorizationRequestController` route; `POST /orgs.json`, `PATCH /orgs/:orgId.json`; `GET /health.json`, `GET /ready.json` |
+| `never` | `CacheClass.Never` | No | Auth, credentials, admin, and operational endpoints | Every `AuthController`, `AdminController` and `AuthorizationRequestController` route; `POST /orgs.json`, `PATCH /orgs/:orgId.json`; `GET /health.json`, `GET /ready.json` |
 
 How to pick one:
 
@@ -39,7 +39,8 @@ How to pick one:
 - A `user-scoped` response may vary only by path, query string and the `access_token` cookie, the
   only things the cache path and key cover. A response that varies by anything else (another
   header or cookie, the client IP) must be `never`.
-- Auth, token, and admin endpoints are always `never`.
+- Auth and admin endpoints, and any response carrying a credential, are always `never`. The API
+  token list is `user-scoped`: it returns metadata only, never a secret or its hash.
 - Operational endpoints (`health.json`, `ready.json`) are always `never`: they must always reach
   the backend, or a cached health/readiness check could report ok while the backend (or its
   database) is down.
