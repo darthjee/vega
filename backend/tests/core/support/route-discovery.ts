@@ -17,6 +17,7 @@ const SRC_ROOT = resolve(__dirname, '..', '..', '..', 'src');
 
 export const KNOWN_CONTROLLERS = [
   'AdminController',
+  'ApiTokenController',
   'AuthController',
   'AuthorizationRequestController',
   'HealthController',

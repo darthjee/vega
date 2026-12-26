@@ -73,7 +73,7 @@ export class CacheInvalidationInterceptor implements NestInterceptor {
 
     switch (declared?.kind) {
       case 'owner':
-        return ownerPaths(context, request);
+        return ownerPaths(request, declared.base ?? controllerBase(context));
       case 'paths':
         return declared.build(request);
       default:
@@ -82,9 +82,8 @@ export class CacheInvalidationInterceptor implements NestInterceptor {
   }
 }
 
-function ownerPaths(context: ExecutionContext, request: Request): string[] {
+function ownerPaths(request: Request, base: string): string[] {
   const owner = request.ownerContext;
-  const base = controllerBase(context);
 
   if (!owner || !base) {
     return [];

@@ -5,6 +5,8 @@ import { AccountEditAbuseGuardService } from './account-edit-abuse-guard.service
 import { AccountService } from './account.service.js';
 import { AdminController } from './admin.controller.js';
 import { AdminService } from './admin.service.js';
+import { ApiTokenController } from './api-token.controller.js';
+import { ApiTokenService } from './api-token.service.js';
 import { AuthCleanupService } from './auth-cleanup.service.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -69,12 +71,19 @@ import { SESSION_LOOKUP } from '../core/session-lookup.js';
     ]),
     MailModule,
   ],
-  controllers: [AuthController, AdminController, AuthorizationRequestController, OrganizationController],
+  controllers: [
+    AuthController,
+    AdminController,
+    AuthorizationRequestController,
+    OrganizationController,
+    ApiTokenController,
+  ],
   providers: [
     AuthService,
     AccountService,
     AccountEditAbuseGuardService,
     AdminService,
+    ApiTokenService,
     AuthCleanupService,
     PasswordResetService,
     PasswordRecoveryAbuseGuardService,

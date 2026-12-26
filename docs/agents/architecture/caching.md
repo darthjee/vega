@@ -31,7 +31,7 @@ level; a route-level class overrides the controller's.
 |---|---|---|---|---|
 | `public` | `CacheClass.Public` | Yes (shared between cookieless callers) | Data identical for every caller, readable by anyone | Reference data readable by anyone (none exist yet) |
 | `user-scoped` | `CacheClass.UserScoped` | Yes, per caller only | Data that depends on who the caller is | `GET /orgs.json`, `GET /orgs/:orgId.json`; every owner-scoped route |
-| `never` | `CacheClass.Never` | No | Auth, tokens, admin, and operational endpoints | Every `AuthController`, `AdminController` and `AuthorizationRequestController` route; `POST /orgs.json`, `PATCH /orgs/:orgId.json`; `GET /health.json`, `GET /ready.json` |
+| `never` | `CacheClass.Never` | No | Auth, credentials, admin, and operational endpoints | Every `AuthController`, `AdminController` and `AuthorizationRequestController` route; `POST /orgs.json`, `PATCH /orgs/:orgId.json`; `GET /health.json`, `GET /ready.json` |
 
 How to pick one:
 
@@ -39,11 +39,13 @@ How to pick one:
 - A `user-scoped` response may vary only by path, query string and the `access_token` cookie, the
   only things the cache path and key cover. A response that varies by anything else (another
   header or cookie, the client IP) must be `never`.
-- Auth, token, and admin endpoints are always `never`.
+- Auth and admin endpoints, and any response carrying a credential, are always `never`. The API
+  token list is `user-scoped`: it returns metadata only, never a secret or its hash.
 - Operational endpoints (`health.json`, `ready.json`) are always `never`: they must always reach
   the backend, or a cached health/readiness check could report ok while the backend (or its
   database) is down.
-- Owner-scoped controllers (`@OwnerScopedController()`) are `user-scoped`; a coverage spec
+- Owner-scoped controllers (`@OwnerScopedController()`, `@OwnerScopedCollection()`) are
+  `user-scoped`; a coverage spec
   forbids declaring an owner-scoped route `public`.
 - When in doubt, choose `never`.
 
@@ -172,7 +174,8 @@ of callers (deleting a folder still costs in proportion to the entries it holds)
 
 | Declaration | Used by | Paths |
 |---|---|---|
-| `InvalidatesOwner()` (set by `@OwnerScopedController()`) | Every owner-scoped write (the `todo` writes) | `/todo`, or `/orgs/<id>/todo` |
+| `InvalidatesOwner()` (set by `@OwnerScopedController()`) | The `todo` writes | `/todo`, or `/orgs/<id>/todo` |
+| `InvalidatesOwner(base)` (set by `@OwnerScopedCollection()`) | The API token writes | `/api-tokens`, or `/orgs/<id>/api-tokens` |
 | `InvalidatesPaths(organizationCreateInvalidation)` | `POST /orgs.json` | `/orgs.json` |
 | `InvalidatesPaths(organizationRenameInvalidation)` | `PATCH /orgs/:orgId.json` | `/orgs.json`, `/orgs/<id>.json` |
 | `InvalidatesPaths(organizationMembershipInvalidation)` | Membership and role writes (none exist yet) | `/orgs.json`, `/orgs/<id>.json` |
@@ -220,7 +223,9 @@ Rules specific to [owner-scoped](./owner-context.md) data and the
   the caller. All of them are `user-scoped`.
 - **`@OwnerScopedController()` bundles the cache decisions** with the mounting and scoping:
   `@CachePolicy(CacheClass.UserScoped)` and `InvalidatesOwner()` (a write clears the owner's whole
-  `/<path>` or `/orgs/<id>/<path>` subtree). A route may narrow the class to `never`, never widen it
+  `/<path>` or `/orgs/<id>/<path>` subtree). `@OwnerScopedCollection(base)` bundles the same for a
+  flat collection, naming `<path>` explicitly (`InvalidatesOwner(base)`), since the controller is
+  not mounted under it. A route may narrow the class to `never`, never widen it
   to `public` (`owner-scoped.coverage.spec.ts`). The organization controller is not owner-scoped,
   so it declares its classes itself: `never` at controller level, `user-scoped` on the two GETs.
 - **Organization writes** invalidate explicit paths: create clears `/orgs.json`; rename clears

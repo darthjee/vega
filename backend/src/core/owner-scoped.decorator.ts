@@ -35,3 +35,22 @@ export const OwnerScopedController = (path: string): ClassDecorator =>
     CachePolicy(CacheClass.UserScoped),
     InvalidatesOwner(),
   );
+
+/**
+ * Sibling of {@link OwnerScopedController} for a flat collection, whose URLs sit beside its prefix
+ * rather than under it (`/<base>.json` and `/orgs/:orgId/<base>.json`): mounts the controller at
+ * the root and under `orgs/:orgId`, so each route repeats the base (`<base>.json`,
+ * `<base>/:id.json`). It bundles the same decisions: {@link OwnerScoped},
+ * `@CachePolicy(CacheClass.UserScoped)` and {@link InvalidatesOwner} with the explicit `base`
+ * (writes clear the owner's `<base>` subtree and `<base>.json`). The same rules on cache classes
+ * and `@StrictBody()` apply.
+ * @param {string} base - The collection's name (e.g. `api-tokens`).
+ * @returns {ClassDecorator} The combined controller decorator.
+ */
+export const OwnerScopedCollection = (base: string): ClassDecorator =>
+  applyDecorators(
+    Controller(['', 'orgs/:orgId']),
+    OwnerScoped(),
+    CachePolicy(CacheClass.UserScoped),
+    InvalidatesOwner(base),
+  );
