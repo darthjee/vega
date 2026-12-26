@@ -11,6 +11,7 @@ use Tent\Middlewares\CacheCleanupMiddleware;
 use Tent\Middlewares\CacheInvalidateHeaderMiddleware;
 use Tent\Middlewares\CacheStalenessMiddleware;
 use Tent\Middlewares\FileCacheMiddleware;
+use Tent\Middlewares\ForwardedHostMiddleware;
 use Tent\Middlewares\PrivateCacheGcMiddleware;
 use Tent\Middlewares\RenameHeaderMiddleware;
 use Tent\Middlewares\SetClientIpMiddleware;
@@ -55,6 +56,7 @@ class BuiltMiddlewaresTest extends BackendRuleWiringTestCase
     {
         $this->assertSame(
             [
+                ForwardedHostMiddleware::class,
                 AccessTokenCacheGuardMiddleware::class,
                 AuthorizationCacheGuardMiddleware::class,
                 CacheInvalidateHeaderMiddleware::class,

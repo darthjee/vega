@@ -16,7 +16,10 @@
  * write, a deliberate client bypass that can only reduce caching. Stale
  * refreshes by CacheStalenessMiddleware ignore both headers (Tent behaviour).
  *
- * Prepended middlewares, ahead of Tent's FileCacheMiddleware:
+ * Prepended middlewares, ahead of Tent's header rename and FileCacheMiddleware:
+ * - ForwardedHostMiddleware drops any client X-Forwarded-Host and collapses
+ *   every casing of Host into one, so the X-Forwarded-Host the backend receives
+ *   is only the one Tent builds from Host;
  * - AccessTokenCacheGuardMiddleware bypasses the cache, in-process, for an
  *   unusable (duplicated, malformed or expired) token;
  * - AuthorizationCacheGuardMiddleware bypasses the cache (no read, write or
@@ -56,6 +59,9 @@ Configuration::buildRule([
         ['uri' => '.json', 'type' => 'ends_with']
     ],
     'prependMiddlewares' => [
+        [
+            'class' => 'Tent\\Middlewares\\ForwardedHostMiddleware'
+        ],
         [
             'class' => 'Tent\\Middlewares\\AccessTokenCacheGuardMiddleware'
         ],
