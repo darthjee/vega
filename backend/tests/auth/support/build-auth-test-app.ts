@@ -26,6 +26,7 @@ import { PasswordResetToken } from '../../../src/auth/entities/password-reset-to
 import { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
 import { User } from '../../../src/auth/entities/user.entity.js';
 import { AdminGuard } from '../../../src/core/admin.guard.js';
+import { ApiTokenGuard } from '../../../src/core/api-token.guard.js';
 import { CacheInvalidationInterceptor } from '../../../src/core/cache-invalidation.interceptor.js';
 import { CachePolicyInterceptor } from '../../../src/core/cache-policy.interceptor.js';
 import { HttpExceptionFilter } from '../../../src/core/http-exception.filter.js';
@@ -37,6 +38,7 @@ import { SESSION_LOOKUP } from '../../../src/core/session-lookup.js';
 
 export interface BuildAuthTestAppOptions {
   adminGuard?: boolean;
+  apiTokenGuard?: boolean;
   ownerContextGuard?: boolean;
   registerDefaultUser?: boolean;
   configOverrides?: Record<string, string>;
@@ -80,12 +82,15 @@ export interface BuildAuthTestAppResult {
 // `POST /auth/register.json`.
 //
 // Options (defaults preserve the behavior described above):
+// - `apiTokenGuard: true` also registers the `APP_GUARD`/`ApiTokenGuard` provider,
+//   between `OriginGuard` and `JwtGuard` (as in `AppModule`), backed by the real
+//   `ApiTokenAuthService` over the in-memory token and user repos.
 // - `adminGuard: true` also registers the `APP_GUARD`/`AdminGuard` provider,
-//   after `JwtGuard` (order matters: `JwtGuard` must run first so
-//   `AdminGuard` sees the authenticated user).
+//   last (order matters: `JwtGuard` must run first so `AdminGuard` sees the
+//   authenticated user).
 // - `ownerContextGuard: true` also registers the `APP_GUARD`/`OwnerContextGuard`
-//   provider, last (after `JwtGuard`/`AdminGuard`, as in `AppModule`), backed by
-//   the real `OrganizationService` over the in-memory organization repos.
+//   provider, after `JwtGuard` and before `AdminGuard` (as in `AppModule`), backed
+//   by the real `OrganizationService` over the in-memory organization repos.
 // - `registerDefaultUser: false` skips registering the `darthjee` user, for
 //   specs that register their own users.
 // - `configOverrides` (non-empty) overrides `ConfigService` with a plain
@@ -99,6 +104,7 @@ export interface BuildAuthTestAppResult {
 //   the extra modules' entities.
 export async function buildAuthTestApp({
   adminGuard = false,
+  apiTokenGuard = false,
   ownerContextGuard = false,
   registerDefaultUser = true,
   configOverrides = {},
@@ -127,9 +133,10 @@ export async function buildAuthTestApp({
     controllers,
     providers: [
       { provide: APP_GUARD, useClass: OriginGuard },
+      ...(apiTokenGuard ? [{ provide: APP_GUARD, useClass: ApiTokenGuard }] : []),
       { provide: APP_GUARD, useClass: JwtGuard },
-      ...(adminGuard ? [{ provide: APP_GUARD, useClass: AdminGuard }] : []),
       ...(ownerContextGuard ? [{ provide: APP_GUARD, useClass: OwnerContextGuard }] : []),
+      ...(adminGuard ? [{ provide: APP_GUARD, useClass: AdminGuard }] : []),
       { provide: APP_INTERCEPTOR, useClass: CachePolicyInterceptor },
       { provide: APP_INTERCEPTOR, useClass: CacheInvalidationInterceptor },
       { provide: APP_FILTER, useClass: HttpExceptionFilter },

@@ -274,6 +274,17 @@ describe('JwtGuard', () => {
     });
   });
 
+  describe('on a token-authenticated request', () => {
+    it('passes without a cookie or a session lookup', async () => {
+      const lookup = lookupReturning();
+      const user = { sub: 7, username: 'agent', isAdmin: false };
+      const request = { user, apiToken: {}, cookies: {} };
+      await expect(buildGuard({}, lookup).canActivate(contextFor(request))).resolves.toBe(true);
+      expect(request.user).toBe(user); // neither rebuilt nor replaced
+      expect(lookup.findActiveSessionUser).not.toHaveBeenCalled();
+    });
+  });
+
   describe('on a @Public() route', () => {
     it('allows the request without verifying anything or calling the lookup', async () => {
       const lookup = lookupReturning();

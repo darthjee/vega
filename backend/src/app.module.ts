@@ -7,6 +7,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { AdminGuard } from './core/admin.guard.js';
+import { ApiTokenGuard } from './core/api-token.guard.js';
 import { CacheInvalidationInterceptor } from './core/cache-invalidation.interceptor.js';
 import { CachePolicyInterceptor } from './core/cache-policy.interceptor.js';
 import { HttpExceptionFilter } from './core/http-exception.filter.js';
@@ -65,7 +66,9 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
  * Global guards run in registration order: `OriginGuard` (CSRF protection
  * for state-changing requests) comes first, so a forged cross-site request
  * is rejected with `403` before `JwtGuard` could answer `401`; then
- * `JwtGuard`, then `OwnerContextGuard` (resolves `request.ownerContext` on
+ * `ApiTokenGuard` (authenticates Bearer API tokens on `@AllowApiToken()`
+ * routes, through the `API_TOKEN_LOOKUP` port `AuthModule` also exports),
+ * then `JwtGuard` (a no-op for token-authenticated requests), then `OwnerContextGuard` (resolves `request.ownerContext` on
  * `@OwnerScoped()` routes and enforces `@MinOrgRole`; it needs the
  * authenticated user and is a no-op elsewhere), then `AdminGuard` (which
  * also needs the authenticated user). `OwnerContextGuard` reads memberships
@@ -137,6 +140,11 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
     {
       provide: APP_GUARD,
       useClass: OriginGuard,
+    },
+    // Must stay right before `JwtGuard`, which skips the requests it authenticates.
+    {
+      provide: APP_GUARD,
+      useClass: ApiTokenGuard,
     },
     {
       provide: APP_GUARD,

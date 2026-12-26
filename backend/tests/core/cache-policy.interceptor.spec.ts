@@ -15,9 +15,9 @@ import { CACHE_ALLOW_HEADER, CacheClass, PUBLIC_MAX_AGE_SECONDS, SKIP_CACHE_HEAD
 import { CachePolicy } from '../../src/core/cache-policy.decorator.js';
 import { CachePolicyInterceptor } from '../../src/core/cache-policy.interceptor.js';
 
-function contextFor(set: jest.Mock, method: string): ExecutionContext {
+function contextFor(set: jest.Mock, method: string, apiToken?: object): ExecutionContext {
   return {
-    switchToHttp: () => ({ getResponse: () => ({ set }), getRequest: () => ({ method }) }),
+    switchToHttp: () => ({ getResponse: () => ({ set }), getRequest: () => ({ method, apiToken }) }),
     getHandler: () => jest.fn(),
     getClass: () => jest.fn(),
   } as unknown as ExecutionContext;
@@ -32,9 +32,9 @@ describe('CachePolicyInterceptor', () => {
   let interceptor: CachePolicyInterceptor;
   let set: jest.Mock;
 
-  const run = (method: string): Promise<unknown> =>
+  const run = (method: string, apiToken?: object): Promise<unknown> =>
     new Promise((resolve) => {
-      interceptor.intercept(contextFor(set, method), handlerReturning({ ok: true })).subscribe(resolve);
+      interceptor.intercept(contextFor(set, method, apiToken), handlerReturning({ ok: true })).subscribe(resolve);
     });
 
   beforeEach(() => {
@@ -86,6 +86,17 @@ describe('CachePolicyInterceptor', () => {
     expect(Object.fromEntries(set.mock.calls as [string, string][])).toEqual(expected);
     expect(set).toHaveBeenCalledTimes(Object.keys(expected).length);
   });
+
+  it.each([undefined, ...Object.values(CacheClass)])(
+    'uses the never headers for a token-authenticated GET on a route declaring %s',
+    async (declared) => {
+      reflector.getAllAndOverride.mockReturnValue(declared);
+
+      await run('GET', { id: 1, resourceType: 'channel', resourceId: 2 });
+
+      expect(Object.fromEntries(set.mock.calls as [string, string][])).toEqual(NEVER);
+    },
+  );
 });
 
 @CachePolicy(CacheClass.Never)

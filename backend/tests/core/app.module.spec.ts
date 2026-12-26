@@ -5,6 +5,7 @@ import { AppModule, buildJwtSignOptions, DEFAULT_ACCESS_TOKEN_TTL_MS } from '../
 import { AuthModule } from '../../src/auth/auth.module.js';
 import { OrganizationService } from '../../src/auth/organization.service.js';
 import { AdminGuard } from '../../src/core/admin.guard.js';
+import { ApiTokenGuard } from '../../src/core/api-token.guard.js';
 import { CacheInvalidationInterceptor } from '../../src/core/cache-invalidation.interceptor.js';
 import { JwtGuard } from '../../src/core/jwt.guard.js';
 import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../../src/core/organization-membership-lookup.js';
@@ -66,8 +67,8 @@ describe('AppModule providers', () => {
       .filter((entry) => typeof entry === 'object' && entry.provide === token)
       .map((entry) => (entry as { useClass?: unknown }).useClass);
 
-  it('registers the global guards in order, OwnerContextGuard right after JwtGuard', () => {
-    expect(classesFor(APP_GUARD)).toEqual([OriginGuard, JwtGuard, OwnerContextGuard, AdminGuard]);
+  it('registers the global guards in order, ApiTokenGuard before JwtGuard', () => {
+    expect(classesFor(APP_GUARD)).toEqual([OriginGuard, ApiTokenGuard, JwtGuard, OwnerContextGuard, AdminGuard]);
   });
 
   it('registers CacheInvalidationInterceptor as a global interceptor', () => {

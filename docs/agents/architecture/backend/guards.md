@@ -5,7 +5,7 @@ Part of [Architecture — Backend](../backend.md).
 ## Origin Guard (CSRF)
 
 `core/origin.guard.ts` is the **first** global `APP_GUARD` in `AppModule`, registered ahead of
-`JwtGuard`, so a forged cross-site request to an authenticated route gets `403` rather than
+`ApiTokenGuard` and `JwtGuard`, so a forged cross-site request to an authenticated route gets `403` rather than
 `401`. It checks only `POST`/`PUT`/`PATCH`/`DELETE`, deciding from the `Sec-Fetch-Site` and
 `Origin` headers, and trusts exactly the origins resolved by `buildCorsOptions`
 (`core/cors-config.ts`). Requests with neither header (non-browser clients, supertest e2e
@@ -28,10 +28,33 @@ traces; a failed check is logged through `LoggerService` instead. The `503` is s
 response (`@Res({ passthrough: true })`) rather than thrown, so `HttpExceptionFilter` does not
 reshape it into the standard error body.
 
+## API Token Guard
+
+`core/api-token.guard.ts` (`ApiTokenGuard`) is a global `APP_GUARD` registered right before
+`JwtGuard`. It acts only on routes (or controllers) annotated `@AllowApiToken(resourceType)`
+(`core/allow-api-token.decorator.ts`) that receive an `Authorization: Bearer` header; everything
+else falls through to the cookie path. No production route opts in yet.
+
+- A Bearer request is authenticated by the token alone, with no cookie fallback: `401` for an
+  unknown or revoked token or a non-`approved` creator, the uniform 404 for another owner's path or
+  another resource type.
+- It sets `request.user` (the token's creator, `isAdmin: false`) and `request.apiToken`, which makes
+  `JwtGuard` pass. Membership and role stay with `OwnerContextGuard`.
+- The handler reads the scope with `@CurrentApiToken()` and **must compare `resourceId`** with the
+  record it addresses.
+- Opt in only `@OwnerScoped()` routes that are neither `@Public()` nor `@AdminOnly()`
+  (`tests/core/allow-api-token.coverage.spec.ts`).
+- Tokens are read through the `API_TOKEN_LOOKUP` port (`core/api-token-lookup.ts`), implemented by
+  `ApiTokenAuthService` in `auth/`.
+- Token-authenticated responses use the `never` cache class.
+
+The full request-handling table is in the
+[API tokens spec](../../specs/api-tokens/auth-guard.md#request-handling).
+
 ## JWT Guard
 
 `core/jwt.guard.ts` is registered as a global `APP_GUARD` in `AppModule`, so every route requires
-a valid access token by default. Routes that must stay reachable without one (`/health.json`,
+a valid access token by default (requests already authenticated by `ApiTokenGuard` pass). Routes that must stay reachable without one (`/health.json`,
 `/ready.json`, and the Auth module's own `login.json`/`register.json`/`refresh.json`/`logoff.json`) opt out with
 `@Public()`. `JwtModule` itself is registered with `{ global: true }` in `AppModule` — without
 that, only modules that import `JwtModule` directly (not just `AuthModule`) can inject
@@ -54,8 +77,8 @@ Domain data may be owned by a user or by an organization. `core/owner-context.gu
 organization role. The full mechanism (check order, decorators, owner filters, roles matrix,
 ownership model for modules, tests) is in [Owner context](../owner-context.md).
 
-- **Chain.** Global `APP_GUARD`s run in registration order: `OriginGuard` -> `JwtGuard` ->
-  `OwnerContextGuard` -> `AdminGuard`. `OwnerContextGuard` needs `request.user`, so it stays right
+- **Chain.** Global `APP_GUARD`s run in registration order: `OriginGuard` -> `ApiTokenGuard` ->
+  `JwtGuard` -> `OwnerContextGuard` -> `AdminGuard`. `OwnerContextGuard` needs `request.user`, so it stays right
   after `JwtGuard` (`tests/core/app.module.spec.ts` asserts the order). It is a no-op on routes
   without `@OwnerScoped()`.
 - **Contract.** Every resolution failure (no user, malformed `:orgId`, unknown, foreign or

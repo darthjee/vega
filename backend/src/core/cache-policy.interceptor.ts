@@ -28,6 +28,9 @@ const CACHE_CONTROL_BY_CLASS: Record<CacheClass, string> = {
  * `X-Cache-Invalidate`'s nested-path scan (GET folders only) would miss. Routes without a
  * declared class are left untouched, so Tent does not store them (the cache-class coverage spec
  * keeps that from shipping).
+ *
+ * A request authenticated by an API token (`request.apiToken`) is always treated as `never`,
+ * whatever the route declares, so its response is never stored by a shared or browser cache.
  */
 @Injectable()
 export class CachePolicyInterceptor implements NestInterceptor {
@@ -52,10 +55,13 @@ export class CachePolicyInterceptor implements NestInterceptor {
       context.getClass(),
     ]);
 
-    if (declared) {
-      const http = context.switchToHttp();
-      const method = http.getRequest<Request>().method.toUpperCase();
-      this.#applyHeaders(http.getResponse<Response>(), this.#effectiveClass(declared, method), method);
+    const http = context.switchToHttp();
+    const request = http.getRequest<Request>();
+    const cacheClass = request.apiToken ? CacheClass.Never : declared;
+
+    if (cacheClass) {
+      const method = request.method.toUpperCase();
+      this.#applyHeaders(http.getResponse<Response>(), this.#effectiveClass(cacheClass, method), method);
     }
 
     return next.handle();
