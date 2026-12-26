@@ -99,9 +99,11 @@ docker-compose run --rm vega_tests yarn test
   max complexity 10 (backend and frontend, ESLint-enforced).
 - Keep backend controllers thin — business logic belongs in each module's service, not the
   controller, unless a change explicitly documents why an exception is warranted.
-- The backend image family (`vega`, `circleci_vega-base`, `production_vega-base`) is
-  **not published to Docker Hub** — built locally / in CI only. Only the frontend/proxy
-  (`vite_vega*`) images are published.
+- The four `*-base` images (`vega-base`, `circleci_vega-base`, `production_vega-base`,
+  `vite_vega-base`) are published to Docker Hub. The leaf images `vega` and `production_vega`,
+  and the local development image `dev_vega`, are **not published**. The exception is
+  `darthjee/vega`, the planned release image of the standalone distribution (nothing publishes
+  it yet).
 - vega has a lightweight per-user account/login — see [Flow](docs/agents/flow.md).
 
 ## Documentation

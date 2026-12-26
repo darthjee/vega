@@ -133,7 +133,7 @@ projects derived from the template point them at their own servers.
 
 | Variable | Purpose | Used by |
 |---|---|---|
-| `DOCKER_ID_USER` | Docker Hub namespace for pushed images (frontend/proxy only — the backend image is never published, see `docs/agents/architecture/backend.md`). | `bin/image.sh` |
+| `DOCKER_ID_USER` | Docker Hub namespace for images. The four `*-base` images are published; the leaf images `vega` and `production_vega`, and the local `dev_vega`, are not. The exception is `darthjee/vega`, the planned release image of the standalone distribution (nothing publishes it yet). See `docs/agents/architecture/infra.md`. | `bin/image.sh`, `Makefile` |
 | `DOCKER_HUB_USERNAME` / `DOCKER_HUB_PASSWORD` | Docker Hub login for pushing images. | `bin/image.sh` |
 | `RENDER_API_KEY` | Authenticates Render API calls (trigger/watch deploys). | `scripts/render.sh` |
 | `RENDER_SERVICE_NAME` | Which Render service to deploy (defaults to `vega`). | `scripts/render.sh` |

@@ -136,11 +136,12 @@ step strips the leading `-` from `suffix` before calling `bin/image.sh push <ima
 | `release-production_vega-base(-arm64)` | `production_vega-base` | Production backend base image (`production_vega` is `FROM` this, by `:latest`) |
 | `release-vite_vega-base(-arm64)` | `vite_vega-base` | Frontend/proxy build base image |
 
-The backend image family (`vega-base`, `circleci_vega-base`, `production_vega-base`)
-is built in CI but **not actually published to Docker Hub** — only the frontend/proxy
-(`vite_vega*`) images are. `bin/image.sh` still runs the `release-image` job for all of them
-so the ordering/`requires` machinery stays uniform; see `docs/agents/environment-variables.md`
-for which Docker Hub credentials are actually wired up.
+All four `*-base` images (`vega-base`, `circleci_vega-base`, `production_vega-base`,
+`vite_vega-base`) are published to Docker Hub by these jobs; see
+`docs/agents/environment-variables.md` for the Docker Hub credentials. The leaf images `vega`
+and `production_vega`, and the local development image `dev_vega` (the tag built by
+`docker-compose` and `make build`), are not published. The exception is `darthjee/vega`, the
+planned release image of the standalone distribution (nothing publishes it yet).
 
 ### Shared base Dockerfile
 

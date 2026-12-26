@@ -35,8 +35,8 @@ starts `vega_mysql` or needs a host port loads both files
 
 | Service | Image | Port | Purpose |
 |---------|-------|------|---------|
-| `vega_app` | `darthjee/vega` | 3030 | Backend dev server |
-| `vega_tests` | `darthjee/vega` | — | Backend test runner |
+| `vega_app` | `darthjee/dev_vega` | 3030 | Backend dev server |
+| `vega_tests` | `darthjee/dev_vega` | — | Backend test runner |
 | `vega_fe` | built from `dockerfiles/vite_vega/` | 3010 | Vite dev server / build |
 | `vega_proxy` | `darthjee/tent:0.10.1` | 3000 | Reverse proxy (single entry point) |
 | `proxy_lint` | `darthjee/tent-test:0.10.4` | — | PSR-12 PHPCS check for `proxy/` (ruleset: root `phpcs.xml`) |
@@ -65,7 +65,8 @@ publish on tag builds; `yarn install` still runs but reads from the base image's
 instead of a cold network install. `jasmine`/`frontend-checks` intentionally stay on the generic
 `darthjee/circleci_node` image, since no frontend-specific CI base image exists.
 
-The **leaf app images** — `darthjee/vega` (backend) and `darthjee/production_vega` — are
-still **not published to Docker Hub**; they're built locally (`make build`) or, in CI, from the
-generic `darthjee/circleci_node` image. Only the `*-base` images are published. See
-`docs/agents/architecture/backend.md`.
+The **leaf app images** — `vega` (backend) and `production_vega` — and the local development
+image `darthjee/dev_vega` (built by `docker-compose` and `make build`) are **not published to
+Docker Hub**. Only the four `*-base` images are published. The exception is `darthjee/vega`, the
+planned release image of the standalone distribution (nothing publishes it yet). See
+`docs/agents/architecture/infra.md`.

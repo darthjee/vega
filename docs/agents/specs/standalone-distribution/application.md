@@ -17,8 +17,9 @@ Part of the [standalone distribution spec](specs.md).
   both into one multi-arch tag (see [releases.md](releases.md)). Release builds never use
   `latest` as the base.
 
-Publishing `darthjee/vega` is an exception to the rule that backend images are not published. The
-rest of the backend image family keeps its current handling.
+Publishing `darthjee/vega` is an exception to the rule that the leaf images (`vega`,
+`production_vega` and the local `dev_vega`) are not published. The four `*-base` images are
+published and keep their current handling.
 
 Checked for this spec: the image builds from the current tree and, on an empty MySQL 8.4.11 with
 `STAGE=production`, applies all 17 migrations, seeds no user, and answers `/health.json` and
@@ -82,7 +83,19 @@ The same rewrite means `OriginGuard`'s fallback for browsers without `Sec-Fetch-
 
 The `base` anchor of `docker-compose.yml`, today tagged `darthjee/vega`, is tagged
 `darthjee/dev_vega`, so a local build can never shadow the published release image. The
+`build` target of the `Makefile` tags `$(DOCKER_ID_USER)/dev_vega` (plain and
+`:$(BASE_VERSION)`) instead of `$(DOCKER_ID_USER)/vega`; its bare local `vega` tag stays. The
 `infra` agent file is updated with it. Developers rebuild once.
+
+The docs that describe image publishing (the `Makefile` comment, `AGENTS.md`, the `infra` agent
+file, `environment-variables.md`, `architecture/infra.md` and `folder-structure.md`) state the
+same rule:
+
+- the four `*-base` images (`vega-base`, `circleci_vega-base`, `production_vega-base`,
+  `vite_vega-base`) are published;
+- the leaf images `vega` and `production_vega`, and the local `dev_vega`, are not;
+- the exception is `darthjee/vega`, the planned [release image](#release-image) (nothing
+  publishes it yet).
 
 ## Alternatives considered
 
