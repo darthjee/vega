@@ -104,3 +104,15 @@ export function validateRequiredText(value, field, label) {
 
   return {};
 }
+
+/**
+ * Check that an API token label is present and not too long, once trimmed.
+ *
+ * @description Length is counted in code points, up to {@link MAX_TEXT_LENGTH}. Control
+ * characters are not checked here: the backend's `400` covers them.
+ * @param {string} label - The label to check.
+ * @returns {object} `{ label: message }` when blank or too long, otherwise `{}`.
+ */
+export function validateTokenLabel(label) {
+  return validateRequiredText(label, 'label', 'Label');
+}

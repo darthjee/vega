@@ -11,6 +11,7 @@ export const ACTIONS = Object.freeze({
   RENAME_ORGANIZATION: 'rename_organization',
   DELETE: 'delete',
   MANAGE_LISTS: 'manage_lists',
+  MANAGE_API_TOKENS: 'manage_api_tokens',
 });
 
 const ROLE_RANK = new Map([
@@ -24,15 +25,17 @@ const MIN_ROLE = new Map([
   [ACTIONS.RENAME_ORGANIZATION, ROLES.ADMIN],
   [ACTIONS.DELETE, ROLES.ADMIN],
   [ACTIONS.MANAGE_LISTS, ROLES.ADMIN],
+  [ACTIONS.MANAGE_API_TOKENS, ROLES.ADMIN],
 ]);
 
 /**
  * Tells whether a role may perform an action.
  *
  * @description Mirrors the backend `@MinOrgRole` matrix: `WRITE` (e.g. creating or updating a
- * todo item) needs `user`; `RENAME_ORGANIZATION`, `DELETE` (e.g. deleting a todo list or item)
- * and `MANAGE_LISTS` (creating or renaming a todo list) need `admin`. An unknown or `null` role (not yet loaded) and an unknown action both
- * return `false`.
+ * todo item) needs `user`; `RENAME_ORGANIZATION`, `DELETE` (e.g. deleting a todo list or item),
+ * `MANAGE_LISTS` (creating or renaming a todo list) and `MANAGE_API_TOKENS` (creating or
+ * revoking an API token) need `admin`. An unknown or `null` role (not yet loaded) and an unknown
+ * action both return `false`.
  * @param {string|null|undefined} role - The caller's organization role.
  * @param {string} action - One of {@link ACTIONS}.
  * @returns {boolean} `true` when the role ranks at or above the action's minimum role.

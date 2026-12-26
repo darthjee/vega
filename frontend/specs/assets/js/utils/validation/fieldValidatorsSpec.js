@@ -3,6 +3,7 @@ import {
   MAX_ORGANIZATION_NAME_LENGTH,
   MAX_TEXT_LENGTH,
   validateRequiredText,
+  validateTokenLabel,
   MIN_PASSWORD_LENGTH,
   validateEmail,
   validateOrganizationName,
@@ -157,6 +158,27 @@ describe('fieldValidators', () => {
     it('rejects a value longer than the maximum', () => {
       expect(validateRequiredText('a'.repeat(256), 'description', 'Description'))
         .toEqual({ description: 'Description must be at most 255 characters' });
+    });
+  });
+
+  describe('validateTokenLabel', () => {
+    it('accepts a present label', () => {
+      expect(validateTokenLabel(' agent ')).toEqual({});
+    });
+
+    [undefined, '', '   '].forEach((value) => {
+      it(`requires a label (${JSON.stringify(value)})`, () => {
+        expect(validateTokenLabel(value)).toEqual({ label: 'Label is required' });
+      });
+    });
+
+    it('accepts 255 code points, however many UTF-16 units', () => {
+      expect(validateTokenLabel(`  ${'😀'.repeat(255)}  `)).toEqual({});
+    });
+
+    it('rejects 256 code points', () => {
+      expect(validateTokenLabel('😀'.repeat(256)))
+        .toEqual({ label: 'Label must be at most 255 characters' });
     });
   });
 });
