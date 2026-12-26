@@ -44,6 +44,9 @@ suite loads both and checks it (`proxy/extension/tests/rules/backend_rule_wiring
   static-serving prod frontend rule).
 - `SetClientIpMiddleware` — overwrites `X-Forwarded-For` with Tent's own view of the client IP,
   so the backend can trust it.
+- `ForwardedHostMiddleware` — drops any client `X-Forwarded-Host` and collapses every casing of
+  `Host` into one, before `default_proxy` renames it, so the backend receives one trustworthy
+  browser-facing host.
 - `TestHeaderMiddleware` — sample middleware demonstrating the extension pattern.
 - `DomainHash` — derives a per-domain cache folder name (used internally by Tent's own caching).
 - `AccessTokenRequestHasher` — per-caller cache key, from the `access_token` cookie as parsed by
@@ -122,20 +125,21 @@ Tent's default excluded headers apply, so `Set-Cookie` is never stored.
 
 ### Middleware order
 
-The four extensions are `prependMiddlewares`, so they come ahead of the middlewares
+The five extensions are `prependMiddlewares`, so they come ahead of the middlewares
 `default_proxy` adds itself. Tent runs this order in both the request and the response phase:
 
 | # | Middleware | Declared in | Role |
 |---|---|---|---|
-| 1 | `AccessTokenCacheGuardMiddleware` | `prependMiddlewares` | Skips the cache in-process (no read, write or refresh) for a duplicated, malformed, expired or undecodable token |
-| 2 | `AuthorizationCacheGuardMiddleware` | `prependMiddlewares` | Skips the cache in-process (no read, write or refresh) for any request with an `Authorization` header, [whatever its scheme](./caching.md#authorization-bypass) (so a Basic-protected deployment gets no API caching) |
-| 3 | `CacheInvalidateHeaderMiddleware` | `prependMiddlewares` | Clears the paths in `X-Cache-Invalidate` |
-| 4 | `PrivateCacheGcMiddleware` | `prependMiddlewares` | [Garbage collection](#garbage-collection) |
-| 5 | Host header handling | `default_proxy` | Moves `Host` to `X-Forwarded-Host` and sets the backend's |
-| 6 | `FileCacheMiddleware` | `default_proxy` | Reads the cache on the request, stores the response |
-| 7 | `SetClientIpMiddleware` | `middlewares` | Overwrites `X-Forwarded-For` |
-| 8 | `CacheCleanupMiddleware` | `middlewares` | `clear => ['collection','entity']` on POST/PATCH/PUT/DELETE, before the backend is called |
-| 9 | `CacheStalenessMiddleware` | `middlewares` | Serves entries older than `maxAgeSeconds => 10` while refreshing them |
+| 1 | `ForwardedHostMiddleware` | `prependMiddlewares` | Removes every casing of a client `X-Forwarded-Host` and leaves a single `Host`, ahead of the header rename |
+| 2 | `AccessTokenCacheGuardMiddleware` | `prependMiddlewares` | Skips the cache in-process (no read, write or refresh) for a duplicated, malformed, expired or undecodable token |
+| 3 | `AuthorizationCacheGuardMiddleware` | `prependMiddlewares` | Skips the cache in-process (no read, write or refresh) for any request with an `Authorization` header, [whatever its scheme](./caching.md#authorization-bypass) (so a Basic-protected deployment gets no API caching) |
+| 4 | `CacheInvalidateHeaderMiddleware` | `prependMiddlewares` | Clears the paths in `X-Cache-Invalidate` |
+| 5 | `PrivateCacheGcMiddleware` | `prependMiddlewares` | [Garbage collection](#garbage-collection) |
+| 6 | Host header handling | `default_proxy` | Moves `Host` to `X-Forwarded-Host` and sets the backend's |
+| 7 | `FileCacheMiddleware` | `default_proxy` | Reads the cache on the request, stores the response |
+| 8 | `SetClientIpMiddleware` | `middlewares` | Overwrites `X-Forwarded-For` |
+| 9 | `CacheCleanupMiddleware` | `middlewares` | `clear => ['collection','entity']` on POST/PATCH/PUT/DELETE, before the backend is called |
+| 10 | `CacheStalenessMiddleware` | `middlewares` | Serves entries older than `maxAgeSeconds => 10` while refreshing them |
 
 - Both guards must flag a request before `FileCacheMiddleware` reads the cache, and the
   invalidation header must be stripped before it stores the response headers.
