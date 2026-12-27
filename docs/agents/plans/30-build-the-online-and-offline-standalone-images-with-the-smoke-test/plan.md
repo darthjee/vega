@@ -6,7 +6,7 @@ Issue: [30-build-the-online-and-offline-standalone-images-with-the-smoke-test.md
 Add the online and offline `vega-standalone` images, a build script the release jobs of #32 can
 reuse, and a smoke test run through `make standalone-smoke`. amd64 is proven by one green run of a
 temporary CI job.
-Spec: [Standalone distribution](../../specs/standalone-distribution/specs.md)
+Spec: [Standalone distribution](docs/agents/specs/standalone-distribution/specs.md)
 Spec revision: `sha256:f577fb278589a738917dfd6b4a2f1371942e70893c9965edc7e2370ec8ae6caf`
 The spec wins on technical detail; the issue on scope.
 

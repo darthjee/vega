@@ -32,7 +32,7 @@ It needs only `docker`, `openssl` and bash 3.2 on the host.
 **`make standalone-smoke`** runs `bin/build_standalone.sh`, then the smoke test on the online
 image with `--static-only`, then the full smoke test on the offline image.
 
-Spec: [Standalone distribution](../../specs/standalone-distribution/specs.md)
+Spec: [Standalone distribution](docs/agents/specs/standalone-distribution/specs.md)
 Spec revision: `sha256:f577fb278589a738917dfd6b4a2f1371942e70893c9965edc7e2370ec8ae6caf`
 The spec wins on technical detail; the issue on scope.
 
