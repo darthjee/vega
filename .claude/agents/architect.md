@@ -33,6 +33,7 @@ explore, or plan what belongs to a specialist yourself.
 | `infra` | `docker-compose.yml`, `dockerfiles/`, `.circleci/config.yml`, `scripts/`, `Makefile` |
 | `proxy` | `proxy/` — PHP Tent proxy configuration, custom middleware, and tests |
 | `cache` | `navi/navi_config.yaml`, `navi/resources/*.yml`, cache-warmer docs — Navi warm-up route maintenance + cache-header review |
+| `standalone` | `standalone/` and the root `images` pin file — standalone distribution |
 
 ## How to coordinate
 

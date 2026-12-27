@@ -171,7 +171,7 @@ Every spec is listed in [`docs/agents/specs.md`](docs/agents/specs.md), the perm
 ## Specialist agents
 
 See `.claude/agents/` for the full roster (`architect`, `backend`, `infra`, `frontend`, `proxy`,
-`cache`, `security`, `data-access`, `product-owner`).
+`cache`, `standalone`, `security`, `data-access`, `product-owner`).
 
 ## Commit Attribution
 

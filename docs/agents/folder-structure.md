@@ -7,6 +7,8 @@
 | `backend/` | Node.js/NestJS app, TypeScript + TypeORM/MySQL (the Auth, Mail, Pidgey and Todo modules exist — the domain data model is left to each project, see `docs/agents/product.md`) |
 | `frontend/` | React 19 + Vite app — the login modal, device-authorization flow, hash routing, and `client/` HTTP layer already exist; application views are added per project |
 | `proxy/` | PHP Tent proxy config (`dev_configuration/`, `prod_configuration/`, `extension/`) |
+| `standalone/` | Standalone distribution: the inner compose stack (`vault/`) with its Tent configuration, and its bats tests (`test/`) |
+| `images` | Pin file for the external images of the standalone distribution (`<key>=<repo>:<tag>@sha256:<digest>`) |
 | `dockerfiles/` | `base/` (one shared Dockerfile for all four `*-base` images) plus one directory per leaf image |
 | `docker_volumes/` | Bind-mount targets for local dev (gitignored contents) |
 | `docs/agents/` | Agent-facing documentation, hub + per-topic pages (this directory) |
@@ -77,6 +79,7 @@
 | `frontend.md` | React/Vite/Jasmine/ESLint |
 | `proxy.md` | Tent PHP proxy config + extension |
 | `cache.md` | Navi cache-warmer config |
+| `standalone.md` | Standalone distribution: `standalone/` and the `images` pin file |
 | `security.md` | Read-only security reviewer |
 | `data-access.md` | Read-only access-control reviewer |
 | `product-owner.md` | Read-only product-definitions reference |

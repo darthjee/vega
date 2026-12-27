@@ -39,6 +39,7 @@ The root `images` file holds every external image as
 | `tent` | `darthjee/tent:1.5.0` | inner |
 | `binfmt`, `buildkit` | QEMU and BuildKit helpers | release (they run privileged) |
 | `bats`, `bash` | test runners | client tests |
+| `docker` | `docker:<v>-cli` | Docker CLI and Compose plugin, used only by the compose test |
 
 - The build takes its references from this file (build arguments), so a pin has one home.
   `standalone/install.sh` repeats the Vault version; a test keeps them equal.
