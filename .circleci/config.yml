@@ -53,8 +53,6 @@ workflows:
           filters: *all_tags
       - standalone_tests_bash32:
           filters: *all_tags
-      # TEMPORARY (issue 30): proves the standalone images on amd64. Remove before merging.
-      - standalone_smoke
       - coverage-final:
           requires: [backend_tests, jasmine]
           filters: *all_tags
@@ -272,20 +270,6 @@ jobs:
       - run:
           name: Tests
           command: make standalone-tests-bash32
-
-  # TEMPORARY (issue 30): proves the standalone images on amd64. Remove before merging.
-  standalone_smoke:
-    machine:
-      image: ubuntu-2404:current
-    steps:
-      - checkout
-      - run:
-          name: Create empty env files
-          command: touch .env .env.prod
-      - run:
-          name: Build and smoke-test the standalone images
-          command: make standalone-smoke
-          no_output_timeout: 30m
 
   # Multi-arch (amd64 + arm64) publish of vega's 4 base images. Instantiated once via a workflow `matrix` (image x suffix). Runs on
   # tag builds only — bin/image.sh's skip_if_not_tag/skip_if_unchanged decide whether to actually
