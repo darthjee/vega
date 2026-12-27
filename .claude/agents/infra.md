@@ -11,13 +11,17 @@ a web application (frontend + backend) template.
 
 - `docker-compose.yml` — full stack service definitions
 - `docker-compose.ports.yml` — opt-in host port mappings for development
-- `dockerfiles/` — all service images (backend, frontend, production, CI variants)
+- `dockerfiles/` — all service images (backend, frontend, production, CI variants,
+  `standalone_tests/`)
 - `.circleci/config.yml` — CI/CD pipeline
 - `scripts/` — deployment and release scripts
 - `bin/` — CI/build shell scripts (`image.sh`, `deploy_frontend.sh`)
 - `Makefile` — development command interface
 - `version` — base-image version registry
 - Production configuration files (when added to the repository)
+
+The root `images` pin file and `standalone/` (its bats tests included) belong to the
+`standalone` agent; infra only reads them.
 
 Do NOT touch `backend/` (backend), `frontend/` (frontend code), or `proxy/` (PHP proxy
 source — delegate those tasks to the `proxy` agent). Do NOT touch `navi/` (delegate to the
@@ -43,6 +47,11 @@ starts `vega_mysql` or needs a host port loads both files
 | `vega_mysql` | `mysql:9.3.0` | `VEGA_MYSQL_HOST_PORT` (3306) | Database |
 | `vega_navi` | `darthjee/navi-hey:1.5.1` | 3100 | Cache warmer (local) |
 | `vega_phpmyadmin` | `phpmyadmin/phpmyadmin` | 3050 | DB admin UI |
+
+The bats suite of `standalone/` runs in the `standalone_tests` and `standalone_tests_bash32`
+services (`standalone` profile), only through `make standalone-tests` and
+`make standalone-tests-bash32`, which pass `--env-file images`; the CI jobs of the same names run
+those targets. See "Standalone tests" in `docs/agents/architecture/infra.md`.
 
 ## Backend image publishing
 

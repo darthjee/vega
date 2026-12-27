@@ -48,6 +48,11 @@ workflows:
           filters: *all_tags
       - proxy_lint:
           filters: *all_tags
+      # bats suite of the standalone distribution. No existing job requires these two.
+      - standalone_tests:
+          filters: *all_tags
+      - standalone_tests_bash32:
+          filters: *all_tags
       - coverage-final:
           requires: [backend_tests, jasmine]
           filters: *all_tags
@@ -237,6 +242,34 @@ jobs:
       - run:
           name: PHPCS
           command: vendor/bin/phpcs --standard=/tmp/checkout/phpcs.xml
+
+  # bats suite of the standalone distribution, in the containers pinned by the root `images` file.
+  # Needs a machine executor, since the Make target builds with docker-compose and bind-mounts the
+  # checkout. The env files are only there because docker-compose.yml references them.
+  standalone_tests:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Create empty env files
+          command: touch .env .env.prod
+      - run:
+          name: Tests
+          command: make standalone-tests
+
+  # The Docker-free subset of the same suite on bash 3.2.
+  standalone_tests_bash32:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Create empty env files
+          command: touch .env .env.prod
+      - run:
+          name: Tests
+          command: make standalone-tests-bash32
 
   # Multi-arch (amd64 + arm64) publish of vega's 4 base images. Instantiated once via a workflow `matrix` (image x suffix). Runs on
   # tag builds only — bin/image.sh's skip_if_not_tag/skip_if_unchanged decide whether to actually
