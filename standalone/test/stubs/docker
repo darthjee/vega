@@ -6,6 +6,8 @@
 #   STUB_IMAGE               the image reference of the instance
 #   STUB_VOLUME              set when the data volume exists
 #   STUB_ENGINE_VERSION      the Engine version; empty: it cannot be read
+#   STUB_ENV                 the environment of the instance, one per line
+#   STUB_UNREADABLE          a format field whose `inspect` fails
 
 . "$STUB_LIBRARY"
 stub_log docker "$@"
@@ -16,7 +18,14 @@ inspect_instance() {
     exit 1
   fi
 
+  if [ -n "${STUB_UNREADABLE:-}" ]; then
+    case "$1" in
+      *"$STUB_UNREADABLE"*) exit 1 ;;
+    esac
+  fi
+
   case "$1" in
+    *Config.Env*) printf '%s\n' "${STUB_ENV:-}" ;;
     *Config.Image*) printf '%s\n' "${STUB_IMAGE:-}" ;;
     *State.Running*) printf '%s\n' "$STUB_RUNNING" ;;
     *HostPort*) printf '%s\n' "${STUB_PORT:-3000}" ;;

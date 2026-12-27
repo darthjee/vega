@@ -2,6 +2,7 @@
 # Stub of the `vault` CLI. It also logs the directory it ran from.
 # For each command, STUB_VAULT_STATUS_<command> is the exit status and
 # STUB_VAULT_OUTPUT_<command> the output. `vault version` answers 0.4.0.
+# STUB_VAULT_STDERR_<command> is the error output.
 
 . "$STUB_LIBRARY"
 stub_log vault "$@"
@@ -9,6 +10,9 @@ pwd >>"$STUB_LOG_DIR/vault.cwd"
 
 status_variable="STUB_VAULT_STATUS_$1"
 output_variable="STUB_VAULT_OUTPUT_$1"
+stderr_variable="STUB_VAULT_STDERR_$1"
+
+[ -z "${!stderr_variable:-}" ] || printf '%s\n' "${!stderr_variable}" >&2
 
 if [ "$1" = version ] && [ -z "${!output_variable+set}" ]; then
   printf 'vault 0.4.0\n'

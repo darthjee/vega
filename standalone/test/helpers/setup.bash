@@ -10,7 +10,9 @@ setup_stubs() {
   export STUB_LOG_DIR="$BATS_TEST_TMPDIR/logs"
   export STUB_LIBRARY="$STANDALONE_DIR/test/helpers/stub_library.sh"
 
-  mkdir -p "$HOME" "$STUB_BIN_DIR" "$STUB_LOG_DIR"
+  export TMPDIR="$BATS_TEST_TMPDIR/tmp"
+
+  mkdir -p "$HOME" "$STUB_BIN_DIR" "$STUB_LOG_DIR" "$TMPDIR"
   cp "$STANDALONE_DIR"/test/stubs/* "$STUB_BIN_DIR/"
   export PATH="$STUB_BIN_DIR:$PATH"
 }
@@ -53,7 +55,7 @@ without_commands() {
   local tools="$BATS_TEST_TMPDIR/tools" kept="$BATS_TEST_TMPDIR/kept_stubs" tool stub
 
   mkdir -p "$tools" "$kept"
-  for tool in awk bash cat chmod cp cut dirname grep head id ln ls mkdir mktemp mv rm sed sort stat tail tr wc; do
+  for tool in awk bash cat chmod cp cut dirname grep head id ln ls mkdir mktemp mv rm sed sort stat tail tee tr uname wc; do
     ln -s "$(command -v "$tool")" "$tools/$tool"
   done
   for stub in "$STUB_BIN_DIR"/*; do
