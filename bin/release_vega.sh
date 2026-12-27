@@ -8,7 +8,6 @@ set -euo pipefail
 # shellcheck source=bin/lib/release.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib/release.sh"
 
-APP_REPOSITORY="darthjee/vega"
 METADATA_DIR=""
 
 # Builds and pushes one architecture by digest only, and prints that digest.
@@ -73,13 +72,7 @@ function main() {
   docker buildx imagetools create -t "$ref" \
     "${APP_REPOSITORY}@${amd64}" "${APP_REPOSITORY}@${arm64}"
 
-  digest=$(existing_digest "$ref")
-
-  if [ -z "$digest" ]; then
-    echo "${ref} is not found after its push." >&2
-    return 1
-  fi
-
+  digest=$(pushed_digest "$ref")
   write_digest vega "$digest"
   echo "Published ${ref} (${digest})."
 }

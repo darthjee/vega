@@ -7,11 +7,16 @@
 #   STUB_AMD64_DIGEST     digest of the amd64 build
 #   STUB_ARM64_DIGEST     digest of the arm64 build
 #   STUB_CREATE_DIGEST    digest of a tag made by `imagetools create`
+#   STUB_ONLINE_DIGEST    digest of the pushed online image
+#   STUB_OFFLINE_DIGEST   digest of the pushed offline image
 
 . "$STUB_LIBRARY"
 stub_log docker "$@"
 
 registry="$STUB_LOG_DIR/registry"
+# Platform manifest digests of every index
+amd64_manifest=aaaa
+arm64_manifest=bbbb
 
 if [ -n "${STUB_DOCKER_FAIL:-}" ]; then
   case "$*" in
@@ -35,6 +40,14 @@ option() {
 
 case "$1 $2 $3" in
   "buildx imagetools inspect")
+    # The platform listing of bin/lib/platform_image.sh
+    case "$6" in
+      *range*)
+        printf 'linux/amd64 sha256:%s\nlinux/arm64 sha256:%s\n' "$amd64_manifest" "$arm64_manifest"
+        exit 0
+        ;;
+    esac
+
     if [ -n "${STUB_INSPECT_ERROR:-}" ]; then
       echo "$STUB_INSPECT_ERROR" >&2
       exit 1
@@ -58,6 +71,16 @@ case "$1 $2 $3" in
   "buildx build "*)
     metadata=$(option --metadata-file "$@")
 
+    case " $* " in
+      *" --push "*)
+        case "$(option --target "$@")" in
+          standalone) digest=${STUB_ONLINE_DIGEST:-} ;;
+          *) digest=${STUB_OFFLINE_DIGEST:-} ;;
+        esac
+        echo "$(option -t "$@") $digest" >>"$registry"
+        ;;
+    esac
+
     if [ -n "$metadata" ]; then
       case "$(option --platform "$@")" in
         linux/amd64) digest=${STUB_AMD64_DIGEST:-} ;;
@@ -69,4 +92,11 @@ case "$1 $2 $3" in
     fi
     ;;
   "login "*) cat >"$STUB_LOG_DIR/docker_password" ;;
+  "pull "*) echo "$2" >>"$STUB_LOG_DIR/pulled" ;;
+  "image inspect "*)
+    case "$(sed -n '$p' "$STUB_LOG_DIR/pulled")" in
+      *"@sha256:$amd64_manifest") echo amd64 ;;
+      *) echo arm64 ;;
+    esac
+    ;;
 esac

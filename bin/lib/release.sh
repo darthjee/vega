@@ -10,6 +10,9 @@
 # Workspace shared by the release jobs: digests and the skip marker.
 RELEASE_DIR="$ROOT_DIR/release"
 
+APP_REPOSITORY="darthjee/vega"
+STANDALONE_REPOSITORY="darthjee/vega-standalone"
+
 # Ends the job successfully, before any build or push, without the Docker Hub
 # credentials, leaving release/skipped for the jobs that follow.
 function require_docker_hub_credentials() {
@@ -153,4 +156,19 @@ function highest_tag() {
     sed -n '/^[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*$/p' |
     sort -t. -k1,1n -k2,2n -k3,3n |
     sed -n '$p'
+}
+
+# Prints the digest of a <repo>:<tag> that was just pushed.
+# usage: pushed_digest <ref>
+function pushed_digest() {
+  local digest
+
+  digest=$(existing_digest "$1") || return 1
+
+  if [ -z "$digest" ]; then
+    echo "$1 is not found after its push." >&2
+    return 1
+  fi
+
+  printf '%s\n' "$digest"
 }
