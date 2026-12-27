@@ -162,6 +162,38 @@ services:
       - NAVI_PORT=3000
       - NAVI_NAMEPACE=$NAVI_NAMEPACE
 
+  #################### Standalone distribution tests ####################
+
+  # bats suite of standalone/, run through `make standalone-tests` and
+  # `make standalone-tests-bash32`, which pass `--env-file images` for the pinned base images.
+  # The empty defaults keep every other compose command quiet, and the profile keeps a bare
+  # `up` or `build` from touching these services (`run` activates it). No network, no Docker
+  # socket, repository mounted read-only.
+  standalone_tests: &standalone_tests
+    build:
+      context: ./dockerfiles/standalone_tests
+      target: test
+      args: &standalone_tests_args
+        BATS_IMAGE: ${bats:-}
+        DOCKER_CLI_IMAGE: ${docker:-}
+        BASH_IMAGE: ${bash:-}
+    profiles: [standalone]
+    volumes:
+      - ./:/code:ro
+    working_dir: /code
+    network_mode: none
+    init: true
+    entrypoint: ["/opt/bats/bin/bats"]
+    command: ["-r", "standalone/test"]
+
+  standalone_tests_bash32:
+    <<: *standalone_tests
+    build:
+      context: ./dockerfiles/standalone_tests
+      target: bash32
+      args: *standalone_tests_args
+    command: ["standalone/test/docker_free"]
+
   # CircleCI CLI, for validating/processing .circleci/config.yml without installing anything on
   # the host, e.g.:
   #   docker-compose run --rm circleci config validate
