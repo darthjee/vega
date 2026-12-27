@@ -8,7 +8,7 @@ Add the `standalone` agent, the inner compose stack under `standalone/vault/`, t
 `images` pin file, and a bats suite that runs in pinned containers, locally and in two new CI
 jobs. Nothing is published and no application code changes.
 
-Spec: [Standalone distribution](../../specs/standalone-distribution/specs.md)
+Spec: [Standalone distribution](docs/agents/specs/standalone-distribution/specs.md)
 Spec revision: `sha256:745bd99c26d14f8f295057dc87728365612ce26fabd4507c4add5fb642651bc9`
 The spec wins on technical detail; the issue on scope.
 

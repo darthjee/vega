@@ -7,7 +7,7 @@ Main plan: [plan.md](plan.md)
 This runs before the other agents: `.claude/agents/standalone.md` must exist before
 `standalone` work is dispatched.
 
-Spec: [Standalone distribution](../../specs/standalone-distribution/specs.md)
+Spec: [Standalone distribution](docs/agents/specs/standalone-distribution/specs.md)
 Spec revision: `sha256:745bd99c26d14f8f295057dc87728365612ce26fabd4507c4add5fb642651bc9`
 The spec wins on technical detail; the issue on scope.
 

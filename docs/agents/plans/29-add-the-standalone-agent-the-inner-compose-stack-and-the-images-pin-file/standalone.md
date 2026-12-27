@@ -11,7 +11,7 @@ Main plan: [plan.md](plan.md)
 - `infra` provides `make standalone-tests` (all) and `make standalone-tests-bash32`
   (`docker_free` only).
 
-Spec: [Standalone distribution](../../specs/standalone-distribution/specs.md)
+Spec: [Standalone distribution](docs/agents/specs/standalone-distribution/specs.md)
 Spec revision: `sha256:745bd99c26d14f8f295057dc87728365612ce26fabd4507c4add5fb642651bc9`
 The spec wins on technical detail; the issue on scope.
 
