@@ -1,0 +1,108 @@
+# Inner compose stack of the standalone distribution. It is copied to /vault in
+# the standalone image. MYSQL_IMAGE, VEGA_IMAGE and TENT_IMAGE come from the
+# /vault/.env written at image build.
+# See docs/agents/specs/standalone-distribution/inner-stack.md.
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+
+services:
+  mysql:
+    <<: *common
+    image: ${MYSQL_IMAGE:?}
+    environment:
+      - MYSQL_DATABASE=vega
+      - MYSQL_USER=vega
+      - MYSQL_PASSWORD=${VEGA_MYSQL_PASSWORD:?}
+      - MYSQL_ROOT_PASSWORD=${VEGA_MYSQL_ROOT_PASSWORD:?}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+  app:
+    <<: *common
+    image: ${VEGA_IMAGE:?}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # Explicit allowlist: a new backend variable is added here, or to the
+    # exclusion list of the variable comparison test.
+    environment:
+      # Fixed literals
+      - NODE_ENV=production
+      - STAGE=production
+      - PORT=8080
+      - VEGA_MYSQL_HOST=mysql
+      - VEGA_MYSQL_PORT=3306
+      - VEGA_MYSQL_NAME=vega
+      - VEGA_MYSQL_USER=vega
+      - VEGA_USER_APPROVAL_REQUIRED=false
+      # Required
+      - VEGA_SECRET_KEY=${VEGA_SECRET_KEY:?}
+      - VEGA_MYSQL_PASSWORD=${VEGA_MYSQL_PASSWORD:?}
+      # Passed only when set
+      - FRONTEND_BASE_URL
+      - VEGA_COOKIE_SECURE
+      - VEGA_ALLOWED_ORIGINS
+      - VEGA_PREVIOUS_SECRET_KEYS
+      - VEGA_LOG_LEVEL
+      - VEGA_ACCESS_TOKEN_TTL_MS
+      - VEGA_AUTHORIZATION_REQUEST_TTL_MS
+      - VEGA_AUTHORIZATION_REQUEST_CREATE_LIMIT
+      - VEGA_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS
+      - VEGA_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER
+      - VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_MAX_ATTEMPTS
+      - VEGA_AUTHORIZATION_REQUEST_AUTHORIZE_LOCK_MS
+      - VEGA_AUTHORIZATION_REQUEST_RETENTION_MS
+      - VEGA_ACCOUNT_EDIT_MAX_ATTEMPTS
+      - VEGA_ACCOUNT_EDIT_LOCK_MS
+      - VEGA_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS
+      - VEGA_PASSWORD_RECOVERY_LIMIT
+      - VEGA_PASSWORD_RECOVERY_WINDOW_MS
+      - VEGA_PASSWORD_RECOVERY_REQUEST_RETENTION_MS
+      - VEGA_PASSWORD_RESET_TOKEN_RETENTION_MS
+      - VEGA_REFRESH_TOKEN_RETENTION_MS
+      - VEGA_AUTH_CLEANUP_CRON
+      - VEGA_EMAILS_ENABLED
+      - VEGA_EMAIL_METHOD
+      - VEGA_EMAIL_HOST
+      - VEGA_EMAIL_PORT
+      - VEGA_EMAIL_USER
+      - VEGA_EMAIL_PASSWORD
+      - VEGA_EMAIL_USE_TLS
+      - VEGA_EMAIL_FROM
+      - VEGA_EMAIL_TIMEOUT_MS
+      - VEGA_PIDGEY_BASE_URL
+      - VEGA_PIDGEY_TOKEN
+      - VEGA_PIDGEY_TIMEOUT_MS
+      - VEGA_PIDGEY_MAX_RETRIES
+      - VEGA_PIDGEY_INTEGRATION
+
+  tent:
+    <<: *common
+    image: ${TENT_IMAGE:?}
+    depends_on:
+      - app
+    # The only published port of the stack.
+    ports:
+      - "80:80"
+    # rules, extension and static are filled at image build.
+    volumes:
+      - ./tent/rules:/var/www/html/configuration/rules:ro
+      - ./tent/configuration/configure.php:/var/www/html/configuration/configure.php:ro
+      - ./tent/configuration/locals.php:/var/www/html/configuration/locals.php:ro
+      - ./tent/extension:/var/www/html/extension:ro
+      - ./tent/static:/var/www/html/static:ro
+
+volumes:
+  mysql-data:
