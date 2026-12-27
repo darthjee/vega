@@ -114,7 +114,7 @@ workflow at all — nothing downstream depends on it being fresh.
 | `frontend-checks` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: lint`): frontend ESLint |
 | `proxy_extension_tests` | `darthjee/tent-test:0.10.4` | every push | PHPUnit tests for `proxy/extension/` |
 | `coverage-final` | `darthjee/circleci_vega-base:0.1.0` | every push | Finalizes the aggregated Codacy coverage report once `backend_tests`/`jasmine`'s partial uploads land (best-effort, non-blocking) |
-| `standalone_tests` | machine (`ubuntu-2404:current`) | every push and tag | `make standalone-tests`: the whole bats suite of `standalone/` — see "Standalone tests" below. No existing job requires it |
+| `standalone_tests` | machine (`ubuntu-2404:current`) | every push and tag | `make standalone-tests`: the whole bats suites of `standalone/` and `bin/test/` — see "Standalone tests" below. No existing job requires it |
 | `standalone_tests_bash32` | machine (`ubuntu-2404:current`) | every push and tag | `make standalone-tests-bash32`: the Docker-free bats tests on bash 3.2. No existing job requires it |
 | `release-image` | machine (multi-arch: amd64 + arm64) | every push (no-op unless tag) | Publishes one of the 4 base images to Docker Hub via `bin/image.sh`; instantiated through a single workflow `matrix` (4 images × 2 archs = 8 jobs) — see below |
 | `build-and-release` | machine | tag only | Triggers the Render deploy of the backend (`scripts/deploy.sh`), blocks until it reports "live" |
@@ -221,13 +221,13 @@ Backend unit/e2e specs (`*.spec.ts`, `*.e2e-spec.ts`; `yarn test`/`yarn coverage
 
 ## Standalone tests
 
-The bats suite under `standalone/test/` runs in containers, locally and in the `standalone_tests`
-and `standalone_tests_bash32` CI jobs:
+The bats suites under `standalone/test/` and `bin/test/` run in containers, locally and in the
+`standalone_tests` and `standalone_tests_bash32` CI jobs:
 
 | Make target | Compose service | Runs |
 |-------------|-----------------|------|
-| `make standalone-tests` | `standalone_tests` | `bats -r standalone/test` (all tests) on the bats image |
-| `make standalone-tests-bash32` | `standalone_tests_bash32` | `bats standalone/test/docker_free` on bash 3.2 |
+| `make standalone-tests` | `standalone_tests` | `bats -r standalone/test bin/test` (all tests) on the bats image |
+| `make standalone-tests-bash32` | `standalone_tests_bash32` | `bats standalone/test/docker_free bin/test` on bash 3.2 |
 
 - Both services build `dockerfiles/standalone_tests/Dockerfile` (targets `test` and `bash32`).
   The base images come from the `bats`, `docker` and `bash` keys of the root `images` pin file,
@@ -241,6 +241,29 @@ and `standalone_tests_bash32` CI jobs:
   empty and a build fails.
 - The CI jobs create empty `.env` and `.env.prod` files first, since `docker-compose.yml`
   references them.
+
+## Standalone images
+
+`dockerfiles/standalone/Dockerfile` (BuildKit) builds the standalone distribution on
+`darthjee/vault`, with the repository root as the context, narrowed to an allowlist by
+`dockerfiles/standalone/Dockerfile.dockerignore`:
+
+| Target | Content |
+|--------|---------|
+| `standalone` | The online image: `/vault` with the inner compose stack of `standalone/vault/`, the production Tent rules, the extension runtime files, the frontend build and `/vault/.env` (`VEGA_IMAGE`, `MYSQL_IMAGE`, `TENT_IMAGE`) |
+| `standalone-offline` | `standalone` plus `/vault/images/{vega,mysql,tent}.tar` from the `tarballs` build context, plain tags in `/vault/.env` and `COMPOSE_UP_ARGS="--pull never"` |
+
+Every pin comes in as a build argument without a default: the external images from the root
+`images` file, `VITE_BASE_VERSION` from the root `version` file (`-arm64` suffix on an arm64
+build host) and `VEGA_IMAGE` from the caller.
+
+`bin/build_standalone.sh` (bash 3.2) builds, for the Docker host's architecture, `darthjee/vega:<v>`
+from the production Dockerfile and then `darthjee/dev_vega-standalone:<v>` and `<v>-offline`,
+`<v>` being the version of `backend/package.json`. `bin/lib/platform_image.sh` saves the one
+platform of `mysql` and `tent` out of the pinned index. Nothing is pushed.
+
+`make standalone-smoke` runs that script and then `standalone/scripts/smoke_test.sh`: static
+checks on the online image, static and boot checks (`--privileged`) on the offline image.
 
 ## Validating the CircleCI config locally
 
@@ -261,6 +284,7 @@ docker-compose run --rm circleci config process .circleci/config.yml   # expande
 | `scripts/bump_version.sh` | Bump the version string across the repo |
 | `scripts/wake_navi.sh` / `scripts/warm_navi_cache.sh` | Navi cache-warmer scripts — not yet wired into CircleCI, see `docs/agents/cache-warmer.md` |
 | `bin/image.sh` | Builds/pushes a `release-image` instance; `skip_if_not_tag`/`skip_if_unchanged` guards, `qemu`/`push` subcommands |
+| `bin/build_standalone.sh` | Builds the standalone images locally (see "Standalone images"); `bin/lib/platform_image.sh` holds its single-platform save, tested by `bin/test/` |
 | `bin/deploy_frontend.sh` | SSH-based upload/release helpers used by `upload_proxy_files`, `upload_fe_files`, `upload_extension`, `copy_proxy_configuration`, `release` |
 
 ## Migrations on production boot
