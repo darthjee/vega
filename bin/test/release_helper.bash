@@ -43,3 +43,25 @@ digest_of() {
 stub_calls() {
   [ ! -f "$STUB_LOG_DIR/$1.log" ] || cat "$STUB_LOG_DIR/$1.log"
 }
+
+# Fails when a call of the docker stub builds, pushes, saves or tags an image.
+refute_publish() {
+  local calls
+  calls="$(stub_calls docker)"
+
+  if printf '%s\n' "$calls" | grep -qxE 'build|push|create|save|tag'; then
+    printf 'unexpected publication:\n%s\n' "$calls"
+    return 1
+  fi
+}
+
+# Fails when a tag was made with `docker buildx imagetools create`.
+refute_tag_created() {
+  local calls
+  calls="$(stub_calls docker)"
+
+  [[ "$calls" != *$'imagetools\ncreate'* ]] || {
+    printf 'unexpected tag:\n%s\n' "$calls"
+    return 1
+  }
+}
