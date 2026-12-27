@@ -74,10 +74,10 @@ It is added to both `rules/backend.php` files, which stay identical apart from t
 `X-Forwarded-Proto` is left as received: it can only add `Secure`, never remove it, and a user's
 TLS proxy needs it.
 
-The same rewrite means `OriginGuard`'s fallback for browsers without `Sec-Fetch-Site`
-(`Origin` host equal to `Host`) never matches behind Tent. Standalone therefore relies on
-`Sec-Fetch-Site` or on the trusted origin taken from `FRONTEND_BASE_URL` (see
-[inner-stack.md](inner-stack.md#environment-allowlist)).
+`OriginGuard`'s fallback for requests without `Sec-Fetch-Site` compares the `Origin` host with
+the browser-facing host (`X-Forwarded-Host`, or `Host` when that header is absent), so it matches
+behind Tent. A user's proxy that rewrites `Host` still needs the trusted origin taken from
+`FRONTEND_BASE_URL` (see [inner-stack.md](inner-stack.md#environment-allowlist)).
 
 ## Local development image
 

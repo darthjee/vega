@@ -44,7 +44,8 @@ setup.
 
 Accepted risk: a cookie without `Secure` on a loopback host is not port-scoped, so another local
 service on the same host name receives it. `httpOnly` and `SameSite=Strict` never change, and
-`OriginGuard` is unchanged.
+`OriginGuard` reads the same browser-facing host as the cookie rule
+(see [CSRF](../../architecture/security/csrf.md)).
 
 ## Secrets
 
