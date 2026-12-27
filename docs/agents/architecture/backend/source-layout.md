@@ -13,6 +13,7 @@ backend/src/
 │                               #   CachePolicy/CacheInvalidation interceptors, HttpExceptionFilter
 ├── core/                      # Core layer — always resident, independent of any feature module
 │   ├── origin.guard.ts        #   global CanActivate rejecting cross-site mutating requests (CSRF)
+│   ├── browser-host.ts        #   browser-facing host (X-Forwarded-Host, else Host), used by OriginGuard and the cookie
 │   ├── api-token.guard.ts     #   global CanActivate authenticating Bearer tokens on @AllowApiToken() routes
 │   ├── api-token-lookup.ts    #   API_TOKEN_LOOKUP port (implemented by auth/)
 │   ├── allow-api-token.decorator.ts #  @AllowApiToken(resourceType) route opt-in

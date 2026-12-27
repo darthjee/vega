@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
+import { browserHost } from './browser-host.js';
 import { buildCorsOptions } from './cors-config.js';
 
 // The only HTTP methods that can change state, hence the only ones checked.
@@ -17,7 +18,8 @@ const SAFE_FETCH_SITES: readonly string[] = ['same-origin', 'none'];
 
 /**
  * The request attributes the CSRF decision depends on. Header values are
- * `undefined` when the header is absent.
+ * `undefined` when the header is absent. `host` is the browser-facing host:
+ * `X-Forwarded-Host`, or `Host` when that header is absent.
  */
 export interface OriginCheckRequest {
   method: string;
@@ -41,7 +43,7 @@ export interface OriginCheckRequest {
  *   (CLI, curl, the cache warmer), which carries no ambient browser cookies
  *   to abuse.
  * - No `Sec-Fetch-Site` but an `Origin` (older browsers) passes only when the
- *   origin is trusted or its host equals the request's `Host` header (i.e. a
+ *   origin is trusted or its host equals the browser-facing host (i.e. a
  *   same-origin request); any other origin is rejected.
  *
  * An unparseable `Origin` (including the literal `null` sent by sandboxed
@@ -76,10 +78,11 @@ export function isCrossSiteRequestAllowed(
 /**
  * Global guard enforcing CSRF protection on every state-changing request
  * (`POST`/`PUT`/`PATCH`/`DELETE`), authenticated or not, from the
- * `Sec-Fetch-Site`, `Origin` and `Host` headers. Registered as the first
- * `APP_GUARD` (ahead of `JwtGuard`), so a forged request to an authenticated
- * route is rejected with `403` rather than `401`. Complements — does not
- * replace — the `SameSite=Strict` auth cookies. Trusts exactly the origins
+ * `Sec-Fetch-Site`, `Origin`, `X-Forwarded-Host` and `Host` headers (see
+ * `browserHost`). Registered as the first `APP_GUARD` (ahead of `JwtGuard`),
+ * so a forged request to an authenticated route is rejected with `403` rather
+ * than `401`. Complements — does not replace — the `SameSite=Strict` auth
+ * cookies. Trusts exactly the origins
  * CORS trusts (`buildCorsOptions`); the decision itself lives in
  * `isCrossSiteRequestAllowed`.
  */
@@ -104,12 +107,13 @@ export class OriginGuard implements CanActivate {
    */
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<Request>();
+    const host = browserHost(request.headers);
     const allowed = isCrossSiteRequestAllowed(
       {
         method: request.method,
         secFetchSite: readHeader(request, 'sec-fetch-site'),
         origin: readHeader(request, 'origin'),
-        host: readHeader(request, 'host'),
+        host: typeof host === 'string' ? host : undefined,
       },
       this.trustedOrigins,
     );
@@ -137,10 +141,10 @@ function isTrustedOrigin(origin: string | undefined, trustedOrigins: string[] | 
 }
 
 /**
- * Checks whether the `Origin`'s host matches the request's `Host` header,
- * i.e. the request is same-origin.
+ * Checks whether the `Origin`'s host matches the browser-facing host, i.e. the
+ * request is same-origin.
  * @param {string} origin - The `Origin` header value.
- * @param {string | undefined} host - The `Host` header value.
+ * @param {string | undefined} host - The browser-facing host.
  * @returns {boolean} Whether both are present and the hosts are equal.
  */
 function isSameHost(origin: string, host: string | undefined): boolean {

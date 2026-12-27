@@ -35,27 +35,37 @@ preflights keep working):
 | `same-site` or `cross-site` | in trusted origins | allow |
 | `same-site` or `cross-site` | absent or untrusted | **403** |
 | absent | absent | allow (non-browser client) |
-| absent | trusted, or its host equals the request's `Host` header | allow (older browsers) |
+| absent | trusted, or its host equals the browser-facing host | allow (no `Sec-Fetch-Site`) |
 | absent | any other value | **403** |
 
 Edge cases, decided in the implementation (`isCrossSiteRequestAllowed` in the same file):
 
 - An unrecognized `Sec-Fetch-Site` value is treated like `cross-site`, so it needs a trusted
   `Origin`.
+- The browser-facing host is `X-Forwarded-Host`, or `Host` when that header is absent
+  (`backend/src/core/browser-host.ts`, the same rule `VEGA_COOKIE_SECURE=loopback` uses). When
+  `X-Forwarded-Host` is present, `Host` is not consulted, even if the value is empty. The value
+  is compared whole, so a comma-separated or malformed one matches no origin.
 - An unparseable `Origin`, including the literal `null` (sandboxed iframes, some redirects), is
   never trusted, even under the dev-only `*` allowlist.
 - The method check ignores case. If a header is repeated, only its first value is used. The
-  `Host` comparison includes the port.
+  host comparison includes the port.
 
 The frontend and the API share one origin through Tent (`*.json` goes to the backend), so the
 app's own requests are `same-origin`. `Origin` and `Sec-Fetch-Site` reach the backend intact, but
 `Host` does not: Tent's `default_proxy` handler replaces it with the upstream's and moves the
-client's value to `X-Forwarded-Host` (recheck on a Tent upgrade). Behind Tent, the decision
-table's "host equals the request's `Host` header" case therefore does not match the browser's
-origin, and browsers without `Sec-Fetch-Site` depend on the trusted origins.
+client's value to `X-Forwarded-Host` (recheck on a Tent upgrade), which is why the guard reads
+that header first. Browsers send `Sec-Fetch-Site` only to secure contexts (HTTPS or loopback), so
+this fallback is what lets same-origin writes pass over plain HTTP on a LAN address.
+
+A web page cannot forge `X-Forwarded-Host`: a form cannot set headers, and a cross-origin `fetch`
+with a custom header needs a CORS preflight, which untrusted origins fail. Tent also drops a
+client-sent value (see [proxy](../proxy.md)). A non-browser client can forge it, but it can
+already omit `Origin` and pass. A reverse proxy in front of Tent that preserves `Host` works
+through the fallback; one that rewrites `Host` still needs the trusted origin.
 
 **Any future proxy rule or middleware on `*.json` must keep forwarding `Origin` and
-`Sec-Fetch-Site`.** If one strips or rewrites them, `OriginGuard` either fails closed (`403` on
+`Sec-Fetch-Site`, and `X-Forwarded-Host` must stay trustworthy.** If one strips or rewrites them, `OriginGuard` either fails closed (`403` on
 legitimate requests) or open.
 
 ## Unauthenticated routes (login CSRF)
@@ -82,6 +92,10 @@ attack.
 - **Browsers that send neither header**: very old browsers fall into the "non-browser" row and
   rely on `SameSite=Strict` alone. That still covers the authenticated routes; only the
   unauthenticated ones are exposed there.
+- **DNS rebinding on the host fallback**: without `Sec-Fetch-Site`, a rebound name pointing at a
+  LAN install sends a matching `Origin` and host, so it passes the guard. Cookies are bound to
+  the real host name and are not sent, so only the unauthenticated routes are exposed. Likewise,
+  the comparison ignores the scheme.
 - **Proxy cache cleanup before rejection**: the `*.json` rule runs Tent's
   `CacheCleanupMiddleware` before the request reaches the backend, so a forged mutating request
   can still clear the proxy cache folders it targets (`collection`, `entity`) even though

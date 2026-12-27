@@ -148,6 +148,31 @@ describe('OriginGuard', () => {
     it('allows a legacy same-origin request via the Host header', () => {
       expect(guard.canActivate(contextFor('PUT', { origin: `https://${HOST}`, host: HOST }))).toBe(true);
     });
+
+    describe('with X-Forwarded-Host (behind a proxy)', () => {
+      const legacyPost = (forwardedHost: string | string[], host = 'backend:8080'): ExecutionContext =>
+        contextFor('POST', { origin: `https://${HOST}`, host, 'x-forwarded-host': forwardedHost });
+
+      it('allows an origin matching X-Forwarded-Host', () => {
+        expect(guard.canActivate(legacyPost(HOST))).toBe(true);
+      });
+
+      it('rejects an origin not matching X-Forwarded-Host', () => {
+        expect(() => guard.canActivate(legacyPost('other.example.com'))).toThrow(ForbiddenException);
+      });
+
+      it('ignores a matching Host when X-Forwarded-Host differs', () => {
+        expect(() => guard.canActivate(legacyPost('other.example.com', HOST))).toThrow(ForbiddenException);
+      });
+
+      it.each([
+        ['empty', ''],
+        ['comma-separated', `${HOST}, other.example.com`],
+        ['non-string', [HOST]],
+      ])('rejects a %s X-Forwarded-Host, without falling back to Host', (_label, forwardedHost) => {
+        expect(() => guard.canActivate(legacyPost(forwardedHost, HOST))).toThrow(ForbiddenException);
+      });
+    });
   });
 
   describe('with FRONTEND_BASE_URL as the fallback', () => {
