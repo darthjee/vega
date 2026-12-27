@@ -92,6 +92,10 @@ attack.
 - **Browsers that send neither header**: very old browsers fall into the "non-browser" row and
   rely on `SameSite=Strict` alone. That still covers the authenticated routes; only the
   unauthenticated ones are exposed there.
+- **DNS rebinding on the host fallback**: without `Sec-Fetch-Site`, a rebound name pointing at a
+  LAN install sends a matching `Origin` and host, so it passes the guard. Cookies are bound to
+  the real host name and are not sent, so only the unauthenticated routes are exposed. Likewise,
+  the comparison ignores the scheme.
 - **Proxy cache cleanup before rejection**: the `*.json` rule runs Tent's
   `CacheCleanupMiddleware` before the request reaches the backend, so a forged mutating request
   can still clear the proxy cache folders it targets (`collection`, `entity`) even though
