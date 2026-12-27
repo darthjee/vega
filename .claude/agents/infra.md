@@ -53,6 +53,14 @@ services (`standalone` profile), only through `make standalone-tests` and
 `make standalone-tests-bash32`, which pass `--env-file images`; the CI jobs of the same names run
 those targets. See "Standalone tests" in `docs/agents/architecture/infra.md`.
 
+## Standalone images
+
+`dockerfiles/standalone/Dockerfile` (targets `standalone` and `standalone-offline`, allowlist
+ignore file) is built locally by `bin/build_standalone.sh` (`bin/lib/platform_image.sh` saves one
+platform of a pinned image; bats tests in `bin/test/`, run by the `standalone_tests*` services).
+`make standalone-smoke` builds both images and runs `standalone/scripts/smoke_test.sh`. Nothing is
+pushed. See "Standalone images" in `docs/agents/architecture/infra.md`.
+
 ## Backend image publishing
 
 All 4 base images — `vega-base`, `circleci_vega-base`, `production_vega-base`, and
