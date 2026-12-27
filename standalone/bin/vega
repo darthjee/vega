@@ -12,8 +12,16 @@ VEGA_IMAGE_DIGEST_OFFLINE=""
 
 VEGA_INSTANCE="vega"
 VEGA_CONTAINER="vault-vega"
+VEGA_VOLUME="vault-vega-data"
+IMAGE_REPOSITORY="darthjee/vega-standalone"
 VEGA_HOME="${HOME}/.vega"
 CONFIG_FILE="$VEGA_HOME/config"
+ENV_FILE="$VEGA_HOME/vega.env"
+DATA_VERSION_FILE="$VEGA_HOME/data-version"
+
+# The first Vault with --log-opt.
+MINIMUM_VAULT_VERSION=0.4.0
+VAULT_INSTALL_COMMAND="curl -fsSL https://github.com/darthjee/vault/releases/latest/download/install.sh | bash"
 
 INSTALL_COMMAND="curl -fsSL https://github.com/darthjee/vega/releases/latest/download/install.sh | bash"
 
@@ -30,6 +38,21 @@ CFG_BIND=""
 CFG_VARIANT=""
 CFG_RUNTIME=""
 CFG_STOP_TIMEOUT=""
+
+# What `up` resolved, set by parse_up_flags and resolve_up.
+FLAG_PORT=""
+FLAG_BIND=""
+FLAG_VARIANT=""
+UP_FOREGROUND=0
+UP_PORT=""
+UP_BIND=""
+UP_VARIANT=""
+UP_URL=""
+UP_COOKIE_SECURE=""
+VOLUME_EXISTS=0
+
+# The temporary file of the secrets, removed when the write is interrupted.
+SECRETS_TMP=""
 
 error() {
   printf 'vega: error: %s\n' "$*" >&2
@@ -54,6 +77,8 @@ usage() {
 Usage: vega <command> [options]
 
 Commands:
+  up [--offline] [-p PORT] [--bind ADDRESS] [-f]
+             Start the instance (-f: in the foreground).
   down       Stop and remove the instance, keeping its data.
   logs [-f]  Show (or follow) the logs of the instance.
   status     Show the instance, its services and the running version.
@@ -261,10 +286,10 @@ published_bind() {
     "$VEGA_CONTAINER" 2>/dev/null || true
 }
 
-# The host to reach an address published on <bind>.
-host_for_bind() {
+# The host to probe for an address published on <bind>.
+probe_host() {
   case "$1" in
-    '' | 0.0.0.0 | 127.*) printf '127.0.0.1' ;;
+    '' | 0.0.0.0) printf '127.0.0.1' ;;
     *) printf '%s' "$1" ;;
   esac
 }
@@ -284,7 +309,7 @@ probe_health() {
     return 0
   fi
 
-  url="http://$(host_for_bind "$(published_bind)"):$port"
+  url="http://$(probe_host "$(published_bind)"):$port"
   if ! body="$(curl -q -fsS --noproxy '*' --connect-timeout 2 --max-time 5 "$url/health.json" 2>/dev/null)"; then
     warn "$url does not answer yet (the first start may take several minutes; see 'vega logs')"
     return 0
@@ -299,6 +324,338 @@ probe_health() {
 
   version="$(printf '%s\n' "$body" | sed -n 's/.*"version":"\([0-9A-Za-z.+-]*\)".*/\1/p')"
   printf 'vega %s answers at %s\n' "${version:-(unknown version)}" "$url"
+}
+
+is_version() {
+  local pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
+  [[ "$1" =~ $pattern ]]
+}
+
+# version_lower <a> <b> - whether x.y.z <a> is numerically lower than <b>.
+version_lower() {
+  local a1 a2 a3 b1 b2 b3
+  IFS=. read -r a1 a2 a3 <<VERSION
+$1
+VERSION
+  IFS=. read -r b1 b2 b3 <<VERSION
+$2
+VERSION
+  [ "$((10#$a1))" -eq "$((10#$b1))" ] || { [ "$((10#$a1))" -lt "$((10#$b1))" ]; return; }
+  [ "$((10#$a2))" -eq "$((10#$b2))" ] || { [ "$((10#$a2))" -lt "$((10#$b2))" ]; return; }
+  [ "$((10#$a3))" -lt "$((10#$b3))" ]
+}
+
+# Refuses a `vault` older than MINIMUM_VAULT_VERSION. `vault version` runs from
+# ~/.vega, or from / while it does not exist yet: nothing is created here.
+check_vault_version() {
+  local output version
+  output="$(cd "$VEGA_HOME" 2>/dev/null || cd /; vault version 2>/dev/null)" || output=""
+  version="${output#vault }"
+
+  if ! is_version "$version"; then
+    error "could not read the version of vault (need $MINIMUM_VAULT_VERSION or newer)"
+  elif version_lower "$version" "$MINIMUM_VAULT_VERSION"; then
+    error "vault $version is too old (need $MINIMUM_VAULT_VERSION or newer)"
+  else
+    return 0
+  fi
+  hint "upgrade it: $VAULT_INSTALL_COMMAND"
+  exit 1
+}
+
+# Calls <function> <key> <value> <has-value 0|1> for each variable of vega.env,
+# read as text the way Docker reads an env file. A bare name has no value.
+each_env_line() {
+  local callback="$1" line number=0
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    number=$((number + 1))
+    [ "$number" -ne 1 ] || line="${line#$'\xef\xbb\xbf'}"
+    line="${line%$'\r'}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    case "$line" in
+      '' | '#'*) continue ;;
+      *=*) "$callback" "${line%%=*}" "${line#*=}" 1 ;;
+      *) "$callback" "$(trim "$line")" "" 0 ;;
+    esac
+  done <"$ENV_FILE"
+}
+
+ENV_REFUSED_KEYS=""
+ENV_SECRET_KEY=0
+ENV_MYSQL_PASSWORD=0
+ENV_MYSQL_ROOT_PASSWORD=0
+ENV_BASE_URL=""
+
+inspect_env_line() {
+  local key="$1" value="$2" has_value="$3"
+
+  case "$key" in
+    VEGA_COOKIE_SECURE | VEGA_IMAGE | TENT_IMAGE | MYSQL_IMAGE | COMPOSE_*)
+      ENV_REFUSED_KEYS="$ENV_REFUSED_KEYS $key"
+      ;;
+  esac
+  [ "$has_value" = 1 ] && [ -n "$value" ] || return 0
+  case "$key" in
+    VEGA_SECRET_KEY) ENV_SECRET_KEY=1 ;;
+    VEGA_MYSQL_PASSWORD) ENV_MYSQL_PASSWORD=1 ;;
+    VEGA_MYSQL_ROOT_PASSWORD) ENV_MYSQL_ROOT_PASSWORD=1 ;;
+    FRONTEND_BASE_URL) ENV_BASE_URL="$value" ;;
+  esac
+}
+
+env_file_present() {
+  [ -e "$ENV_FILE" ] || [ -L "$ENV_FILE" ]
+}
+
+# Refuses an existing vega.env that lacks a secret or holds a key the client or
+# the image manages. Only key names are printed, never values.
+check_env_file() {
+  if [ ! -f "$ENV_FILE" ] || [ ! -r "$ENV_FILE" ]; then
+    error "$ENV_FILE cannot be read"
+    exit 1
+  fi
+
+  each_env_line inspect_env_line
+
+  if [ -n "$ENV_REFUSED_KEYS" ]; then
+    error "$ENV_FILE sets$ENV_REFUSED_KEYS, which vega does not allow"
+    hint "remove these lines; to get Secure cookies, set an https FRONTEND_BASE_URL"
+    exit 1
+  fi
+
+  local missing=""
+  [ "$ENV_SECRET_KEY" = 1 ] || missing="$missing VEGA_SECRET_KEY"
+  [ "$ENV_MYSQL_PASSWORD" = 1 ] || missing="$missing VEGA_MYSQL_PASSWORD"
+  [ "$ENV_MYSQL_ROOT_PASSWORD" = 1 ] || missing="$missing VEGA_MYSQL_ROOT_PASSWORD"
+  if [ -n "$missing" ]; then
+    error "$ENV_FILE lacks$missing"
+    hint "restore the missing lines from your backup"
+    exit 1
+  fi
+}
+
+# Refuses when the secrets cannot be read or generated. It has no side effect.
+check_secrets() {
+  if env_file_present; then
+    check_env_file
+    return 0
+  fi
+  if [ "$VOLUME_EXISTS" = 1 ]; then
+    error "$ENV_FILE is missing but the data volume $VEGA_VOLUME exists"
+    hint "restore vega.env from your backup, or run 'docker volume rm $VEGA_VOLUME' (this deletes all data)"
+    exit 1
+  fi
+  if ! command -v openssl >/dev/null 2>&1; then
+    error "openssl not found in PATH"
+    hint "install openssl and run 'vega up' again"
+    exit 1
+  fi
+}
+
+# Writes vega.env with mode 600 on the first run, atomically. An existing file
+# is never rewritten.
+ensure_env_file() {
+  env_file_present && return 0
+
+  local secret password root_password
+  if ! secret="$(openssl rand -base64 32)" || [ -z "$secret" ] ||
+    ! password="$(openssl rand -hex 24)" || [ -z "$password" ] ||
+    ! root_password="$(openssl rand -hex 24)" || [ -z "$root_password" ]; then
+    error "openssl could not generate the secrets"
+    exit 1
+  fi
+
+  trap 'rm -f "$SECRETS_TMP"; exit 130' INT TERM
+  if ! SECRETS_TMP="$(umask 077 && mktemp "$VEGA_HOME/.vega.env.XXXXXX")" ||
+    ! printf 'VEGA_SECRET_KEY=%s\nVEGA_MYSQL_PASSWORD=%s\nVEGA_MYSQL_ROOT_PASSWORD=%s\n' \
+      "$secret" "$password" "$root_password" >"$SECRETS_TMP" ||
+    ! chmod 600 "$SECRETS_TMP" ||
+    ! mv -f "$SECRETS_TMP" "$ENV_FILE"; then
+    [ -z "$SECRETS_TMP" ] || rm -f "$SECRETS_TMP"
+    error "could not write $ENV_FILE"
+    exit 1
+  fi
+  SECRETS_TMP=""
+  trap - INT TERM
+  printf 'Secrets written to %s. Back it up: without it the data cannot be used.\n' "$ENV_FILE"
+}
+
+# The version tag of the running vega instance, or nothing when there is no
+# running instance, its image is not a vega one or its tag is not a version.
+running_version() {
+  local image tag
+
+  instance_running || return 0
+  image="$(running_image)"
+  image="${image%%@*}"
+  case "$image" in
+    "$IMAGE_REPOSITORY":*) ;;
+    *) return 0 ;;
+  esac
+  tag="${image#"$IMAGE_REPOSITORY":}"
+  tag="${tag%-offline}"
+  if is_version "$tag"; then
+    printf '%s' "$tag"
+  fi
+}
+
+running_image() {
+  docker inspect -f '{{.Config.Image}}' "$VEGA_CONTAINER" 2>/dev/null || true
+}
+
+# The version in the data-version marker, or nothing when there is no marker.
+# A marker that is not one x.y.z line is refused.
+marker_version() {
+  [ -e "$DATA_VERSION_FILE" ] || return 0
+
+  local version=""
+  if [ -f "$DATA_VERSION_FILE" ] && [ -r "$DATA_VERSION_FILE" ]; then
+    version="$(cat "$DATA_VERSION_FILE")"
+  fi
+  if ! is_version "$version"; then
+    error "$DATA_VERSION_FILE does not hold a version"
+    hint "write in it the newest vega version that used this data, as x.y.z"
+    exit 1
+  fi
+  printf '%s' "$version"
+}
+
+refuse_older_client() {
+  error "the data was used by vega $1, newer than this client ($VEGA_VERSION)"
+  hint "install vega $1 or newer: ${INSTALL_COMMAND% bash} VEGA_VERSION=$1 bash"
+  exit 1
+}
+
+# Refuses a client older than the data of the volume. It never stops anything.
+check_data_version() {
+  local marker running
+  [ "$VOLUME_EXISTS" = 1 ] || return 0
+
+  marker="$(marker_version)" || exit 1
+  running="$(running_version)"
+  if [ -n "$running" ] && { [ -z "$marker" ] || version_lower "$marker" "$running"; }; then
+    marker="$running"
+  fi
+  if [ -n "$marker" ] && version_lower "$VEGA_VERSION" "$marker"; then
+    refuse_older_client "$marker"
+  fi
+}
+
+volume_exists() {
+  docker volume inspect "$VEGA_VOLUME" >/dev/null 2>&1
+}
+
+is_loopback() {
+  case "$1" in
+    127.*) return 0 ;;
+  esac
+  return 1
+}
+
+# The URL to open: 127.0.0.1 for a loopback or 0.0.0.0 bind, else the bind.
+advertised_url() {
+  local host="$1"
+  if is_loopback "$host" || [ "$host" = 0.0.0.0 ]; then
+    host=127.0.0.1
+  fi
+  printf 'http://%s:%s' "$host" "$2"
+}
+
+is_https() {
+  case "$1" in
+    [Hh][Tt][Tt][Pp][Ss]://*) return 0 ;;
+  esac
+  return 1
+}
+
+# VEGA_COOKIE_SECURE for a base URL. It is never `false`.
+cookie_mode() {
+  if is_https "$1"; then
+    printf 'true'
+  else
+    printf 'loopback'
+  fi
+}
+
+warn_exposure() {
+  is_loopback "$UP_BIND" && return 0
+  warn "the port is published on $UP_BIND: other machines can reach vega, and anyone who does can register"
+  is_https "$UP_URL" && return 0
+  hint "login from another machine needs a TLS reverse proxy and an https FRONTEND_BASE_URL in $ENV_FILE; without it, login fails there by design"
+}
+
+# Docker Engine older than 28 on Linux lets the LAN reach loopback ports.
+warn_old_engine() {
+  local version major
+  [ "$(uname -s)" = Linux ] || return 0
+  version="$(docker version -f '{{.Server.Version}}' 2>/dev/null)" || return 0
+  major="${version%%.*}"
+  case "$major" in
+    '' | *[!0-9]*) return 0 ;;
+  esac
+  [ "$((10#$major))" -lt 28 ] || return 0
+  warn "Docker Engine $version: a port published on 127.0.0.1 can be reached from the LAN"
+  hint "upgrade Docker Engine to 28 or later"
+}
+
+parse_up_flags() {
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --offline) FLAG_VARIANT=offline ;;
+      -p)
+        [ "$#" -ge 2 ] || usage_error "option '-p' requires a value"
+        valid_port "$2" || usage_error "invalid port '$2' (expected 1-65535)"
+        FLAG_PORT="$2"
+        shift
+        ;;
+      --bind)
+        [ "$#" -ge 2 ] || usage_error "option '--bind' requires a value"
+        valid_bind "$2" || usage_error "invalid bind address '$2' (expected an IPv4 address)"
+        FLAG_BIND="$2"
+        shift
+        ;;
+      -f) UP_FOREGROUND=1 ;;
+      *) usage_error "unknown option for 'up': $1" ;;
+    esac
+    shift
+  done
+}
+
+resolve_up() {
+  UP_PORT="$(effective_port "$FLAG_PORT")"
+  UP_BIND="$(effective_bind "$FLAG_BIND")"
+  UP_VARIANT="$(effective_variant "$FLAG_VARIANT")"
+}
+
+# Every refusal of `up`, before any side effect.
+check_up() {
+  preflight
+  check_vault_version
+  if volume_exists; then
+    VOLUME_EXISTS=1
+  fi
+  check_secrets
+  check_data_version
+}
+
+# Creates ~/.vega and the secrets, then settles the base URL and cookie mode.
+prepare_up() {
+  ensure_home
+  chmod 700 "$VEGA_HOME"
+  ensure_env_file
+  UP_URL="${ENV_BASE_URL:-$(advertised_url "$UP_BIND" "$UP_PORT")}"
+  UP_COOKIE_SECURE="$(cookie_mode "$UP_URL")"
+  warn_exposure
+  warn_old_engine
+}
+
+cmd_up() {
+  parse_up_flags "$@"
+  load_config
+  resolve_up
+  check_up
+  prepare_up
 }
 
 cmd_down() {
@@ -348,6 +705,7 @@ main() {
   shift
 
   case "$command" in
+    up) cmd_up "$@" ;;
     down) cmd_down "$@" ;;
     logs) cmd_logs "$@" ;;
     status) cmd_status "$@" ;;

@@ -75,3 +75,10 @@ write_config() {
 file_mode() {
   ls -ld "$1" | cut -c 1-10
 }
+
+# Writes a vega.env with the three secrets, followed by the given lines.
+write_env() {
+  mkdir -p "$HOME/.vega"
+  printf '%s\n' VEGA_SECRET_KEY=user-secret-key VEGA_MYSQL_PASSWORD=user-password \
+    VEGA_MYSQL_ROOT_PASSWORD=user-root-password "$@" >"$HOME/.vega/vega.env"
+}
