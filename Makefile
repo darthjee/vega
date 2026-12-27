@@ -41,9 +41,10 @@ push-fe-base:
 # ── Backend ──────────────────────────────────────────────────────────────────
 # Note: the 4 *-base images are published to Docker Hub; the leaf images vega
 # (backend app) and production_vega, and the local dev_vega, are not. The
-# exception is darthjee/vega, the planned release image of the standalone
-# distribution (nothing publishes it yet). See .claude/agents/infra.md
-# "Backend image publishing" and docs/agents/architecture/infra.md.
+# exception is darthjee/vega, the release image of the standalone distribution,
+# published by the release-vega CircleCI job (bin/release_vega.sh). See
+# .claude/agents/infra.md "Backend image publishing" and
+# docs/agents/architecture/infra.md.
 
 build:
 	docker build -f $(DOCKER_FILE) . -t $(IMAGE) -t $(PUSH_IMAGE) -t $(PUSH_IMAGE):$(BASE_VERSION)

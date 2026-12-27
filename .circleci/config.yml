@@ -103,6 +103,31 @@ workflows:
             - release-vite_vega-base
             - release-vite_vega-base-arm64
           filters: *tags_only
+      # Standalone distribution release. No existing job requires these three, so a failed
+      # standalone release never blocks a deploy.
+      - release-vega:
+          requires:
+            - backend_tests
+            - backend_integration
+            - backend_checks
+            - jasmine
+            - frontend-checks
+            - proxy_extension_tests
+            - proxy_lint
+            - release-production_vega-base
+            - release-production_vega-base-arm64
+          filters: *tags_only
+      - release-standalone:
+          requires:
+            - release-vega
+            - release-vite_vega-base
+            - release-vite_vega-base-arm64
+            - standalone_tests
+            - standalone_tests_bash32
+          filters: *tags_only
+      - release-standalone-assets:
+          requires: [release-standalone, release]
+          filters: *tags_only
       # Matrix: 4 base images x {amd64, arm64}. Generated job names are release-<image> and
       # release-<image>-arm64 (referenced by `requires:` above).
       - release-image:
@@ -295,6 +320,68 @@ jobs:
           command: |
             SUFFIX='<< parameters.suffix >>'
             bin/image.sh push << parameters.image >> "${SUFFIX#-}"
+
+  # Publishes darthjee/vega:<v> (multi-arch) and hands its digest to release-standalone through
+  # the workspace (release/). Like the two jobs below, it skips publishing and exits 0 without the
+  # Docker Hub credentials, still persisting a marker file.
+  release-vega:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Release darthjee/vega
+          command: bin/release_vega.sh
+          no_output_timeout: 30m
+      - persist_to_workspace:
+          root: .
+          paths:
+            - release
+
+  # Publishes darthjee/vega-standalone:<v> and <v>-offline, smoke-tests them by digest and, only
+  # for the highest tag, moves the floating tags. Records both digests in release/.
+  release-standalone:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Release the standalone images
+          command: bin/release_standalone.sh
+          no_output_timeout: 30m
+      - persist_to_workspace:
+          root: .
+          paths:
+            - release
+
+  # Publishes the assets of the GitHub release of the tag. Needs GITHUB_TOKEN. gh is installed
+  # from a pinned release tarball; on a bump, take the checksum from the
+  # gh_<version>_checksums.txt of the official release.
+  release-standalone-assets:
+    machine:
+      image: ubuntu-2404:current
+    environment:
+      GH_VERSION: "2.108.0"
+      GH_SHA256: 09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Install gh
+          command: |
+            tarball="gh_${GH_VERSION}_linux_amd64.tar.gz"
+            curl -fsSL -o "/tmp/$tarball" \
+              "https://github.com/cli/cli/releases/download/v${GH_VERSION}/$tarball"
+            echo "$GH_SHA256  /tmp/$tarball" | sha256sum -c -
+            mkdir -p "$HOME/gh"
+            tar -xzf "/tmp/$tarball" -C "$HOME/gh" --strip-components=1
+            echo "export PATH=\"$HOME/gh/bin:\$PATH\"" >> "$BASH_ENV"
+      - run:
+          name: Publish the assets
+          command: bin/release_standalone_assets.sh
 
   # Deploys the backend to Render: points the service's branch at the tag that triggered this
   # workflow, triggers a deploy, and blocks (watch_deployment, in scripts/deploy.sh) until it

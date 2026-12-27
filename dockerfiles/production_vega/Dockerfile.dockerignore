@@ -1,0 +1,3 @@
+# Env files never reach the build context, so a developer's backend/.env cannot end up in a
+# locally built darthjee/vega. Render builds from a git checkout, where .env is ignored.
+**/.env*
