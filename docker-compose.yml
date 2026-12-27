@@ -164,7 +164,7 @@ services:
 
   #################### Standalone distribution tests ####################
 
-  # bats suite of standalone/, run through `make standalone-tests` and
+  # bats suites of standalone/ and bin/test, run through `make standalone-tests` and
   # `make standalone-tests-bash32`, which pass `--env-file images` for the pinned base images.
   # The empty defaults keep every other compose command quiet, and the profile keeps a bare
   # `up` or `build` from touching these services (`run` activates it). No network, no Docker
@@ -184,7 +184,7 @@ services:
     network_mode: none
     init: true
     entrypoint: ["/opt/bats/bin/bats"]
-    command: ["-r", "standalone/test"]
+    command: ["-r", "standalone/test", "bin/test"]
 
   standalone_tests_bash32:
     <<: *standalone_tests
@@ -192,7 +192,7 @@ services:
       context: ./dockerfiles/standalone_tests
       target: bash32
       args: *standalone_tests_args
-    command: ["standalone/test/docker_free"]
+    command: ["standalone/test/docker_free", "bin/test"]
 
   # CircleCI CLI, for validating/processing .circleci/config.yml without installing anything on
   # the host, e.g.:

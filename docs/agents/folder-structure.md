@@ -12,7 +12,7 @@
 | `dockerfiles/` | `base/` (one shared Dockerfile for all four `*-base` images) plus one directory per leaf image |
 | `docker_volumes/` | Bind-mount targets for local dev (gitignored contents) |
 | `docs/agents/` | Agent-facing documentation, hub + per-topic pages (this directory) |
-| `bin/` | Language-agnostic CI shell scripts (`image.sh`, `deploy_frontend.sh`) |
+| `bin/` | Language-agnostic shell scripts (`image.sh`, `deploy_frontend.sh`, `build_standalone.sh` with `lib/platform_image.sh`) and their bats tests (`test/`) |
 | `scripts/` | Release shell scripts (`bump_version.sh`, `deploy.sh`, `render.sh`, `wake_navi.sh`, `warm_navi_cache.sh`), plus `init_project.sh`, which replaces the template's placeholder name with a new project's name |
 | `.circleci/` | CI pipeline config (validate with `docker-compose run --rm circleci config validate`) |
 | `.claude/agents/` | Specialist AI agent definitions |
@@ -103,7 +103,8 @@ one named target per image (`docker build --target <image>`), with the per-image
 (base image, user, directories, rsync pin, ...) defined in the `build_args` function of
 `bin/image.sh`. The leaf images (`vega`, `production_vega`, `vite_vega`) keep their own
 directory under `dockerfiles/`, each `FROM` its published base image. See `ls dockerfiles/` for
-the current list. The four `*-base` images are published to Docker Hub; the leaf images `vega`
+the current list. `dockerfiles/standalone/` builds the standalone distribution images on
+`darthjee/vault`, and `dockerfiles/standalone_tests/` their bats test containers. The four `*-base` images are published to Docker Hub; the leaf images `vega`
 and `production_vega`, and the local `dev_vega`, are not. The exception is `darthjee/vega`, the
 planned release image of the standalone distribution (nothing publishes it yet). See
 `docs/agents/architecture/infra.md` for the CircleCI `release-image` jobs that publish the base

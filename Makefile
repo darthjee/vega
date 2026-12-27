@@ -1,4 +1,4 @@
-.PHONY: build-base push-base build build-fe-base push-fe-base build-fe push-fe build-circleci-base push-circleci-base build-production-base push-production-base dev dev-up setup tests standalone-tests standalone-tests-bash32
+.PHONY: build-base push-base build build-fe-base push-fe-base build-fe push-fe build-circleci-base push-circleci-base build-production-base push-production-base dev dev-up setup tests standalone-tests standalone-tests-bash32 standalone-smoke
 
 PROJECT?=vega
 IMAGE?=$(PROJECT)
@@ -8,6 +8,9 @@ PUSH_IMAGE=$(DOCKER_ID_USER)/dev_$(PROJECT)
 DOCKER_FILE=dockerfiles/$(PROJECT)/Dockerfile
 DOCKER_FILE_FE=dockerfiles/vite_$(PROJECT)/Dockerfile
 DEV_COMPOSE=docker-compose -f docker-compose.yml -f docker-compose.ports.yml
+# Local standalone images of bin/build_standalone.sh; the version is backend/package.json's.
+STANDALONE_VERSION=$(shell bash -c '. bin/build_standalone.sh && backend_version')
+STANDALONE_IMAGE=darthjee/dev_$(PROJECT)-standalone:$(STANDALONE_VERSION)
 
 # ── Base images ────────────────────────────────────────────────────────────────
 
@@ -80,6 +83,13 @@ standalone-tests:
 
 standalone-tests-bash32:
 	docker-compose --env-file images run --rm --build standalone_tests_bash32
+
+# Builds the local standalone images for the host architecture and smoke-tests them: static
+# checks on the online image, then static and boot checks (--privileged) on the offline one.
+standalone-smoke:
+	bin/build_standalone.sh
+	standalone/scripts/smoke_test.sh $(STANDALONE_IMAGE) online --static-only
+	standalone/scripts/smoke_test.sh $(STANDALONE_IMAGE)-offline offline
 
 # ── Environment files ─────────────────────────────────────────────────────────
 
