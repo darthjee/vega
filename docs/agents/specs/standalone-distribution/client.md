@@ -5,12 +5,13 @@ Part of the [standalone distribution spec](specs.md).
 `standalone/bin/vega` is a bash client (3.2 compatible, Linux and macOS) wrapping the `vault`
 CLI. The instance is always `vega`: container `vault-vega`, data volume `vault-vega-data`. It
 runs `vault` from `~/.vega`, so a `.vaultrc` or `.vault.env` in the current directory is ignored.
+It requires `vault` 0.4.0 or newer, the first with `--log-opt`.
 
 ## Commands
 
 | Command | Behaviour |
 | --- | --- |
-| `vega up [--offline] [-p PORT] [--bind ADDRESS] [-f]` | Creates secrets on first run, starts the instance, prints the URL. Already running with the same image and settings: says so. Different image, port, bind or cookie mode: recreates it, keeping the volume. `-f` runs in the foreground. |
+| `vega up [--offline] [-p PORT] [--bind ADDRESS] [-f]` | Creates secrets on first run, starts the instance, prints the URL. Already running with the same image and settings: says so. Different image, port, bind, cookie mode or `FRONTEND_BASE_URL`: recreates it, keeping the volume. `-f` runs in the foreground. |
 | `vega down` | Stops and removes the container, keeping the volume. A missing instance is not an error. |
 | `vega logs [-f]` | The instance logs. |
 | `vega status` | `vault status`, the inner services, and the version reported by `/health.json`. |
@@ -27,7 +28,8 @@ check `vega status`.
 | `~/.vega/config` | Client settings. Optional. |
 | `~/.vega/data-version` | Highest client version that started the current volume. |
 
-`~/.vega` is created with mode `700`.
+`~/.vega` is created with mode `700`, and every `up` sets that mode again, since the user may
+have created the directory to copy `config.example`.
 
 ## Secrets
 
@@ -40,6 +42,8 @@ On the first `up`, the client writes `VEGA_SECRET_KEY` (`openssl rand -base64 32
   remove the volume (`docker volume rm vault-vega-data`, which deletes all data). The passwords
   were fixed when the volume was initialized.
 - `vega.env` present without the volume: it is reused.
+- An existing `vega.env` that lacks any of the three secrets: `up` refuses, naming the missing
+  keys.
 - Refused keys in `vega.env`: `VEGA_COOKIE_SECURE`, `VEGA_IMAGE`, `TENT_IMAGE`, `MYSQL_IMAGE`
   and `COMPOSE_*`.
 
@@ -87,6 +91,7 @@ Each check runs before any side effect and prints an error and a hint:
 | --- | --- |
 | `docker` missing or daemon unreachable | Refuse; how to install or start Docker. |
 | `vault` missing | Refuse; how to run the installer. |
+| `vault` older than 0.4.0 | `up` refuses; how to upgrade it. |
 | `openssl` missing | Refuse on first run, writing nothing. |
 | `curl` missing | `status` skips the health probe with a warning. |
 | Port already in use | Vault's error is shown, plus a hint to use `-p` or `port=`. |
@@ -103,10 +108,27 @@ curl -fsSL https://github.com/darthjee/vega/releases/latest/download/install.sh 
 
 `standalone/install.sh` checks the OS and Docker, downloads the `vega` asset of its own version
 into `~/.local/bin` (`VEGA_INSTALL_DIR`, `VEGA_VERSION` override), and installs the pinned
-`vault` CLI when `vault` is not on `PATH`. It never uses `sudo` and never touches `~/.vega` or
+`vault` CLI when `vault` is not on `PATH`. An older `vault` already on `PATH` is kept, with a
+warning and the upgrade command. It never uses `sudo` and never touches `~/.vega` or
 Docker volumes. All work runs from a function called on the last line, so a truncated download
 runs nothing. Rerunning it upgrades the client; the next `up` upgrades the instance. To verify
 first, download `install.sh` and `SHA256SUMS` from one release and check them.
+
+## Stamp lines
+
+The release reads and rewrites these lines as text. Each one starts at column 0, in exactly this
+form:
+
+| File | Line |
+| --- | --- |
+| `standalone/bin/vega` | `VEGA_VERSION="x.y.z"` |
+| `standalone/bin/vega` | `VEGA_IMAGE_DIGEST=""` |
+| `standalone/bin/vega` | `VEGA_IMAGE_DIGEST_OFFLINE=""` |
+| `standalone/install.sh` | `VEGA_VERSION="x.y.z"` |
+
+The digests stay empty in the repository. In `install.sh`, the `VEGA_VERSION` override is read
+before the stamp line. The client runs `darthjee/vega-standalone:<v>[-offline]`, with `@<digest>`
+appended when the matching digest is set.
 
 ## Alternatives considered
 
