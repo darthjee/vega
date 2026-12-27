@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Stub of `gh`: logs the call. STUB_GH_STATUS is the exit status.
+
+. "$STUB_LIBRARY"
+stub_log gh "$@"
+
+exit "${STUB_GH_STATUS:-0}"
