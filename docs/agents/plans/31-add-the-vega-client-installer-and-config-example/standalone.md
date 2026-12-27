@@ -6,7 +6,7 @@ Main plan: [plan.md](plan.md)
 The inner stack, the `images` pin file and the bats services already exist (#29). There is no
 client or installer. The issue's "Decisions" section is binding.
 
-Spec: [Standalone distribution](../../specs/standalone-distribution/specs.md)
+Spec: [Standalone distribution](docs/agents/specs/standalone-distribution/specs.md)
 Spec revision: `sha256:f577fb278589a738917dfd6b4a2f1371942e70893c9965edc7e2370ec8ae6caf`
 The spec wins on technical detail; the issue on scope.
 
