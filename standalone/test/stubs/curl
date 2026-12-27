@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Stub of `curl`. STUB_CURL_STATUS is the exit status, STUB_CURL_OUTPUT the
+# output.
+
+. "$STUB_LIBRARY"
+stub_log curl "$@"
+
+[ -z "${STUB_CURL_OUTPUT:-}" ] || printf '%s\n' "$STUB_CURL_OUTPUT"
+exit "${STUB_CURL_STATUS:-0}"

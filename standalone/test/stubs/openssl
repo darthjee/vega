@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Stub of `openssl rand`. It prints a value that differs on every call, so tests
+# can tell the secrets apart. STUB_OPENSSL_STATUS is the exit status.
+
+. "$STUB_LIBRARY"
+stub_log openssl "$@"
+
+[ "${STUB_OPENSSL_STATUS:-0}" -eq 0 ] || exit "$STUB_OPENSSL_STATUS"
+printf 'stub-secret-%s\n' "$(stub_call_count openssl)"

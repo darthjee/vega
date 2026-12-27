@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Stub of `docker`. STUB_DOCKER_STATUS is the exit status, STUB_DOCKER_OUTPUT
+# the output.
+
+. "$STUB_LIBRARY"
+stub_log docker "$@"
+
+[ -z "${STUB_DOCKER_OUTPUT:-}" ] || printf '%s\n' "$STUB_DOCKER_OUTPUT"
+exit "${STUB_DOCKER_STATUS:-0}"

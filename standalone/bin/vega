@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Client of the vega standalone distribution, wrapping the `vault` CLI.
+# Compatible with bash 3.2 on Linux and macOS. It sources nothing.
+# See docs/agents/specs/standalone-distribution/client.md.
+
+set -euo pipefail
+
+# Stamp lines, read and rewritten as text by the release: keep their exact form.
+VEGA_VERSION="0.3.3"
+VEGA_IMAGE_DIGEST=""
+VEGA_IMAGE_DIGEST_OFFLINE=""
+
+VEGA_INSTANCE="vega"
+VEGA_HOME="${HOME}/.vega"
+
+error() {
+  printf 'vega: error: %s\n' "$*" >&2
+}
+
+warn() {
+  printf 'vega: warning: %s\n' "$*" >&2
+}
+
+hint() {
+  printf 'vega: hint: %s\n' "$*" >&2
+}
+
+usage_error() {
+  error "$*"
+  hint "run 'vega help' for usage"
+  exit 2
+}
+
+usage() {
+  cat <<'USAGE'
+Usage: vega <command> [options]
+
+Commands:
+  help       Show this help.
+  version    Show the client version.
+USAGE
+}
+
+# Runs `vault <command> --name vega` from ~/.vega, so that a .vaultrc or
+# .vault.env in the current directory is ignored.
+vault_cmd() {
+  local command="$1"
+  shift
+
+  (cd "$VEGA_HOME" && vault "$command" --name "$VEGA_INSTANCE" "$@")
+}
+
+no_arguments() {
+  local command="$1"
+  shift
+
+  [ "$#" -eq 0 ] || usage_error "unknown option for '$command': $1"
+}
+
+cmd_help() {
+  no_arguments help "$@"
+  usage
+}
+
+cmd_version() {
+  no_arguments version "$@"
+  printf 'vega %s\n' "$VEGA_VERSION"
+}
+
+main() {
+  [ "$#" -gt 0 ] || usage_error "missing command"
+
+  local command="$1"
+  shift
+
+  case "$command" in
+    help) cmd_help "$@" ;;
+    version) cmd_version "$@" ;;
+    *) usage_error "unknown command: $command" ;;
+  esac
+}
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main "$@"
+fi
