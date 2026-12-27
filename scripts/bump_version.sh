@@ -6,6 +6,20 @@ ROOT="$(git rev-parse --show-toplevel)"
 README="$ROOT/README.md"
 FE_PACKAGE="$ROOT/frontend/package.json"
 BE_PACKAGE="$ROOT/backend/package.json"
+CLIENT="$ROOT/standalone/bin/vega"
+INSTALLER="$ROOT/standalone/install.sh"
+
+# Rewrites a file in place with a sed expression. Portable (no `sed -i`), and
+# writing through the existing file keeps its mode.
+# usage: rewrite <expression> <file>
+function rewrite() {
+  local temporary
+
+  temporary=$(mktemp)
+  sed "$1" "$2" > "$temporary"
+  cat "$temporary" > "$2"
+  rm -f "$temporary"
+}
 
 # Extract current Next Release version from README
 current_next=$(grep -oE '\*\*Next Release:\*\* \[[0-9]+\.[0-9]+\.[0-9]+' "$README" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
@@ -30,23 +44,27 @@ echo "New version:  $new_version"
 echo "Next release: $next_release"
 
 # Update README Current Version line
-sed -i '' \
+rewrite \
   "s|\*\*Current Version:\*\* \[[0-9.]*\](\(https://github.com/[^/]*/[^/]*\)/releases/tag/[0-9.]*)|\*\*Current Version:\*\* [${new_version}](\1/releases/tag/${new_version})|" \
   "$README"
 
 # Update README Next Release line
-sed -i '' \
+rewrite \
   "s|\*\*Next Release:\*\* \[[0-9.]*\](\(https://github.com/[^/]*/[^/]*\)/compare/[0-9.]*\.\.\.main)|\*\*Next Release:\*\* [${next_release}](\1/compare/${new_version}...main)|" \
   "$README"
 
 # Update frontend/package.json version
-sed -i '' \
+rewrite \
   "s|\"version\": \"[0-9.]*\"|\"version\": \"${new_version}\"|" \
   "$FE_PACKAGE"
 
 # Update backend/package.json version
-sed -i '' \
+rewrite \
   "s|\"version\": \"[0-9.]*\"|\"version\": \"${new_version}\"|" \
   "$BE_PACKAGE"
+
+# Update the stamp lines of the standalone client and installer
+rewrite "s|^VEGA_VERSION=\"[0-9.]*\"\$|VEGA_VERSION=\"${new_version}\"|" "$CLIENT"
+rewrite "s|^VEGA_VERSION=\"[0-9.]*\"\$|VEGA_VERSION=\"${new_version}\"|" "$INSTALLER"
 
 echo "Done."
