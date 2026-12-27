@@ -1,4 +1,4 @@
-.PHONY: build-base push-base build build-fe-base push-fe-base build-fe push-fe build-circleci-base push-circleci-base build-production-base push-production-base dev dev-up setup tests
+.PHONY: build-base push-base build build-fe-base push-fe-base build-fe push-fe build-circleci-base push-circleci-base build-production-base push-production-base dev dev-up setup tests standalone-tests standalone-tests-bash32
 
 PROJECT?=vega
 IMAGE?=$(PROJECT)
@@ -70,6 +70,16 @@ dev-up:
 
 tests:
 	docker-compose run $(PROJECT)_tests /bin/bash
+
+# ── Standalone distribution ───────────────────────────────────────────────────
+# `--env-file images` passes the pinned test images as build arguments. No port is published,
+# so the base compose file is enough.
+
+standalone-tests:
+	docker-compose --env-file images run --rm --build standalone_tests
+
+standalone-tests-bash32:
+	docker-compose --env-file images run --rm --build standalone_tests_bash32
 
 # ── Environment files ─────────────────────────────────────────────────────────
 

@@ -34,6 +34,8 @@ backend_tests ─┬─ coverage-final   (side branch off the same jobs, not par
 jasmine ───────┘
 
 release-vega-base(-arm64)  — published for local/dev use; nothing in this workflow requires it
+
+standalone_tests, standalone_tests_bash32  — every push and tag; no existing job requires them
 ```
 
 The six boxes feeding `build-and-release`/`upload_proxy_files`/`upload_fe_files`
@@ -112,6 +114,8 @@ workflow at all — nothing downstream depends on it being fresh.
 | `frontend-checks` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: lint`): frontend ESLint |
 | `proxy_extension_tests` | `darthjee/tent-test:0.10.4` | every push | PHPUnit tests for `proxy/extension/` |
 | `coverage-final` | `darthjee/circleci_vega-base:0.1.0` | every push | Finalizes the aggregated Codacy coverage report once `backend_tests`/`jasmine`'s partial uploads land (best-effort, non-blocking) |
+| `standalone_tests` | machine (`ubuntu-2404:current`) | every push and tag | `make standalone-tests`: the whole bats suite of `standalone/` — see "Standalone tests" below. No existing job requires it |
+| `standalone_tests_bash32` | machine (`ubuntu-2404:current`) | every push and tag | `make standalone-tests-bash32`: the Docker-free bats tests on bash 3.2. No existing job requires it |
 | `release-image` | machine (multi-arch: amd64 + arm64) | every push (no-op unless tag) | Publishes one of the 4 base images to Docker Hub via `bin/image.sh`; instantiated through a single workflow `matrix` (4 images × 2 archs = 8 jobs) — see below |
 | `build-and-release` | machine | tag only | Triggers the Render deploy of the backend (`scripts/deploy.sh`), blocks until it reports "live" |
 | `upload_proxy_files` | `darthjee/tent:0.10.4` | tag only | Uploads Tent proxy runtime to the SSH deploy host's staging dir |
@@ -214,6 +218,29 @@ Backend unit/e2e specs (`*.spec.ts`, `*.e2e-spec.ts`; `yarn test`/`yarn coverage
 
 - **CircleCI:** the same image/env as a service container in `backend_integration`, reached at
   `127.0.0.1`.
+
+## Standalone tests
+
+The bats suite under `standalone/test/` runs in containers, locally and in the `standalone_tests`
+and `standalone_tests_bash32` CI jobs:
+
+| Make target | Compose service | Runs |
+|-------------|-----------------|------|
+| `make standalone-tests` | `standalone_tests` | `bats -r standalone/test` (all tests) on the bats image |
+| `make standalone-tests-bash32` | `standalone_tests_bash32` | `bats standalone/test/docker_free` on bash 3.2 |
+
+- Both services build `dockerfiles/standalone_tests/Dockerfile` (targets `test` and `bash32`).
+  The base images come from the `bats`, `docker` and `bash` keys of the root `images` pin file,
+  passed with `docker-compose --env-file images`; a bump is an edit of that file only. The build
+  downloads nothing else: `test` copies the Docker CLI and Compose plugin from the Docker CLI
+  image, `bash32` copies `/opt/bats` from the bats image.
+- The repository is mounted read-only at `/code`, with no network and no Docker socket; the
+  compose test only needs `docker compose config`.
+- The services are in the `standalone` profile, so a bare `docker-compose up` or `build` skips
+  them. Run them through the Make targets: without `--env-file images` the build arguments are
+  empty and a build fails.
+- The CI jobs create empty `.env` and `.env.prod` files first, since `docker-compose.yml`
+  references them.
 
 ## Validating the CircleCI config locally
 
