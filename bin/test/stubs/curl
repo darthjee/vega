@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Stub of `curl`: logs the call and never reaches the network.
+# STUB_CURL_STATUS is the exit status.
+
+. "$STUB_LIBRARY"
+stub_log curl "$@"
+
+exit "${STUB_CURL_STATUS:-0}"

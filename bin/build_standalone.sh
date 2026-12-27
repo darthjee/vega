@@ -14,6 +14,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STANDALONE_DOCKERFILE="dockerfiles/standalone/Dockerfile"
 TARBALLS_DIR=""
+# Command of the standalone builds; the release overrides it with `buildx`.
+BUILD_COMMAND=(docker build)
 
 # shellcheck source=bin/lib/platform_image.sh
 . "$ROOT_DIR/bin/lib/platform_image.sh"
@@ -102,7 +104,7 @@ function build_standalone_target() {
   tent=$(read_entry images tent)
   vite_version=$(base_version vite_vega-base "$arch")
 
-  DOCKER_BUILDKIT=1 docker build \
+  DOCKER_BUILDKIT=1 "${BUILD_COMMAND[@]}" \
     -f "$STANDALONE_DOCKERFILE" \
     --target "$target" \
     --build-arg "VAULT_IMAGE=$vault" \

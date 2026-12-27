@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Stub of `gh`: logs the call and keeps the uploaded files in
+# $STUB_LOG_DIR/uploads.
+#   STUB_GH_VIEW_STATUS    exit status of `gh release view`
+#   STUB_GH_CREATE_ERROR   error of `gh release create`, which then fails
+#   STUB_GH_UPLOAD_STATUS  exit status of `gh release upload`
+
+. "$STUB_LIBRARY"
+stub_log gh "$@"
+
+case "$1 $2" in
+  "release view") exit "${STUB_GH_VIEW_STATUS:-0}" ;;
+  "release create")
+    if [ -n "${STUB_GH_CREATE_ERROR:-}" ]; then
+      echo "$STUB_GH_CREATE_ERROR" >&2
+      exit 1
+    fi
+    ;;
+  "release upload")
+    mkdir -p "$STUB_LOG_DIR/uploads"
+    shift 3
+    for argument in "$@"; do
+      [ ! -f "$argument" ] || cp -p "$argument" "$STUB_LOG_DIR/uploads/"
+    done
+    exit "${STUB_GH_UPLOAD_STATUS:-0}"
+    ;;
+  *) exit 1 ;;
+esac

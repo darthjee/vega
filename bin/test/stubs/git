@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Stub of `git` for the release scripts.
+#   STUB_GIT_TAGS          the tags listed, one per line
+#   STUB_GIT_FETCH_STATUS  exit status of `git fetch`
+
+. "$STUB_LIBRARY"
+stub_log git "$@"
+
+case "$1" in
+  fetch) exit "${STUB_GIT_FETCH_STATUS:-0}" ;;
+  tag) printf '%s\n' "${STUB_GIT_TAGS:-}" ;;
+  *) exit 1 ;;
+esac

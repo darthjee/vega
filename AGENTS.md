@@ -102,8 +102,8 @@ docker-compose run --rm vega_tests yarn test
 - The four `*-base` images (`vega-base`, `circleci_vega-base`, `production_vega-base`,
   `vite_vega-base`) are published to Docker Hub. The leaf images `vega` and `production_vega`,
   and the local development image `dev_vega`, are **not published**. The exception is
-  `darthjee/vega`, the planned release image of the standalone distribution (nothing publishes
-  it yet).
+  `darthjee/vega`, the release image of the standalone distribution, published on tag builds by
+  the `release-vega` CircleCI job.
 - vega has a lightweight per-user account/login — see [Flow](docs/agents/flow.md).
 
 ## Documentation

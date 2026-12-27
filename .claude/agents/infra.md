@@ -58,8 +58,9 @@ those targets. See "Standalone tests" in `docs/agents/architecture/infra.md`.
 `dockerfiles/standalone/Dockerfile` (targets `standalone` and `standalone-offline`, allowlist
 ignore file) is built locally by `bin/build_standalone.sh` (`bin/lib/platform_image.sh` saves one
 platform of a pinned image; bats tests in `bin/test/`, run by the `standalone_tests*` services).
-`make standalone-smoke` builds both images and runs `standalone/scripts/smoke_test.sh`. Nothing is
-pushed. See "Standalone images" in `docs/agents/architecture/infra.md`.
+`make standalone-smoke` builds both images and runs `standalone/scripts/smoke_test.sh`. Neither
+pushes anything (the release jobs do, see "Standalone release"). See "Standalone images" in
+`docs/agents/architecture/infra.md`.
 
 ## Backend image publishing
 
@@ -85,5 +86,14 @@ instead of a cold network install. `jasmine`/`frontend-checks` intentionally sta
 The **leaf app images** — `vega` (backend) and `production_vega` — and the local development
 image `darthjee/dev_vega` (built by `docker-compose` and `make build`) are **not published to
 Docker Hub**. Only the four `*-base` images are published. The exception is `darthjee/vega`, the
-planned release image of the standalone distribution (nothing publishes it yet). See
+release image of the standalone distribution, published by the `release-vega` job. See
+`docs/agents/architecture/infra.md`.
+
+## Standalone release
+
+On tag builds, three jobs no existing job depends on: `release-vega` (`bin/release_vega.sh`),
+`release-standalone` (`bin/release_standalone.sh`, pushes `darthjee/vega-standalone:<v>` and
+`<v>-offline`) and `release-standalone-assets` (`bin/release_standalone_assets.sh`, needs
+`GITHUB_TOKEN`). Shared helpers are in `bin/lib/release.sh`; the bats tests are in `bin/test/`. A
+published version tag is never pushed again. See "Standalone release" in
 `docs/agents/architecture/infra.md`.

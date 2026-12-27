@@ -9,8 +9,9 @@ the Navi cache from CI yet (see `docs/agents/cache-warmer.md`).
 ## Workflow
 
 All test/lint jobs run on every push. The release chain (`build-and-release`, the `upload_*`
-jobs, and `release`) is gated to **semver tag pushes only**, via the shared `tags_only` filter
-(`tags: { only: /\d+\.\d+\.\d+/ }`, `branches: { ignore: /.*/ }`). The `release-image` jobs
+jobs, `release`, and the three standalone release jobs) is gated to **semver tag pushes only**,
+via the shared `tags_only` filter (`tags: { only: /\d+\.\d+\.\d+/ }`,
+`branches: { ignore: /.*/ }`). The `release-image` jobs
 (the 4 base-image publishes) have no branch filter at all — CircleCI schedules them on every
 push, but `bin/image.sh`'s `skip_if_not_tag` guard makes them a fast no-op unless the push is a
 tag, and `skip_if_unchanged` makes even tag builds a no-op when neither `dockerfiles/base/` nor
@@ -36,6 +37,11 @@ jasmine ───────┘
 release-vega-base(-arm64)  — published for local/dev use; nothing in this workflow requires it
 
 standalone_tests, standalone_tests_bash32  — every push and tag; no existing job requires them
+
+Standalone release (tag only; no existing job requires these):
+build-and-release's requirements ─── release-vega ────────────────┐
+release-vite_vega-base(-arm64) ───────────────────────────────────┼─ release-standalone ─┬─ release-standalone-assets
+standalone_tests, standalone_tests_bash32 ────────────────────────┘              release ─┘
 ```
 
 The six boxes feeding `build-and-release`/`upload_proxy_files`/`upload_fe_files`
@@ -123,6 +129,9 @@ workflow at all — nothing downstream depends on it being fresh.
 | `upload_extension` | `darthjee/tent:0.10.4` | tag only | Uploads the proxy PHP extension (test files stripped) |
 | `copy_proxy_configuration` | `darthjee/tent:0.10.4` | tag only | Uploads prod proxy config + restores host-only state (`locals.php`, `.htaccess`) |
 | `release` | `darthjee/vite_vega-base:0.1.0` | tag only | Atomic swap: only runs once every upload/build job above has succeeded |
+| `release-vega` | machine (`ubuntu-2404:current`) | tag only | Publishes `darthjee/vega:<v>` (`bin/release_vega.sh`) — see "Standalone release" |
+| `release-standalone` | machine (`ubuntu-2404:current`) | tag only | Publishes and smoke-tests `darthjee/vega-standalone` (`bin/release_standalone.sh`) |
+| `release-standalone-assets` | machine (`ubuntu-2404:current`) | tag only | Publishes the GitHub release assets (`bin/release_standalone_assets.sh`) |
 
 ### `release-image` instances
 
@@ -145,7 +154,31 @@ All four `*-base` images (`vega-base`, `circleci_vega-base`, `production_vega-ba
 `docs/agents/environment-variables.md` for the Docker Hub credentials. The leaf images `vega`
 and `production_vega`, and the local development image `dev_vega` (the tag built by
 `docker-compose` and `make build`), are not published. The exception is `darthjee/vega`, the
-planned release image of the standalone distribution (nothing publishes it yet).
+release image of the standalone distribution, published by `release-vega`.
+
+## Standalone release
+
+Three tag-only jobs publish the standalone distribution. No existing job requires them, so a
+failure never blocks the deploy. Shared helpers are in `bin/lib/release.sh`.
+
+| Job | Requires | Does |
+|-----|----------|------|
+| `release-vega` | the test and lint jobs gating `build-and-release`, `release-production_vega-base(-arm64)` | Builds each architecture from its own base tag (`<b>`, `<b>-arm64`), pushes by digest and joins them into `darthjee/vega:<v>` |
+| `release-standalone` | `release-vega`, `release-vite_vega-base(-arm64)`, `standalone_tests`, `standalone_tests_bash32` | Pushes `darthjee/vega-standalone:<v>` and `<v>-offline`, smoke-tests them by digest, then moves `latest` (both images) and `latest-offline` |
+| `release-standalone-assets` | `release-standalone`, `release` | Uploads `vega` (stamped with both image digests), `install.sh`, `config.example` and `SHA256SUMS` to the GitHub release |
+
+- Without `DOCKER_HUB_USERNAME`/`DOCKER_HUB_PASSWORD`, each job says that publishing is skipped
+  and succeeds. The tag must be `x.y.z` and equal the `backend/package.json` version and the
+  stamps of `standalone/bin/vega` and `install.sh` (`scripts/bump_version.sh` writes all three).
+- A version tag is never pushed again: a re-run reuses its digest, completes a half-finished
+  release and publishes the same assets. Only a "not found" answer leads to a push.
+- Floating tags and the latest GitHub release only follow the highest `x.y.z` git tag.
+- Digests pass between the jobs in `release/`, through the CircleCI workspace.
+- `gh` is installed from a release tarball pinned by version and checksum in
+  `.circleci/config.yml`.
+- `dockerfiles/production_vega/Dockerfile.dockerignore` keeps env files out of the image.
+- Before a release, `GITHUB_TOKEN` must be set and both Docker Hub repositories must exist and
+  accept pushes from the CircleCI account.
 
 ### Shared base Dockerfile
 
@@ -260,7 +293,8 @@ build host) and `VEGA_IMAGE` from the caller.
 `bin/build_standalone.sh` (bash 3.2) builds, for the Docker host's architecture, `darthjee/vega:<v>`
 from the production Dockerfile and then `darthjee/dev_vega-standalone:<v>` and `<v>-offline`,
 `<v>` being the version of `backend/package.json`. `bin/lib/platform_image.sh` saves the one
-platform of `mysql` and `tent` out of the pinned index. Nothing is pushed.
+platform of `mysql` and `tent` out of the pinned index. The script pushes nothing;
+`bin/release_standalone.sh` reuses its functions to publish (see "Standalone release").
 
 `make standalone-smoke` runs that script and then `standalone/scripts/smoke_test.sh`: static
 checks on the online image, static and boot checks (`--privileged`) on the offline image.
@@ -285,6 +319,7 @@ docker-compose run --rm circleci config process .circleci/config.yml   # expande
 | `scripts/wake_navi.sh` / `scripts/warm_navi_cache.sh` | Navi cache-warmer scripts — not yet wired into CircleCI, see `docs/agents/cache-warmer.md` |
 | `bin/image.sh` | Builds/pushes a `release-image` instance; `skip_if_not_tag`/`skip_if_unchanged` guards, `qemu`/`push` subcommands |
 | `bin/build_standalone.sh` | Builds the standalone images locally (see "Standalone images"); `bin/lib/platform_image.sh` holds its single-platform save, tested by `bin/test/` |
+| `bin/release_vega.sh`, `bin/release_standalone.sh`, `bin/release_standalone_assets.sh` | The standalone release jobs (see "Standalone release"); helpers in `bin/lib/release.sh`, tests in `bin/test/` |
 | `bin/deploy_frontend.sh` | SSH-based upload/release helpers used by `upload_proxy_files`, `upload_fe_files`, `upload_extension`, `copy_proxy_configuration`, `release` |
 
 ## Migrations on production boot

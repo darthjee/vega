@@ -133,8 +133,9 @@ projects derived from the template point them at their own servers.
 
 | Variable | Purpose | Used by |
 |---|---|---|
-| `DOCKER_ID_USER` | Docker Hub namespace for images. The four `*-base` images are published; the leaf images `vega` and `production_vega`, and the local `dev_vega`, are not. The exception is `darthjee/vega`, the planned release image of the standalone distribution (nothing publishes it yet). See `docs/agents/architecture/infra.md`. | `bin/image.sh`, `Makefile` |
-| `DOCKER_HUB_USERNAME` / `DOCKER_HUB_PASSWORD` | Docker Hub login for pushing images. | `bin/image.sh` |
+| `DOCKER_ID_USER` | Docker Hub namespace for images. The four `*-base` images are published; the leaf images `vega` and `production_vega`, and the local `dev_vega`, are not. The exception is `darthjee/vega`, the release image of the standalone distribution, published by the `release-vega` job. See `docs/agents/architecture/infra.md`. | `bin/image.sh`, `Makefile` |
+| `DOCKER_HUB_USERNAME` / `DOCKER_HUB_PASSWORD` | Docker Hub login for pushing images; the account needs write access to `darthjee/vega` and `darthjee/vega-standalone`. Without them the three standalone release jobs print that publishing is skipped and succeed. | `bin/image.sh`, `bin/release_*.sh` |
+| `GITHUB_TOKEN` | Publishes the GitHub release assets (`contents: write` on the repository). With Docker Hub credentials set, its absence fails `release-standalone-assets`. | `bin/release_standalone_assets.sh` |
 | `RENDER_API_KEY` | Authenticates Render API calls (trigger/watch deploys). | `scripts/render.sh` |
 | `RENDER_SERVICE_NAME` | Which Render service to deploy (defaults to `vega`). | `scripts/render.sh` |
 | `SSH_PRIVATE_KEY` | SSH key for the proxy/static-asset deploy host. | `bin/deploy_frontend.sh` |
