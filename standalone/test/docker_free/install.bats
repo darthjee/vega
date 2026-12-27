@@ -22,11 +22,13 @@ assert_installed() {
   [ -x "$1/vega" ]
   [ "$(cat "$1/vega")" = "downloaded from $(client_url "$2")" ]
   [ "$(ls -A "$TMPDIR")" = "" ]
+  [ -z "$(ls -A "$1" | grep '^\.vega-install')" ]
 }
 
 assert_nothing_installed() {
   [ "$status" -eq 1 ]
   [ ! -e "$INSTALL_DIR/vega" ]
+  [ -z "$(ls -A "$INSTALL_DIR" 2>/dev/null)" ]
   [ "$(ls -A "$TMPDIR")" = "" ]
 }
 
@@ -37,6 +39,13 @@ assert_nothing_installed() {
   [[ "$(stub_calls curl)" == *"--proto"*"=https"*"$(client_url "$VERSION")"* ]]
   [ ! -e "$HOME/.vega" ]
   [ ! -e "$STUB_LOG_DIR/vault_installer" ]
+}
+
+@test "stages the download inside the install folder" {
+  run bash "$INSTALLER"
+
+  [ "$status" -eq 0 ]
+  [[ "$(stub_calls curl)" == *"$INSTALL_DIR/.vega-install."*"/vega"* ]]
 }
 
 @test "runs when piped into bash" {

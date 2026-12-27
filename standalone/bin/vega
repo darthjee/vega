@@ -54,8 +54,10 @@ VOLUME_EXISTS=0
 # The copy of Vault's error output made by start_instance.
 VAULT_STDERR=""
 
-# The temporary file of the secrets, removed when the write is interrupted.
+# The temporary file of the secrets and the lock that replaces hard links, both
+# removed when the write is interrupted.
 SECRETS_TMP=""
+SECRETS_LOCK=""
 
 error() {
   printf 'vega: error: %s\n' "$*" >&2
@@ -366,24 +368,43 @@ check_vault_version() {
   exit 1
 }
 
+# A variable name of ASCII letters, digits and _, not starting with a digit.
+# The characters are listed one by one: ranges and classes depend on the locale.
+valid_env_key() {
+  case "$1" in
+    '' | [0123456789]*) return 1 ;;
+    *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_]*) return 1 ;;
+  esac
+}
+
 # Calls <function> <key> <value> <has-value 0|1> for each variable of vega.env,
 # read as text the way Docker reads an env file. A bare name has no value.
+# Only ASCII whitespace is trimmed: Docker also trims other Unicode spaces, so a
+# key that is not a plain name is never passed on, and its line number is kept
+# in ENV_INVALID_LINES.
 each_env_line() {
-  local callback="$1" line number=0
+  local callback="$1" line key value has_value number=0
+  local blanks=$' \t\r\v\f'
 
   while IFS= read -r line || [ -n "$line" ]; do
     number=$((number + 1))
     [ "$number" -ne 1 ] || line="${line#$'\xef\xbb\xbf'}"
     line="${line%$'\r'}"
-    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line#"${line%%[!$blanks]*}"}"
     case "$line" in
       '' | '#'*) continue ;;
-      *=*) "$callback" "${line%%=*}" "${line#*=}" 1 ;;
-      *) "$callback" "$(trim "$line")" "" 0 ;;
+      *=*) key="${line%%=*}" value="${line#*=}" has_value=1 ;;
+      *) key="$line" value="" has_value=0 ;;
     esac
+    if valid_env_key "$key"; then
+      "$callback" "$key" "$value" "$has_value"
+    else
+      ENV_INVALID_LINES="$ENV_INVALID_LINES $number"
+    fi
   done <"$ENV_FILE"
 }
 
+ENV_INVALID_LINES=""
 ENV_REFUSED_KEYS=""
 ENV_SECRET_KEY=0
 ENV_MYSQL_PASSWORD=0
@@ -413,8 +434,9 @@ env_file_present() {
   [ -e "$ENV_FILE" ] || [ -L "$ENV_FILE" ]
 }
 
-# Refuses an existing vega.env that lacks a secret or holds a key the client or
-# the image manages. Only key names are printed, never values.
+# Refuses an existing vega.env that lacks a secret, holds a line with an invalid
+# variable name or a key the client or the image manages. Only line numbers and
+# known key names are printed, never the content of a line.
 check_env_file() {
   if [ ! -f "$ENV_FILE" ] || [ ! -r "$ENV_FILE" ]; then
     error "$ENV_FILE cannot be read"
@@ -422,6 +444,12 @@ check_env_file() {
   fi
 
   each_env_line inspect_env_line
+
+  if [ -n "$ENV_INVALID_LINES" ]; then
+    error "$ENV_FILE has an invalid variable name on line(s):$ENV_INVALID_LINES"
+    hint "write each line as KEY=value, the key made of ASCII letters, digits and _, with no space around it"
+    exit 1
+  fi
 
   if [ -n "$ENV_REFUSED_KEYS" ]; then
     error "$ENV_FILE sets$ENV_REFUSED_KEYS, which vega does not allow"
@@ -458,12 +486,39 @@ check_secrets() {
   fi
 }
 
+remove_secrets_leftovers() {
+  [ -z "$SECRETS_TMP" ] || rm -f "$SECRETS_TMP"
+  [ -z "$SECRETS_LOCK" ] || rmdir "$SECRETS_LOCK" 2>/dev/null || true
+  SECRETS_TMP=""
+  SECRETS_LOCK=""
+}
+
+# Moves SECRETS_TMP to ENV_FILE without ever overwriting it. A hard link does
+# that atomically; where the filesystem has none, a lock directory serializes
+# the runs around the rename. Returns 1 when another run wrote the file first
+# and 2 when it could not be written.
+publish_env_file() {
+  ln "$SECRETS_TMP" "$ENV_FILE" 2>/dev/null && return 0
+  env_file_present && return 1
+
+  local lock="$VEGA_HOME/.vega.env.lock"
+  if ! mkdir "$lock" 2>/dev/null; then
+    env_file_present && return 1
+    error "$lock exists: another 'vega up' may be writing the secrets"
+    hint "run 'vega up' again; if no other one is running, remove $lock"
+    return 2
+  fi
+  SECRETS_LOCK="$lock"
+  env_file_present && return 1
+  mv "$SECRETS_TMP" "$ENV_FILE" || return 2
+}
+
 # Writes vega.env with mode 600 on the first run, atomically. An existing file
-# is never rewritten.
+# is never rewritten: when a concurrent run wrote it first, that one is read.
 ensure_env_file() {
   env_file_present && return 0
 
-  local secret password root_password
+  local secret password root_password status=0
   if ! secret="$(openssl rand -base64 32)" || [ -z "$secret" ] ||
     ! password="$(openssl rand -hex 24)" || [ -z "$password" ] ||
     ! root_password="$(openssl rand -hex 24)" || [ -z "$root_password" ]; then
@@ -471,19 +526,26 @@ ensure_env_file() {
     exit 1
   fi
 
-  trap 'rm -f "$SECRETS_TMP"; exit 130' INT TERM
+  trap 'remove_secrets_leftovers; exit 130' HUP INT TERM
   if ! SECRETS_TMP="$(umask 077 && mktemp "$VEGA_HOME/.vega.env.XXXXXX")" ||
     ! printf 'VEGA_SECRET_KEY=%s\nVEGA_MYSQL_PASSWORD=%s\nVEGA_MYSQL_ROOT_PASSWORD=%s\n' \
       "$secret" "$password" "$root_password" >"$SECRETS_TMP" ||
-    ! chmod 600 "$SECRETS_TMP" ||
-    ! mv -f "$SECRETS_TMP" "$ENV_FILE"; then
-    [ -z "$SECRETS_TMP" ] || rm -f "$SECRETS_TMP"
-    error "could not write $ENV_FILE"
-    exit 1
+    ! chmod 600 "$SECRETS_TMP"; then
+    status=2
+  else
+    publish_env_file || status=$?
   fi
-  SECRETS_TMP=""
-  trap - INT TERM
-  printf 'Secrets written to %s. Back it up: without it the data cannot be used.\n' "$ENV_FILE"
+  remove_secrets_leftovers
+  trap - HUP INT TERM
+
+  case "$status" in
+    0) printf 'Secrets written to %s. Back it up: without it the data cannot be used.\n' "$ENV_FILE" ;;
+    1) check_env_file ;;
+    *)
+      error "could not write $ENV_FILE"
+      exit 1
+      ;;
+  esac
 }
 
 # The version tag of the running vega instance, or nothing when there is no
@@ -629,6 +691,8 @@ parse_up_flags() {
 
 resolve_up() {
   UP_PORT="$(effective_port "$FLAG_PORT")"
+  # Without leading zeros, as Docker reports it: else every `up` would recreate.
+  UP_PORT="$((10#$UP_PORT))"
   UP_BIND="$(effective_bind "$FLAG_BIND")"
   UP_VARIANT="$(effective_variant "$FLAG_VARIANT")"
 }
@@ -649,6 +713,8 @@ prepare_up() {
   ensure_home
   chmod 700 "$VEGA_HOME"
   ensure_env_file
+  # Only the mode: the content of an existing file is never rewritten.
+  chmod 600 "$ENV_FILE" 2>/dev/null || warn "could not set $ENV_FILE to mode 600"
   UP_URL="${ENV_BASE_URL:-$(advertised_url "$UP_BIND" "$UP_PORT")}"
   UP_COOKIE_SECURE="$(cookie_mode "$UP_URL")"
   warn_exposure

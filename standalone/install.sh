@@ -191,7 +191,8 @@ main() {
   check_tools
   check_dir
   trap cleanup EXIT
-  staging="$(mktemp -d)"
+  # Inside the install folder, so that the final mv is an atomic rename.
+  staging="$(mktemp -d "$install_dir/.vega-install.XXXXXX")"
   fetch_client
   ensure_vault
   move_client

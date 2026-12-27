@@ -278,3 +278,24 @@ FRONTEND_BASE_URL=http://127.0.0.1:3000"
   run "$VEGA" up -f
   [ "$status" -eq 130 ]
 }
+
+@test "a port with leading zeros is normalized and does not recreate" {
+  running_instance
+
+  run "$VEGA" up -p 03000
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"vega is already running at http://127.0.0.1:3000"* ]]
+
+  write_config "port=03000"
+  run "$VEGA" up
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"vega is already running at http://127.0.0.1:3000"* ]]
+}
+
+@test "a port with leading zeros is published as a decimal number" {
+  run "$VEGA" up -p 08080
+
+  [ "$status" -eq 0 ]
+  [[ "$(stub_calls vault)" == *"127.0.0.1:8080:80"* ]]
+  [[ "$output" == *"http://127.0.0.1:8080"* ]]
+}

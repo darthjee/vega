@@ -35,9 +35,12 @@ have created the directory to copy `config.example`.
 
 On the first `up`, the client writes `VEGA_SECRET_KEY` (`openssl rand -base64 32`),
 `VEGA_MYSQL_PASSWORD` and `VEGA_MYSQL_ROOT_PASSWORD` (`openssl rand -hex 24` each) to
-`vega.env`, atomically and with mode `600`.
+`vega.env`, atomically and with mode `600`. The file is published without overwriting: by a hard
+link, or, where the filesystem has none, by a rename under the lock directory
+`~/.vega/.vega.env.lock`. When a concurrent `up` wrote it first, that file is read and used.
 
-- An existing `vega.env` is never rewritten. Users add mail or other variables by hand.
+- The content of an existing `vega.env` is never rewritten, but every `up` sets its mode to
+  `600`. Users add mail or other variables by hand.
 - `vega.env` missing while the volume exists: `up` refuses, and says to restore the file or
   remove the volume (`docker volume rm vault-vega-data`, which deletes all data). The passwords
   were fixed when the volume was initialized.
@@ -46,6 +49,9 @@ On the first `up`, the client writes `VEGA_SECRET_KEY` (`openssl rand -base64 32
   keys.
 - Refused keys in `vega.env`: `VEGA_COOKIE_SECURE`, `VEGA_IMAGE`, `TENT_IMAGE`, `MYSQL_IMAGE`
   and `COMPOSE_*`.
+- Apart from comments and blank lines, every key must match `^[A-Za-z_][A-Za-z0-9_]*$`, in any
+  locale; only leading ASCII whitespace is ignored. `up` refuses other lines (Docker also trims
+  non-ASCII spaces, which would hide a refused key), naming only their line numbers.
 
 ## Settings
 
@@ -60,7 +66,8 @@ On the first `up`, the client writes `VEGA_SECRET_KEY` (`openssl rand -base64 32
 | `runtime` | `auto` | `auto`, `sysbox` or `privileged`, as in `vault`. |
 | `stop-timeout` | `60` | Seconds for a graceful stop. |
 
-An unknown key warns. A bad line or value fails before anything is touched.
+An unknown key warns. A bad line or value fails before anything is touched. Leading zeros of a
+port are dropped.
 
 ## Cookie mode and base URL
 
@@ -111,7 +118,8 @@ into `~/.local/bin` (`VEGA_INSTALL_DIR`, `VEGA_VERSION` override), and installs 
 `vault` CLI when `vault` is not on `PATH`. An older `vault` already on `PATH` is kept, with a
 warning and the upgrade command. It never uses `sudo` and never touches `~/.vega` or
 Docker volumes. All work runs from a function called on the last line, so a truncated download
-runs nothing. Rerunning it upgrades the client; the next `up` upgrades the instance. To verify
+runs nothing. Downloads are staged in a temporary folder inside the install folder, so the
+client is replaced by an atomic rename. Rerunning it upgrades the client; the next `up` upgrades the instance. To verify
 first, download `install.sh` and `SHA256SUMS` from one release and check them.
 
 ## Stamp lines
