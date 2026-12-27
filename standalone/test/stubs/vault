@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Stub of the `vault` CLI. It also logs the directory it ran from.
-# STUB_VAULT_STATUS is the exit status, STUB_VAULT_OUTPUT the output.
+# For each command, STUB_VAULT_STATUS_<command> is the exit status and
+# STUB_VAULT_OUTPUT_<command> the output.
 
 . "$STUB_LIBRARY"
 stub_log vault "$@"
 pwd >>"$STUB_LOG_DIR/vault.cwd"
 
-[ -z "${STUB_VAULT_OUTPUT:-}" ] || printf '%s\n' "$STUB_VAULT_OUTPUT"
-exit "${STUB_VAULT_STATUS:-0}"
+status_variable="STUB_VAULT_STATUS_$1"
+output_variable="STUB_VAULT_OUTPUT_$1"
+
+[ -z "${!output_variable:-}" ] || printf '%s\n' "${!output_variable}"
+exit "${!status_variable:-0}"

@@ -1,9 +1,28 @@
 #!/usr/bin/env bash
-# Stub of `docker`. STUB_DOCKER_STATUS is the exit status, STUB_DOCKER_OUTPUT
-# the output.
+# Stub of `docker`, for the read-only calls of the client.
+#   STUB_DOCKER_INFO_STATUS  exit status of `docker info`
+#   STUB_RUNNING             .State.Running of the instance; unset: no instance
+#   STUB_PORT, STUB_BIND     the published host port and address
 
 . "$STUB_LIBRARY"
 stub_log docker "$@"
 
-[ -z "${STUB_DOCKER_OUTPUT:-}" ] || printf '%s\n' "$STUB_DOCKER_OUTPUT"
-exit "${STUB_DOCKER_STATUS:-0}"
+inspect_instance() {
+  if [ -z "${STUB_RUNNING:-}" ]; then
+    echo "Error: No such object: vault-vega" >&2
+    exit 1
+  fi
+
+  case "$1" in
+    *State.Running*) printf '%s\n' "$STUB_RUNNING" ;;
+    *HostPort*) printf '%s\n' "${STUB_PORT:-3000}" ;;
+    *HostIp*) printf '%s\n' "${STUB_BIND-127.0.0.1}" ;;
+    *) exit 1 ;;
+  esac
+}
+
+case "$1" in
+  info) exit "${STUB_DOCKER_INFO_STATUS:-0}" ;;
+  inspect) inspect_instance "$3" ;;
+  *) exit 1 ;;
+esac

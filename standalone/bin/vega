@@ -11,7 +11,25 @@ VEGA_IMAGE_DIGEST=""
 VEGA_IMAGE_DIGEST_OFFLINE=""
 
 VEGA_INSTANCE="vega"
+VEGA_CONTAINER="vault-vega"
 VEGA_HOME="${HOME}/.vega"
+CONFIG_FILE="$VEGA_HOME/config"
+
+INSTALL_COMMAND="curl -fsSL https://github.com/darthjee/vega/releases/latest/download/install.sh | bash"
+
+CONFIG_KEYS="port bind variant runtime stop-timeout"
+DEFAULT_PORT=3000
+DEFAULT_BIND=127.0.0.1
+DEFAULT_VARIANT=online
+DEFAULT_RUNTIME=auto
+DEFAULT_STOP_TIMEOUT=60
+
+# Values of CONFIG_FILE, read by load_config. Empty means the default.
+CFG_PORT=""
+CFG_BIND=""
+CFG_VARIANT=""
+CFG_RUNTIME=""
+CFG_STOP_TIMEOUT=""
 
 error() {
   printf 'vega: error: %s\n' "$*" >&2
@@ -36,9 +54,19 @@ usage() {
 Usage: vega <command> [options]
 
 Commands:
+  down       Stop and remove the instance, keeping its data.
+  logs [-f]  Show (or follow) the logs of the instance.
+  status     Show the instance, its services and the running version.
   help       Show this help.
   version    Show the client version.
+
+Settings are read from ~/.vega/config (optional, see config.example).
 USAGE
+}
+
+# Creates ~/.vega with mode 700 when it is missing.
+ensure_home() {
+  [ -d "$VEGA_HOME" ] || (umask 077 && mkdir -p "$VEGA_HOME")
 }
 
 # Runs `vault <command> --name vega` from ~/.vega, so that a .vaultrc or
@@ -47,6 +75,7 @@ vault_cmd() {
   local command="$1"
   shift
 
+  ensure_home
   (cd "$VEGA_HOME" && vault "$command" --name "$VEGA_INSTANCE" "$@")
 }
 
@@ -55,6 +84,251 @@ no_arguments() {
   shift
 
   [ "$#" -eq 0 ] || usage_error "unknown option for '$command': $1"
+}
+
+# trim <string> - the string without surrounding whitespace.
+trim() {
+  local value="$1"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  printf '%s' "$value"
+}
+
+valid_port() {
+  case "$1" in
+    '' | *[!0-9]*) return 1 ;;
+  esac
+  [ "${#1}" -le 5 ] || return 1
+  [ "$((10#$1))" -ge 1 ] && [ "$((10#$1))" -le 65535 ]
+}
+
+# An IPv4 address: four dot-separated numbers up to 255, with no leading zero.
+valid_bind() {
+  case "$1" in
+    '' | *[!0-9.]* | .* | *. | *..*) return 1 ;;
+  esac
+
+  local a b c d rest octet
+  IFS=. read -r a b c d rest <<ADDRESS
+$1
+ADDRESS
+  [ -n "$d" ] && [ -z "$rest" ] || return 1
+
+  for octet in "$a" "$b" "$c" "$d"; do
+    case "$octet" in
+      0?* | ????*) return 1 ;;
+    esac
+    [ "$octet" -le 255 ] || return 1
+  done
+}
+
+valid_variant() {
+  case "$1" in
+    online | offline) return 0 ;;
+  esac
+  return 1
+}
+
+valid_runtime() {
+  case "$1" in
+    auto | sysbox | privileged) return 0 ;;
+  esac
+  return 1
+}
+
+# A positive integer with no leading zero, as `vault` requires.
+valid_stop_timeout() {
+  case "$1" in
+    '' | 0* | *[!0-9]*) return 1 ;;
+  esac
+  [ "${#1}" -le 9 ]
+}
+
+# config_check <line> <key> <value> <validator> <expected> - exits 1 on an
+# invalid value. An empty value is valid: it means the default.
+config_check() {
+  [ -z "$3" ] && return 0
+  "$4" "$3" && return 0
+  error "$CONFIG_FILE:$1: invalid $2 '$3' (expected $5)"
+  exit 1
+}
+
+# Reads CONFIG_FILE as text into the CFG_* values. A missing file is not an
+# error, a bad line or value exits 1 and an unknown key only warns.
+load_config() {
+  [ -e "$CONFIG_FILE" ] || return 0
+  if [ ! -f "$CONFIG_FILE" ] || [ ! -r "$CONFIG_FILE" ]; then
+    error "$CONFIG_FILE cannot be read"
+    exit 1
+  fi
+
+  local line key value number=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    number=$((number + 1))
+    line="$(trim "${line%%#*}")"
+    [ -n "$line" ] || continue
+    case "$line" in
+      *=*) ;;
+      *)
+        error "$CONFIG_FILE:$number: expected key=value"
+        exit 1
+        ;;
+    esac
+    key="$(trim "${line%%=*}")"
+    value="$(trim "${line#*=}")"
+    case "$key" in
+      port)
+        config_check "$number" "$key" "$value" valid_port "1-65535"
+        CFG_PORT="$value"
+        ;;
+      bind)
+        config_check "$number" "$key" "$value" valid_bind "an IPv4 address"
+        CFG_BIND="$value"
+        ;;
+      variant)
+        config_check "$number" "$key" "$value" valid_variant "online or offline"
+        CFG_VARIANT="$value"
+        ;;
+      runtime)
+        config_check "$number" "$key" "$value" valid_runtime "auto, sysbox or privileged"
+        CFG_RUNTIME="$value"
+        ;;
+      stop-timeout)
+        config_check "$number" "$key" "$value" valid_stop_timeout "a positive number of seconds"
+        CFG_STOP_TIMEOUT="$value"
+        ;;
+      *) warn "$CONFIG_FILE:$number: unknown key '$key' (ignored)" ;;
+    esac
+  done <"$CONFIG_FILE"
+}
+
+# Each effective setting: the flag value (when given), then the config file,
+# then the default.
+effective_port() {
+  printf '%s' "${1:-${CFG_PORT:-$DEFAULT_PORT}}"
+}
+
+effective_bind() {
+  printf '%s' "${1:-${CFG_BIND:-$DEFAULT_BIND}}"
+}
+
+effective_variant() {
+  printf '%s' "${1:-${CFG_VARIANT:-$DEFAULT_VARIANT}}"
+}
+
+effective_runtime() {
+  printf '%s' "${CFG_RUNTIME:-$DEFAULT_RUNTIME}"
+}
+
+effective_stop_timeout() {
+  printf '%s' "${CFG_STOP_TIMEOUT:-$DEFAULT_STOP_TIMEOUT}"
+}
+
+# Refuses when docker or vault cannot be used. It has no side effect.
+preflight() {
+  if ! command -v docker >/dev/null 2>&1; then
+    error "docker not found in PATH"
+    hint "install Docker 28 or later: https://docs.docker.com/get-docker/"
+    exit 1
+  fi
+  if ! docker info >/dev/null 2>&1; then
+    error "cannot reach the Docker daemon"
+    hint "start Docker, and check that your user may access it"
+    exit 1
+  fi
+  if ! command -v vault >/dev/null 2>&1; then
+    error "vault not found in PATH"
+    hint "run the installer: $INSTALL_COMMAND"
+    exit 1
+  fi
+}
+
+instance_running() {
+  local running
+  running="$(docker inspect -f '{{.State.Running}}' "$VEGA_CONTAINER" 2>/dev/null)" || return 1
+  [ "$running" = "true" ]
+}
+
+# The host port published for the instance, or nothing.
+published_port() {
+  docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' \
+    "$VEGA_CONTAINER" 2>/dev/null || true
+}
+
+# The host address the port is published on, or nothing.
+published_bind() {
+  docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostIp}}' \
+    "$VEGA_CONTAINER" 2>/dev/null || true
+}
+
+# The host to reach an address published on <bind>.
+host_for_bind() {
+  case "$1" in
+    '' | 0.0.0.0 | 127.*) printf '127.0.0.1' ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+# Reports the version of /health.json. The body is never printed: only a
+# version made of safe characters is taken from it.
+probe_health() {
+  local port url body version
+
+  if ! command -v curl >/dev/null 2>&1; then
+    warn "curl not found in PATH; skipping the health probe"
+    return 0
+  fi
+  port="$(published_port)"
+  if ! valid_port "$port"; then
+    warn "no published port found; skipping the health probe"
+    return 0
+  fi
+
+  url="http://$(host_for_bind "$(published_bind)"):$port"
+  if ! body="$(curl -q -fsS --noproxy '*' --connect-timeout 2 --max-time 5 "$url/health.json" 2>/dev/null)"; then
+    warn "$url does not answer yet (the first start may take several minutes; see 'vega logs')"
+    return 0
+  fi
+  case "$body" in
+    *'"app":"vega"'*) ;;
+    *)
+      warn "$url/health.json did not identify itself as vega"
+      return 0
+      ;;
+  esac
+
+  version="$(printf '%s\n' "$body" | sed -n 's/.*"version":"\([0-9A-Za-z.+-]*\)".*/\1/p')"
+  printf 'vega %s answers at %s\n' "${version:-(unknown version)}" "$url"
+}
+
+cmd_down() {
+  no_arguments down "$@"
+  load_config
+  preflight
+  vault_cmd down --stop-timeout "$(effective_stop_timeout)" || exit 1
+}
+
+cmd_logs() {
+  local follow=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      -f) follow="-f" ;;
+      *) usage_error "unknown option for 'logs': $1" ;;
+    esac
+    shift
+  done
+
+  preflight
+  vault_cmd logs ${follow:+"$follow"}
+}
+
+cmd_status() {
+  no_arguments status "$@"
+  preflight
+  vault_cmd status || exit 1
+  instance_running || return 0
+  vault_cmd compose ps || warn "could not list the inner services"
+  probe_health
 }
 
 cmd_help() {
@@ -74,6 +348,9 @@ main() {
   shift
 
   case "$command" in
+    down) cmd_down "$@" ;;
+    logs) cmd_logs "$@" ;;
+    status) cmd_status "$@" ;;
     help) cmd_help "$@" ;;
     version) cmd_version "$@" ;;
     *) usage_error "unknown command: $command" ;;

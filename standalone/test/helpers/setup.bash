@@ -46,3 +46,32 @@ refute_calls() {
     return 1
   }
 }
+
+# Leaves on PATH only the basic tools and the stubs not named here, so that a
+# command can be missing even if the test image has it.
+without_commands() {
+  local tools="$BATS_TEST_TMPDIR/tools" kept="$BATS_TEST_TMPDIR/kept_stubs" tool stub
+
+  mkdir -p "$tools" "$kept"
+  for tool in awk bash cat chmod cp cut dirname grep head id ln ls mkdir mktemp mv rm sed sort stat tail tr wc; do
+    ln -s "$(command -v "$tool")" "$tools/$tool"
+  done
+  for stub in "$STUB_BIN_DIR"/*; do
+    case " $* " in
+      *" ${stub##*/} "*) ;;
+      *) cp "$stub" "$kept/" ;;
+    esac
+  done
+  export PATH="$kept:$tools"
+}
+
+# Writes the lines to ~/.vega/config.
+write_config() {
+  mkdir -p "$HOME/.vega"
+  printf '%s\n' "$@" >"$HOME/.vega/config"
+}
+
+# The mode of a file or directory, as `drwx------`.
+file_mode() {
+  ls -ld "$1" | cut -c 1-10
+}
