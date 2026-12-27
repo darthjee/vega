@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Stub of `uname`. STUB_UNAME_S and STUB_UNAME_M are the answers to -s and -m.
+
+. "$STUB_LIBRARY"
+stub_log uname "$@"
+
+case "${1:--s}" in
+  -s) printf '%s\n' "${STUB_UNAME_S:-Linux}" ;;
+  -m) printf '%s\n' "${STUB_UNAME_M:-x86_64}" ;;
+  *) exit 1 ;;
+esac

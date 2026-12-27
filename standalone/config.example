@@ -1,0 +1,20 @@
+# Settings of the vega client. Copy this file to ~/.vega/config and edit it.
+# One key=value per line; # starts a comment. The file is read as text, never
+# sourced. A flag of `vega up` wins over this file, and this file over the
+# default.
+
+# Host port.
+port=3000
+
+# Host IPv4 address to publish on. A non-loopback address lets other machines
+# reach vega.
+bind=127.0.0.1
+
+# Image variant: online or offline.
+variant=online
+
+# Container runtime: auto, sysbox or privileged.
+runtime=auto
+
+# Seconds to wait for a graceful stop.
+stop-timeout=60
