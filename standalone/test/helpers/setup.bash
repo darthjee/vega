@@ -55,7 +55,7 @@ without_commands() {
   local tools="$BATS_TEST_TMPDIR/tools" kept="$BATS_TEST_TMPDIR/kept_stubs" tool stub
 
   mkdir -p "$tools" "$kept"
-  for tool in awk bash cat chmod cp cut dirname grep head id ln ls mkdir mktemp mv rm sed sort stat tail tee tr uname wc; do
+  for tool in awk bash cat chmod cp cut dirname grep head id ln ls mkdir mktemp mv rm rmdir sed sort stat tail tee tr uname wc; do
     ln -s "$(command -v "$tool")" "$tools/$tool"
   done
   for stub in "$STUB_BIN_DIR"/*; do
