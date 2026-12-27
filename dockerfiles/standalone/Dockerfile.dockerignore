@@ -1,0 +1,14 @@
+# Allowlist: only what dockerfiles/standalone/Dockerfile copies reaches the context
+*
+!standalone/vault
+!proxy/prod_configuration/rules
+!proxy/extension/loader.php
+!proxy/extension/lib
+!frontend/package.json
+!frontend/yarn.lock
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/assets
+
+**/.env*
+**/node_modules
