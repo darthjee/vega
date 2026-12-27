@@ -1,4 +1,5 @@
 import type { IncomingHttpHeaders } from 'node:http';
+import { browserHost } from '../core/browser-host.js';
 
 // An IPv4 octet in 0-255, without zero padding.
 const OCTET = '(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)';
@@ -24,11 +25,6 @@ export function isCookieSecure(setting: string | undefined, headers: IncomingHtt
   }
 
   return true;
-}
-
-// `Host` is used only when `X-Forwarded-Host` is absent, not when it is empty.
-function browserHost(headers: IncomingHttpHeaders): string | string[] | undefined {
-  return headers['x-forwarded-host'] ?? headers.host;
 }
 
 function isLoopbackHost(host: string | string[] | undefined): boolean {

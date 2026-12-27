@@ -48,6 +48,18 @@ describe('AuthController CSRF protection (e2e)', () => {
       it('accepts a request with neither Origin nor Sec-Fetch-Site (non-browser client)', async () => {
         await login(ctx.app).expect(201);
       });
+
+      describe('from a legacy browser behind a proxy (no Sec-Fetch-Site)', () => {
+        const PROXIED = { Host: 'backend:8080', 'X-Forwarded-Host': 'vega.example.com' };
+
+        it('accepts an Origin matching X-Forwarded-Host', async () => {
+          await login(ctx.app, { ...PROXIED, Origin: 'https://vega.example.com' }).expect(201);
+        });
+
+        it('rejects a foreign Origin with 403', async () => {
+          await login(ctx.app, { ...PROXIED, Origin: EVIL_ORIGIN }).expect(403);
+        });
+      });
     });
 
     describe('PATCH /auth/account.json (authenticated)', () => {
