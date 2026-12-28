@@ -13,7 +13,7 @@
 | `docker_volumes/` | Bind-mount targets for local dev (gitignored contents) |
 | `docs/agents/` | Agent-facing documentation, hub + per-topic pages (this directory) |
 | `bin/` | Language-agnostic shell scripts (`image.sh`, `deploy_frontend.sh`, `build_standalone.sh` with `lib/platform_image.sh`, the `release_*.sh` scripts with `lib/release.sh`) and their bats tests (`test/`) |
-| `scripts/` | Release shell scripts (`bump_version.sh`, `deploy.sh`, `render.sh`, `wake_navi.sh`, `warm_navi_cache.sh`), plus `init_project.sh`, which replaces the template's placeholder name with a new project's name |
+| `scripts/` | Release shell scripts (`release.sh` with its parts in `release/`, `bump_version.sh`, `deploy.sh`, `render.sh`, `wake_navi.sh`, `warm_navi_cache.sh`), plus `init_project.sh`, which replaces the template's placeholder name with a new project's name |
 | `.circleci/` | CI pipeline config (validate with `docker-compose run --rm circleci config validate`) |
 | `.claude/agents/` | Specialist AI agent definitions |
 | `.github/` | Commit/PR templates + `copilot-instructions.md` |
@@ -88,12 +88,12 @@
 
 | Subdirectory / File | Description |
 |---|---|
-| `architecture/` | Per-area architecture pages (`proxy.md`, `frontend.md`, `backend.md`, `modular-pattern.md`, `infra.md`) |
+| `architecture/` | Per-area architecture pages (`proxy.md`, `frontend.md`, `backend.md`, `modular-pattern.md`, `infra.md` with the `infra/` sub-pages) |
 | `modules/` | Per-backend-module documentation (routes, entities, events) — `auth.md`, `mail.md`, `pidgey.md`, `todo.md` and the `auth/` sub-pages |
 | `specs/` | Temporary per-feature spec folders (`specs/<feature>/`), listed in and governed by `specs.md`; each is deleted once its feature is folded into the permanent docs |
 | `plans/` | Implementation plans, one directory per issue |
 | `issues/` | Detailed specs for open issues, one file per issue |
-| `index.md`, `summary.md`, `folder-structure.md`, `flow.md`, `architecture.md`, `contributing.md`, `cache-warmer.md`, `product.md`, `issue-enhancement.md`, `specs.md` | Top-level reference docs |
+| `index.md`, `summary.md`, `folder-structure.md`, `flow.md`, `architecture.md`, `contributing.md`, `cache-warmer.md`, `product.md`, `release.md`, `issue-enhancement.md`, `specs.md` | Top-level reference docs |
 
 ## `dockerfiles/` — Service Images
 

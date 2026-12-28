@@ -56,6 +56,11 @@ On the GitHub release of the tag (created if missing), uploaded with `--clobber`
 A missing or malformed digest fails the job: an unstamped client is never published. The client
 in the repository stays unstamped and then runs by tag.
 
+The job creates a missing release as not latest. After the upload succeeds, it marks the release
+latest when the tag is the highest semver git tag, including a release that already existed. So
+`releases/latest/download` only moves once the assets are there, and never moves back.
+Without the Docker Hub credentials the job skips and the release is never marked latest.
+
 ## Repeated releases
 
 A release tag is never overwritten. Before each push the script inspects the version tag: if it
