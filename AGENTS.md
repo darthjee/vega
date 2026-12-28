@@ -116,6 +116,7 @@ All project documentation lives under [`docs/agents/`](docs/agents/):
 | [Summary](docs/agents/summary.md) | 2-4 line abstract of each doc under `docs/agents/`, to decide whether to open the full file. |
 | [Folder Structure](docs/agents/folder-structure.md) | Top-level directory layout and the role of each folder. |
 | [Flow](docs/agents/flow.md) | Stub: the generic login flow; each derived project adds its own request/data flow. |
+| [Release](docs/agents/release.md) | Runbook of `scripts/release.sh` and of the manual release. |
 | [Architecture](docs/agents/architecture.md) | Hub page linking to per-area architecture pages (`proxy`, `frontend`, `infra`, `backend`) plus the cross-cutting modular-pattern page. |
 | [Contributing](docs/agents/contributing.md) | Commit guidelines, PR standards, code organization, agent-doc size ceiling, and refactoring rules. |
 | [Product Definitions](docs/agents/product.md) | Stub — template-level decisions plus sections each derived project fills in. Consult before planning any issue that introduces new entities. |

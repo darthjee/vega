@@ -44,4 +44,4 @@ proxy/extension/.phpunit.result.cache
 proxy/extension/vendor
 
 # Workspace of the release scripts
-release/
+/release/

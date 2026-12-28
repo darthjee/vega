@@ -8,6 +8,8 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
 - [Folder Structure](folder-structure.md)
 - [Flow](flow.md)
 - [Architecture](architecture.md)
+- [Infra](architecture/infra.md)
+  - [Standalone distribution](architecture/infra/standalone.md)
 - [Backend architecture](architecture/backend.md)
   - [Stack](architecture/backend/stack.md)
   - [Source layout](architecture/backend/source-layout.md)
@@ -58,6 +60,7 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
 - [Product Definitions](product.md)
 - [Issue Enhancement](issue-enhancement.md)
 - [Environment Variables](environment-variables.md)
+- [Release](release.md)
 
 ## External tooling
 

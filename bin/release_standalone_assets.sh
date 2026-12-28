@@ -49,23 +49,18 @@ function stage_assets() {
   (cd "$ASSETS_DIR" && sha256sum vega install.sh config.example > SHA256SUMS)
 }
 
-# Creates the GitHub release of the tag when it is missing. Only the highest tag
-# may become the latest release, which `releases/latest/download` follows. An
-# existing release keeps its flags and notes.
+# Creates the GitHub release of the tag when it is missing, never as the latest
+# one: main marks it after the upload. An existing release keeps its notes.
 function ensure_release() {
-  local highest output
-  local options
+  local output
 
   if gh release view "$CIRCLE_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
     return 0
   fi
 
-  highest=$(highest_tag) || return 1
-  options=(--repo "$GITHUB_REPOSITORY" --verify-tag --title "$CIRCLE_TAG"
-    --notes "vega $CIRCLE_TAG")
-  [ "$highest" = "$CIRCLE_TAG" ] || options+=(--latest=false)
-
-  if output=$(gh release create "$CIRCLE_TAG" "${options[@]}" 2>&1); then
+  if output=$(gh release create "$CIRCLE_TAG" --repo "$GITHUB_REPOSITORY" \
+    --verify-tag --title "$CIRCLE_TAG" --notes "vega $CIRCLE_TAG" \
+    --latest=false 2>&1); then
     printf '%s\n' "$output"
     return 0
   fi
@@ -83,7 +78,7 @@ function remove_assets() {
 }
 
 function main() {
-  local online offline
+  local online offline highest
 
   require_docker_hub_credentials
 
@@ -96,6 +91,8 @@ function main() {
   check_release_tag
   online=$(read_digest standalone)
   offline=$(read_digest standalone-offline)
+  # Before any write: a failed tag fetch publishes nothing
+  highest=$(highest_tag)
 
   trap remove_assets EXIT
   ASSETS_DIR=$(mktemp -d "${TMPDIR:-/tmp}/vega-assets.XXXXXX")
@@ -108,6 +105,12 @@ function main() {
     "$ASSETS_DIR/config.example" \
     "$ASSETS_DIR/SHA256SUMS" \
     --repo "$GITHUB_REPOSITORY" --clobber
+
+  # Only the highest tag may become the latest release, which
+  # `releases/latest/download` follows, and only once its assets are there
+  if [ "$highest" = "$CIRCLE_TAG" ]; then
+    gh release edit "$CIRCLE_TAG" --repo "$GITHUB_REPOSITORY" --latest
+  fi
 
   echo "Published the assets of ${CIRCLE_TAG}."
 }

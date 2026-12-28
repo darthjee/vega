@@ -88,12 +88,17 @@ full file before loading it. For a bare link-only table of contents instead, see
   tooling, mail, env-driven config, user-or-organization ownership) plus empty sections for the
   derived project's entities, roles and editing rules. Read it before planning any issue that introduces new
   entities.
+- **[Release](release.md)** — Runbook of `scripts/release.sh`: usage, steps, what counts as green,
+  exit codes, what to do when a release stops halfway, and the manual release.
 - **[Issue Enhancement](issue-enhancement.md)** — Checklist of concerns (`/enhance-issue` uses
   this) for fleshing out a vague issue idea before it reaches the `Created` stage.
 - **[Environment Variables](environment-variables.md)** — Every env var vega's production
   deployment needs: backend runtime (Render), the cache warmer, and CircleCI deploy-pipeline
   secrets — with each one marked as actually consumed by code or still reserved. Update it
   whenever a "reserved" var gets wired up or a new one is added.
+
+- **[Infra: standalone distribution](architecture/infra/standalone.md)** — The three standalone
+  release jobs, the bats test containers and how the standalone images are built.
 
 ## API caching
 
