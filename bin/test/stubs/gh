@@ -4,6 +4,7 @@
 #   STUB_GH_VIEW_STATUS    exit status of `gh release view`
 #   STUB_GH_CREATE_ERROR   error of `gh release create`, which then fails
 #   STUB_GH_UPLOAD_STATUS  exit status of `gh release upload`
+#   STUB_GH_EDIT_STATUS    exit status of `gh release edit`
 
 . "$STUB_LIBRARY"
 stub_log gh "$@"
@@ -24,5 +25,6 @@ case "$1 $2" in
     done
     exit "${STUB_GH_UPLOAD_STATUS:-0}"
     ;;
+  "release edit") exit "${STUB_GH_EDIT_STATUS:-0}" ;;
   *) exit 1 ;;
 esac

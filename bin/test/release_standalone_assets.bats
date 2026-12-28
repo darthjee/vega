@@ -146,10 +146,10 @@ darthjee/vega
 1.2.3
 --notes
 vega 1.2.3"* ]]
-  [[ "$calls" != *--latest* ]]
+  [[ "$calls" == *"--latest=false"* ]]
 }
 
-@test "does not make the release of a lower tag the latest one" {
+@test "creates the release of a lower tag as not latest" {
   export STUB_GH_VIEW_STATUS=1
   export STUB_GIT_TAGS="1.2.3
 1.10.0"
@@ -160,14 +160,14 @@ vega 1.2.3"* ]]
   [[ "$(stub_calls gh)" == *"--latest=false"* ]]
 }
 
-@test "creates no release when the tags cannot be fetched" {
-  export STUB_GH_VIEW_STATUS=1
+@test "publishes nothing when the tags cannot be fetched" {
   export STUB_GIT_FETCH_STATUS=1
 
   release
 
   [ "$status" -ne 0 ]
   [[ "$(stub_calls gh)" != *create* ]]
+  [[ "$(stub_calls gh)" != *edit* ]]
   refute_upload
 }
 
@@ -189,6 +189,56 @@ vega 1.2.3"* ]]
 
   [ "$status" -ne 0 ]
   refute_upload
+}
+
+@test "marks the highest tag latest, after the upload" {
+  release
+
+  [ "$status" -eq 0 ]
+  calls="$(stub_calls gh)"
+  [[ "$calls" == *upload*"edit
+1.2.3
+--repo
+darthjee/vega
+--latest"* ]]
+}
+
+@test "marks a release created by this run latest" {
+  export STUB_GH_VIEW_STATUS=1
+
+  release
+
+  [ "$status" -eq 0 ]
+  [[ "$(stub_calls gh)" == *create*upload*edit* ]]
+}
+
+@test "does not mark the release of a lower tag latest" {
+  export STUB_GIT_TAGS="1.2.3
+1.10.0"
+
+  release
+
+  [ "$status" -eq 0 ]
+  [ -f "$UPLOADS/vega" ]
+  [[ "$(stub_calls gh)" != *edit* ]]
+}
+
+@test "does not mark the release latest when the upload fails" {
+  export STUB_GH_UPLOAD_STATUS=1
+
+  release
+
+  [ "$status" -ne 0 ]
+  [[ "$(stub_calls gh)" != *edit* ]]
+}
+
+@test "fails when the release cannot be marked latest" {
+  export STUB_GH_EDIT_STATUS=1
+
+  release
+
+  [ "$status" -ne 0 ]
+  [[ "$output" != *"Published the assets"* ]]
 }
 
 @test "uploads the same content on a re-run" {
