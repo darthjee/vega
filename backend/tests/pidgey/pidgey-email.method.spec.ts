@@ -187,6 +187,14 @@ describe('PidgeyEmailMethod', () => {
       expect(error.message).toBe('mail: pidgey send failed: NETWORK_ERROR (possiblySent true)');
     });
 
+    it('reports an ambiguous 5xx response as possibly sent', async () => {
+      const error = await failureOf(
+        new PidgeyError('boom', { code: 'SMTP_ERROR', statusCode: 500, possiblySent: true }),
+      );
+
+      expect(error.message).toBe('mail: pidgey send failed: SMTP_ERROR (status 500, possiblySent true)');
+    });
+
     it.each([false, true])('reports possiblySent %s', async (possiblySent) => {
       const error = await failureOf(new PidgeyError('boom', { code: 'ABORTED', possiblySent }));
 
