@@ -106,6 +106,9 @@ mail: pidgey send failed: <code> (status <statusCode>, possiblySent <bool>)
 - `<code>` is `PidgeyError.code` when it matches `^[A-Z][A-Z0-9_]{0,63}$`, otherwise `UNKNOWN`.
 - An error that is not a `PidgeyError` is reported as
   `mail: pidgey send failed: UNKNOWN (possiblySent true)`.
+- With `pidgey-client` 0.3.0 and later, 5xx responses are considered possibly sent (including
+  500 responses and ambiguous gateway answers), unless the client exposes a definitive 4xx or
+  redirect result.
 - No message, body, details, SMTP reply or `cause` is carried over, and the token never appears in
   errors or logs.
 
@@ -130,7 +133,7 @@ the redaction described in **Failures**:
 
 ## Dependency
 
-- `pidgey-client` is pinned to exactly `0.2.0` in
+- `pidgey-client` is pinned to exactly `0.4.0` in
   [`backend/package.json`](../../../backend/package.json) and imported only under
   `backend/src/pidgey/`.
 - It is ESM-only, so [`backend/jest.config.mjs`](../../../backend/jest.config.mjs) adds a `.js`
