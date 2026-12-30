@@ -23,7 +23,7 @@ set -euo pipefail
 
 # The override is read before the stamp line, which the release rewrites.
 requested_version="${VEGA_VERSION:-}"
-VEGA_VERSION="0.3.4"
+VEGA_VERSION="0.4.0"
 version="${requested_version:-$VEGA_VERSION}"
 
 # The same version as the `vault` entry of the root `images` file.
