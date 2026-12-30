@@ -36,7 +36,7 @@ The root `images` file holds every external image as
 | --- | --- | --- |
 | `vault` | `darthjee/vault:0.4.0` | base of the standalone image |
 | `mysql` | `mysql:8.4.11` | inner |
-| `tent` | `darthjee/tent:1.5.0` | inner |
+| `tent` | `darthjee/tent:2.0.0` | inner |
 | `binfmt`, `buildkit` | QEMU and BuildKit helpers | release (they run privileged) |
 | `bats`, `bash` | test runners | client tests |
 | `docker` | `docker:<v>-cli` | Docker CLI and Compose plugin, used only by the compose test |

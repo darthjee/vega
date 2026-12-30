@@ -43,7 +43,7 @@ starts `vega_mysql` or needs a host port loads both files
 | `vega_tests` | `darthjee/dev_vega` | — | Backend test runner |
 | `vega_fe` | built from `dockerfiles/vite_vega/` | 3010 | Vite dev server / build |
 | `vega_proxy` | `darthjee/tent:0.10.1` | 3000 | Reverse proxy (single entry point) |
-| `proxy_lint` | `darthjee/tent-test:0.10.4` | — | PSR-12 PHPCS check for `proxy/` (ruleset: root `phpcs.xml`) |
+| `proxy_lint` | `darthjee/tent-test:2.0.0` | — | PSR-12 PHPCS check for `proxy/` (ruleset: root `phpcs.xml`) |
 | `vega_mysql` | `mysql:9.3.0` | `VEGA_MYSQL_HOST_PORT` (3306) | Database |
 | `vega_navi` | `darthjee/navi-hey:1.5.1` | 3100 | Cache warmer (local) |
 | `vega_phpmyadmin` | `phpmyadmin/phpmyadmin` | 3050 | DB admin UI |
