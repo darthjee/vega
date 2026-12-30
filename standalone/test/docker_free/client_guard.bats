@@ -24,7 +24,10 @@ assert_older_client() {
 }
 
 @test "a client lower than the marker is refused" {
-  for marker in 999.0.0 0.3.10 0.4.0; do
+  local major minor patch
+  IFS=. read -r major minor patch <<<"$(client_version)"
+
+  for marker in 999.0.0 "$major.$minor.$((patch + 1))" "$major.$((minor + 1)).0"; do
     with_data "$marker"
     chmod 755 "$HOME/.vega"
 
@@ -34,6 +37,17 @@ assert_older_client() {
     [ "$(cat "$HOME/.vega/data-version")" = "$marker" ]
     [ "$(file_mode "$HOME/.vega")" = "drwxr-xr-x" ]
   done
+}
+
+@test "versions are compared as numbers, not as text" {
+  local client="$BATS_TEST_TMPDIR/vega"
+  sed 's/^VEGA_VERSION=.*/VEGA_VERSION="0.3.4"/' "$VEGA" >"$client"
+  chmod 755 "$client"
+  with_data 0.3.10
+
+  run --separate-stderr "$client" up
+
+  assert_older_client 0.3.10
 }
 
 @test "an equal or higher client is accepted" {
