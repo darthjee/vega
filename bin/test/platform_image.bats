@@ -3,7 +3,7 @@
 # bin/lib/platform_image.sh with a stubbed `docker`. Needs no Docker and runs on
 # bash 3.2; writes only under $BATS_TEST_TMPDIR.
 
-REF="darthjee/tent:1.5.0@sha256:index"
+REF="darthjee/tent:2.0.0@sha256:index"
 
 setup() {
   export STUB_CALLS="$BATS_TEST_TMPDIR/calls"
@@ -45,8 +45,8 @@ calls() {
 
   [ "$status" -eq 0 ]
   expected="pull darthjee/tent@sha256:bbb
-tag darthjee/tent@sha256:bbb darthjee/tent:1.5.0
-save -o $BATS_TEST_TMPDIR/tent.tar darthjee/tent:1.5.0"
+tag darthjee/tent@sha256:bbb darthjee/tent:2.0.0
+save -o $BATS_TEST_TMPDIR/tent.tar darthjee/tent:2.0.0"
   [ "$(calls)" = "$expected" ]
 }
 
