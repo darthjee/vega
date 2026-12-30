@@ -48,3 +48,9 @@ proxy/extension/vendor
 
 # Workspace of the release scripts
 /release/
+
+# Graphify generated local state
+/graphify-out/cache/
+/graphify-out/manifest.json
+/graphify-out/cost.json
+/graphify-out/.graphify_*
