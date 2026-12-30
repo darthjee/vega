@@ -6,7 +6,7 @@
 set -euo pipefail
 
 # Stamp lines, read and rewritten as text by the release: keep their exact form.
-VEGA_VERSION="0.3.4"
+VEGA_VERSION="0.4.0"
 VEGA_IMAGE_DIGEST=""
 VEGA_IMAGE_DIGEST_OFFLINE=""
 
