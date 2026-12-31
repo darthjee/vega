@@ -90,7 +90,8 @@ component-extraction conventions to apply as it grows.
 
 `#/api-tokens` and `#/orgs/:orgId/api-tokens` (page key `api-tokens`, "API tokens" in the "My
 account" dropdown) list, create and revoke the API tokens of the active context. The raw token is
-shown once, in a panel, and lives only in component state.
+shown once, in a panel, and lives only in component state. See
+[API tokens — Frontend](../modules/auth/api-tokens/frontend.md) for the page's behavior.
 
 Creating and revoking are gated by `ACTIONS.MANAGE_API_TOKENS` (`'manage_api_tokens'`, minimum
 role `admin`; the personal context counts as `owner`). Any organization member sees the list.

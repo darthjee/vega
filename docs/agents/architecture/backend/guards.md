@@ -50,7 +50,7 @@ else falls through to the cookie path. No production route opts in yet.
 - Token-authenticated responses use the `never` cache class.
 
 The full request-handling table is in the
-[API tokens spec](../../specs/api-tokens/auth-guard.md#request-handling).
+[API tokens page](../../modules/auth/api-tokens.md#authentication-guard).
 
 ## JWT Guard
 

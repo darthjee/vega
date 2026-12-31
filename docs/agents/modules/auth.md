@@ -18,8 +18,9 @@ vega's lightweight per-user login (username/password — see
 - **[Events](auth/events.md)** — the `user.registered` and `password-recovery.requested` events and the in-module recovery-mail listener.
 - **[Testing](auth/testing.md)** — the unit and e2e specs covering the module and their shared in-memory test support.
 
-Related pages: [User approval](auth/user-approval.md) (account statuses and admin review) and
-[Organizations](auth/organizations.md) (optional organization ownership).
+Related pages: [User approval](auth/user-approval.md) (account statuses and admin review),
+[Organizations](auth/organizations.md) (optional organization ownership) and
+[API tokens](auth/api-tokens.md) (resource-scoped Bearer tokens for unattended agents).
 
 CSRF protection for the module's mutating routes (`OriginGuard`) lives in
 [`docs/agents/architecture/security/csrf.md`](../architecture/security/csrf.md).

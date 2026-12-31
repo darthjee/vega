@@ -11,4 +11,5 @@ frontend. Per-module details live in the [Auth module](../modules/auth.md): the
 - **[Per-caller proxy cache](security/per-caller-cache.md)** — the properties that keep the proxy's user-scoped cache from leaking one user's data to another.
 - **[Session-lookup gate](security/session-lookup-gate.md)** — per-request session check in `JwtGuard`: non-disclosure rules, races, accepted risks and costs.
 - **[Owner-scoped data](security/owner-scoped-data.md)** — security properties of user-or-organization-owned data: the 404/403 contract, no client-supplied owner or role, name handling, accepted gaps and what structural tests miss.
+- **[API tokens](security/api-tokens.md)** — rate limiting, global admin visibility, logging and the proxy cache bypass for Bearer tokens.
 - **[Review checklist](security/review-checklist.md)** — the rules reviewers apply to owner-scoped modules and organization routes.
