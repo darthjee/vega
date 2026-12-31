@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke test of the standalone image. Needs only docker, openssl and bash 3.2.
-# See docs/agents/specs/standalone-distribution/releases.md#smoke-test.
+# See docs/agents/architecture/infra/releases.md#smoke-test.
 #
 # Usage: smoke_test.sh <image> <online|offline> [--static-only]
 #

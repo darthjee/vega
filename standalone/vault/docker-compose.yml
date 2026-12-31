@@ -1,7 +1,7 @@
 # Inner compose stack of the standalone distribution. It is copied to /vault in
 # the standalone image. MYSQL_IMAGE, VEGA_IMAGE and TENT_IMAGE come from the
 # /vault/.env written at image build.
-# See docs/agents/specs/standalone-distribution/inner-stack.md.
+# See docs/agents/standalone/inner-stack.md.
 
 x-common: &common
   restart: unless-stopped
