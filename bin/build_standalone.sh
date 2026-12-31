@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the online and offline standalone images locally, for the architecture
 # of the Docker host. Nothing is pushed. bash 3.2, needs only docker.
-# See docs/agents/specs/standalone-distribution/images.md.
+# See docs/agents/standalone/images.md.
 #
 #   darthjee/vega:<v>                        inner application image
 #   darthjee/dev_vega-standalone:<v>         online image

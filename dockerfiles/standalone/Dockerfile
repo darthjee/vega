@@ -1,6 +1,6 @@
 # Standalone distribution image, on top of darthjee/vault. Needs BuildKit; built by
 # bin/build_standalone.sh with the repository root as the context.
-# See docs/agents/specs/standalone-distribution/images.md.
+# See docs/agents/standalone/images.md.
 #
 # Targets:
 #   standalone          online image: the inner images are pulled on first start

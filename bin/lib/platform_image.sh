@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Saves one platform of a multi-arch image as a tarball. Sourced by the
 # standalone build script; bash 3.2, needs only docker.
-# See docs/agents/specs/standalone-distribution/images.md.
+# See docs/agents/standalone/images.md.
 
 # Prints the digest of the linux/<arch> manifest of an index reference. Fails
 # unless the index holds exactly one.
