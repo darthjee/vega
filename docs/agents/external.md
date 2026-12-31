@@ -16,7 +16,7 @@ before making changes involving that tool.
   Navi instance.
 - [Vault](external/vault/README.md) — the Docker-in-Docker image that runs a `docker compose` stack
   inside a single container, shipping an app and its dependencies as one image exposing one
-  port. Kerghan uses it as the base of `darthjee/kerghan-standalone` (see
+  port. vega uses it as the base of `darthjee/vega-standalone` (see
   [Standalone Distribution](standalone.md)). Consulted by the `standalone` agent, which owns the
   Vault-based standalone distribution.
 - [How to Use deku-swarm](external/deku-swarm/README.md) — a zero-dependency, queue-based

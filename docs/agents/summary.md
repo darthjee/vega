@@ -75,6 +75,8 @@ full file before loading it. For a bare link-only table of contents instead, see
     [device-authorization endpoints](backend/routes/auth/device-authorization-endpoints.md),
     [shared behavior](backend/routes/auth/shared-behavior.md) (gate `401`, error codes, cache
     policy) and the [access-token cookie](backend/routes/auth/access-token-cookie.md).
+  - **[Health routes](backend/routes/health.md)** — `/health.json` (liveness with application
+    name and version) and `/ready.json` (database readiness).
   - **[Organization routes](backend/routes/orgs.md)** — `GET`/`POST /orgs.json` and
     `GET`/`PATCH /orgs/:orgId.json`: the five-field organization item, the name rules, strict
     `:orgId` parsing, the `400 → 404 → 403` rename order, uniform errors and cache classes.
@@ -97,8 +99,15 @@ full file before loading it. For a bare link-only table of contents instead, see
   secrets — with each one marked as actually consumed by code or still reserved. Update it
   whenever a "reserved" var gets wired up or a new one is added.
 
-- **[Infra: standalone distribution](architecture/infra/standalone.md)** — The three standalone
-  release jobs, the bats test containers and how the standalone images are built.
+- **[Standalone distribution](standalone.md)** — vega, its database, proxy and frontend as one
+  Vault-based image run by the `vega` client: scope, ownership and the parts
+  [inner stack](standalone/inner-stack.md), [images](standalone/images.md),
+  [client and installer](standalone/client.md), [security](standalone/security.md) and
+  [testing](standalone/testing.md).
+- **[Infra: releases](architecture/infra/releases.md)** — The release image, the three tag-only
+  standalone release jobs, their order, smoke test, published assets and CI variables.
+- **[Infra: standalone tests and images](architecture/infra/standalone.md)** — The bats test
+  containers and how the standalone images are built.
 
 ## API caching
 

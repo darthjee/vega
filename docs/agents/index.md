@@ -9,7 +9,14 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
 - [Flow](flow.md)
 - [Architecture](architecture.md)
 - [Infra](architecture/infra.md)
-  - [Standalone distribution](architecture/infra/standalone.md)
+  - [Releases](architecture/infra/releases.md)
+  - [Standalone tests and images](architecture/infra/standalone.md)
+- [Standalone distribution](standalone.md)
+  - [Inner stack](standalone/inner-stack.md)
+  - [Images](standalone/images.md)
+  - [Client and installer](standalone/client.md)
+  - [Security](standalone/security.md)
+  - [Testing](standalone/testing.md)
 - [Backend architecture](architecture/backend.md)
   - [Stack](architecture/backend/stack.md)
   - [Source layout](architecture/backend/source-layout.md)
@@ -53,6 +60,7 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
   - [Admin routes](backend/routes/admin.md)
   - [Organization routes](backend/routes/orgs.md)
   - [Todo routes](backend/routes/todo.md)
+  - [Health routes](backend/routes/health.md)
 
 ## Conventions
 

@@ -109,6 +109,8 @@ already required by `backend_tests`/`backend_integration`/`backend_checks`, all 
 `release-vega-base(-arm64)` (the dev-only base image) isn't required by anything in this
 workflow at all — nothing downstream depends on it being fresh.
 
+> Folded from spec `docs/agents/specs/standalone-distribution/specs.md` by #16.
+
 ## CI jobs
 
 | Job | Image/Executor | Filter | Purpose |
@@ -129,7 +131,7 @@ workflow at all — nothing downstream depends on it being fresh.
 | `upload_extension` | `darthjee/tent:2.0.0` | tag only | Uploads the proxy PHP extension (test files stripped) |
 | `copy_proxy_configuration` | `darthjee/tent:2.0.0` | tag only | Uploads prod proxy config + restores host-only state (`locals.php`, `.htaccess`) |
 | `release` | `darthjee/vite_vega-base:0.1.0` | tag only | Atomic swap: only runs once every upload/build job above has succeeded |
-| `release-vega` | machine (`ubuntu-2404:current`) | tag only | Publishes `darthjee/vega:<v>` (`bin/release_vega.sh`) — see "Standalone release" |
+| `release-vega` | machine (`ubuntu-2404:current`) | tag only | Publishes `darthjee/vega:<v>` (`bin/release_vega.sh`) — see [Releases](infra/releases.md) |
 | `release-standalone` | machine (`ubuntu-2404:current`) | tag only | Publishes and smoke-tests `darthjee/vega-standalone` (`bin/release_standalone.sh`) |
 | `release-standalone-assets` | machine (`ubuntu-2404:current`) | tag only | Publishes the GitHub release assets and marks the highest release latest (`bin/release_standalone_assets.sh`) |
 
@@ -154,11 +156,16 @@ All four `*-base` images (`vega-base`, `circleci_vega-base`, `production_vega-ba
 `docs/agents/environment-variables.md` for the Docker Hub credentials. The leaf images `vega`
 and `production_vega`, and the local development image `dev_vega` (the tag built by
 `docker-compose` and `make build`), are not published. The exception is `darthjee/vega`, the
-release image of the standalone distribution, published by `release-vega`.
+release image of the standalone distribution, published by `release-vega` (see
+[Releases](infra/releases.md#release-image)). The `base` anchor of `docker-compose.yml` is tagged
+`darthjee/dev_vega`, so a local build never shadows the release image.
+
+> Folded from spec `docs/agents/specs/standalone-distribution/specs.md` by #16.
 
 ## Standalone release
 
-The three tag-only release jobs: see [Standalone release](infra/standalone.md#standalone-release).
+The three tag-only release jobs, the release image and the published assets: see
+[Releases](infra/releases.md).
 
 ### Shared base Dockerfile
 
@@ -261,7 +268,7 @@ docker-compose run --rm circleci config process .circleci/config.yml   # expande
 | `scripts/wake_navi.sh` / `scripts/warm_navi_cache.sh` | Navi cache-warmer scripts — not yet wired into CircleCI, see `docs/agents/cache-warmer.md` |
 | `bin/image.sh` | Builds/pushes a `release-image` instance; `skip_if_not_tag`/`skip_if_unchanged` guards, `qemu`/`push` subcommands |
 | `bin/build_standalone.sh` | Builds the standalone images locally (see "Standalone images"); `bin/lib/platform_image.sh` holds its single-platform save, tested by `bin/test/` |
-| `bin/release_vega.sh`, `bin/release_standalone.sh`, `bin/release_standalone_assets.sh` | The standalone release jobs (see "Standalone release"); helpers in `bin/lib/release.sh`, tests in `bin/test/` |
+| `bin/release_vega.sh`, `bin/release_standalone.sh`, `bin/release_standalone_assets.sh` | The standalone release jobs (see [Releases](infra/releases.md)); helpers in `bin/lib/release.sh`, tests in `bin/test/` |
 | `bin/deploy_frontend.sh` | SSH-based upload/release helpers used by `upload_proxy_files`, `upload_fe_files`, `upload_extension`, `copy_proxy_configuration`, `release` |
 
 ## Migrations on production boot

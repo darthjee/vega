@@ -71,6 +71,14 @@ running `vega_prod_app` locally to sanity-check the production image).
 are set in `.env.dev.sample` — local dev runs entirely on their code-level defaults (see each
 row above). Set them explicitly only if a deployment needs different tuning.
 
+**`VEGA_COOKIE_SECURE`.** Only the [standalone distribution](standalone/client.md) sets it: its
+client passes `true` when the effective `FRONTEND_BASE_URL` is `https`, else `loopback`, never
+`false`. Which variables reach the standalone backend is listed in its
+[environment allowlist](standalone/inner-stack.md#environment-allowlist); a new backend variable
+must be added there too.
+
+> Folded from spec `docs/agents/specs/standalone-distribution/specs.md` by #16.
+
 ### Rotating `VEGA_SECRET_KEY`
 
 Keys must not contain commas, and must not have leading or trailing whitespace. Entries in
@@ -131,6 +139,10 @@ plain shell env vars by `scripts/`/`bin/` during CI jobs. `.circleci/config.yml`
 template's own CircleCI project points these variables at a test Render service and SSH host;
 projects derived from the template point them at their own servers.
 
+The standalone release jobs need only `DOCKER_HUB_USERNAME`, `DOCKER_HUB_PASSWORD` and
+`GITHUB_TOKEN`. Without the Docker Hub credentials they skip publishing and succeed, so a
+pipeline without them is not red (see [releases](architecture/infra/releases.md#ci-variables)).
+
 | Variable | Purpose | Used by |
 |---|---|---|
 | `DOCKER_ID_USER` | Docker Hub namespace for images. The four `*-base` images are published; the leaf images `vega` and `production_vega`, and the local `dev_vega`, are not. The exception is `darthjee/vega`, the release image of the standalone distribution, published by the `release-vega` job. See `docs/agents/architecture/infra.md`. | `bin/image.sh`, `Makefile` |
@@ -146,6 +158,8 @@ projects derived from the template point them at their own servers.
 | `NAVI_API_TOKEN` | Auth token for Navi's `navi-client`. | `scripts/warm_navi_cache.sh` |
 | `VEGA_NAMESPACE` | Combined with the CircleCI workspace ID to build a per-build Navi namespace. | Not yet consumed — reserved for a future `warm-up-cache` job (cache warm-up is out of scope for the current release chain; see `docs/agents/cache-warmer.md`). |
 | `CODACY_PROJECT_TOKEN` | Coverage upload target, read implicitly by Codacy's own uploader script. | `backend_tests`/`jasmine` CI jobs |
+
+> Folded from spec `docs/agents/specs/standalone-distribution/specs.md` by #16.
 
 ## Keeping this doc honest
 

@@ -13,5 +13,7 @@ entity/event-focused `docs/agents/modules/` pages.
   module's lists and items
 - [API tokens](routes/api-tokens.md) — `/api-tokens*.json` and `/orgs/:orgId/api-tokens*.json`:
   create, list and revoke API tokens
+- [Health](routes/health.md) — `/health.json` (liveness, with the application version) and
+  `/ready.json` (readiness)
 
 Future backend modules add their own entry here as they land.
