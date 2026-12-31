@@ -10,7 +10,7 @@ const CHECKS: ReadonlyArray<readonly [name: string, expression: string]> = [
 
 /**
  * Creates the Auth module's `auth_api_tokens` table (see
- * `docs/agents/specs/api-tokens/model.md`). A token is owned by exactly one of a
+ * `docs/agents/modules/auth/api-tokens.md`). A token is owned by exactly one of a
  * user or an organization; `user_id`, `organization_id` and `created_by_user_id`
  * are **logical** references, with no physical FK. Two CHECK constraints
  * (enforced by MySQL 8.0.16+) guarantee that exactly one owner is set and that a

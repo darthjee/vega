@@ -26,11 +26,11 @@ export interface CreatedApiToken {
 }
 
 /**
- * Creates, lists and revokes API tokens (see `docs/agents/specs/api-tokens/`), owned by a user or
- * an organization. Every method takes the request's owner and scopes each query to it. Only the
- * SHA-256 hash of a secret is stored; a token never rotates, and the only later change made here
- * is setting `revokedAt`. Roles are not checked here (`@MinOrgRole` already did), there is no
- * global-admin bypass, and secrets and labels are never logged.
+ * Creates, lists and revokes API tokens (see `docs/agents/modules/auth/api-tokens.md`), owned by
+ * a user or an organization. Every method takes the request's owner and scopes each query to it.
+ * Only the SHA-256 hash of a secret is stored; a token never rotates, and the only later change
+ * made here is setting `revokedAt`. Roles are not checked here (`@MinOrgRole` already did), there
+ * is no global-admin bypass, and secrets and labels are never logged.
  */
 @Injectable()
 export class ApiTokenService {

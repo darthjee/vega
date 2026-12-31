@@ -2,7 +2,7 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 
 
 /**
  * An API token granting access to a single resource (see
- * `docs/agents/specs/api-tokens/model.md`). Owns table `auth_api_tokens`.
+ * `docs/agents/modules/auth/api-tokens.md`). Owns table `auth_api_tokens`.
  *
  * It does not extend `HashedTokenBase`: a token is owned by exactly one of a
  * user or an organization and never expires. `userId`, `organizationId` and
