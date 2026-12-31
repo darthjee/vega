@@ -68,6 +68,21 @@ through the fallback; one that rewrites `Host` still needs the trusted origin.
 `Sec-Fetch-Site`, and `X-Forwarded-Host` must stay trustworthy.** If one strips or rewrites them, `OriginGuard` either fails closed (`403` on
 legitimate requests) or open.
 
+## Cookie `Secure` and the `Host` rewrite
+
+`VEGA_COOKIE_SECURE` (values in [environment variables](../../environment-variables.md)) decides
+per request, when the `access_token` cookie is set and when it is cleared, whether it carries
+`Secure`. The `loopback` value drops it only for a loopback browser-facing host with no `https`
+entry in `X-Forwarded-Proto`. Since Tent [rewrites `Host`](../proxy.md#forwarded-host), that host
+is read from `X-Forwarded-Host`; a rule reading `Host` alone would never match behind the proxy.
+The [standalone distribution](../../standalone/security.md#cookie-mode-and-host-trust) relies on
+this and states why it is safe and which risk is accepted.
+
+Specs cover every value of the setting, loopback and non-loopback host forms,
+`X-Forwarded-Proto: https`, the `Host` fallback and clearing on logout.
+
+> Folded from spec `docs/agents/specs/standalone-distribution/specs.md` by #16.
+
 ## Unauthenticated routes (login CSRF)
 
 `SameSite` can't help routes that need no cookie: `login.json`, `register.json`, `recover.json`,

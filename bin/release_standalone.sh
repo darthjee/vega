@@ -5,7 +5,7 @@
 # Needs release/vega.digest, and records release/standalone.digest and
 # release/standalone-offline.digest. Run by the release-standalone CircleCI job;
 # bash 3.2.
-# See docs/agents/specs/standalone-distribution/releases.md.
+# See docs/agents/architecture/infra/releases.md.
 set -euo pipefail
 
 # Gives bin/build_standalone.sh too; `main` below replaces its own.

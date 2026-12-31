@@ -5,7 +5,7 @@
 # GITHUB_TOKEN, release/standalone.digest and
 # release/standalone-offline.digest. Run by the release-standalone-assets
 # CircleCI job; bash 3.2.
-# See docs/agents/specs/standalone-distribution/releases.md#published-assets.
+# See docs/agents/architecture/infra/releases.md#published-assets.
 set -euo pipefail
 
 # shellcheck source=bin/lib/release.sh

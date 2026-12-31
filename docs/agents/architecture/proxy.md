@@ -71,6 +71,21 @@ Extension classes live in Tent's own namespaces, so their names must be re-check
 with Tent's own classes on every Tent bump (a clash is a fatal "cannot declare class" error on
 every request).
 
+### Forwarded host
+
+`default_proxy` moves the client's `Host` to `X-Forwarded-Host` and sets `Host` to the upstream,
+so the backend never sees the browser's host in `Host`. That rename matches `Host`
+case-sensitively and only overwrites the exact `X-Forwarded-Host` name, which is why
+`ForwardedHostMiddleware` runs before it in the `.json` rule of both `rules/backend.php` files:
+a hand-crafted request cannot leave a second value in another casing. `X-Forwarded-Proto` is left
+as received: it can only add `Secure` to the session cookie, never remove it, and a user's TLS
+proxy needs it (see [CSRF](security/csrf.md#cookie-secure-and-the-host-rewrite)).
+
+PHPUnit specs cover the middleware (every casing of both headers) and the rule wiring in dev and
+prod.
+
+> Folded from spec `docs/agents/specs/standalone-distribution/specs.md` by #16.
+
 ## Coding style
 
 Proxy PHP follows **PSR-12**. The root `phpcs.xml` enforces it for `proxy/extension/lib`,

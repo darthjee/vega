@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Client of the vega standalone distribution, wrapping the `vault` CLI.
 # Compatible with bash 3.2 on Linux and macOS. It sources nothing.
-# See docs/agents/specs/standalone-distribution/client.md.
+# See docs/agents/standalone/client.md.
 
 set -euo pipefail
 

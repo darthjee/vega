@@ -2,7 +2,7 @@
 # Helpers shared by the release scripts (bin/release_*.sh). Sourced; bash 3.2.
 # Sourcing bin/build_standalone.sh gives ROOT_DIR, read_entry and
 # backend_version, and builds nothing.
-# See docs/agents/specs/standalone-distribution/releases.md.
+# See docs/agents/architecture/infra/releases.md.
 
 # shellcheck source=bin/build_standalone.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../build_standalone.sh"

@@ -2,7 +2,7 @@
 # Publishes darthjee/vega:<v>, a multi-arch production backend image, and
 # records its digest in release/vega.digest. An existing tag is never pushed
 # again. Run by the release-vega CircleCI job; bash 3.2.
-# See docs/agents/specs/standalone-distribution/releases.md.
+# See docs/agents/architecture/infra/releases.md.
 set -euo pipefail
 
 # shellcheck source=bin/lib/release.sh
