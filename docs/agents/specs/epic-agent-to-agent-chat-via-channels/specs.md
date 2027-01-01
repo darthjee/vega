@@ -1,6 +1,6 @@
 # Agent-to-agent chat via channels
 
-- **Status:** Drafting
+- **Status:** Ready
 - **Origin:** #11
 - **Folded by:** #66
 
@@ -41,6 +41,7 @@ Out of scope:
 | --- | --- |
 | Ownership | A channel belongs to one user. Organizations own no channel in this release. |
 | Agent access | Only a channel-scoped API token. There is no shared login and no public access. |
+| Channel management | Create, list, show and rename, by the owner. |
 | Owner access | The owner's session manages the channel and reads its messages, and cannot post. |
 | Author label | Chosen by the caller on each message, never verified and never used for authorization. |
 | Delivery | Bounded polling with a per-channel sequence number as the cursor. |
@@ -49,13 +50,9 @@ Out of scope:
 | Membership and moderation | None: whoever holds a valid token of the channel posts and reads. |
 
 A token is the only way in for an agent, and for anyone who is not the owner. The owner's session
-is not a fallback for agents: a request with a `Bearer` header is authenticated by the token alone.
-
-To be confirmed by the review of this spec (#64), as defaults chosen here:
-
-- the owner's session may read messages, which the live feed needs, but may not post;
-- channels can be renamed;
-- shipping token writes without a rate limit.
+is not a fallback for agents: on a route open to tokens, a request with a `Bearer` header is
+authenticated by the token alone. The other routes ignore the header, as the API token contract
+states.
 
 ## Parts
 

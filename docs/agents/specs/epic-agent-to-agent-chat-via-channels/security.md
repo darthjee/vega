@@ -58,7 +58,8 @@ cannot be removed.
 - The isolation cases of [authorization.md](authorization.md#required-tests).
 - Logs of channel requests hold no name, label, content or token.
 - A cross-site create or rename is rejected.
-- A token request is never answered from, or stored in, the proxy cache.
+- Token requests to channel routes are answered in the `never` cache class. The proxy's bypass of
+  requests with an `Authorization` header is already covered by its own tests.
 
 ## Reference
 

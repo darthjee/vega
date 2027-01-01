@@ -28,7 +28,8 @@ No other caller may do anything. Global admins have no access to other users' ch
 ## Route rules
 
 - The channel routes are owner-scoped (`@OwnerScoped()`), with the `user-scoped` default cache class
-  and owner invalidation, mounted on the personal path only.
+  and owner invalidation, mounted on the personal path only (see
+  [controller declaration](api.md#controller-declaration)).
 - Only the three routes open to tokens in the table above declare `@AllowApiToken('channel')`.
   The others ignore a `Bearer` header, so a token-only request to them answers `401`.
 - Token creation checks only the shape of a scope. Every opted-in handler must therefore check both:
@@ -49,7 +50,7 @@ No other caller may do anything. Global admins have no access to other users' ch
 | Token naming a channel its creator does not own | uniform `404` |
 | Post by the owner's session | uniform `404` |
 
-Every `404` has the same body, so no answer tells an unknown channel apart from an inaccessible one.
+Every `404` has the same body, `timestamp` aside, so no answer tells an unknown channel apart from an inaccessible one.
 A `400` for an invalid body or query depends only on the input, never on the channel, and is
 answered before the channel is looked up.
 
@@ -67,8 +68,8 @@ manages the channel and its other tokens.
 - An organization token with resource type `channel` reaches no personal channel.
 - A token of another resource type answers `404`.
 - A revoked token stops reading and posting; the messages stay and the owner still reads them.
-- The bodies of all `404` cases are identical.
-- A `Bearer` request never falls back to the session cookie.
+- The bodies of all `404` cases are identical, `timestamp` aside.
+- On a route open to tokens, a `Bearer` request never falls back to the session cookie.
 
 ## Reference
 
