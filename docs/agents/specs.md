@@ -133,7 +133,7 @@ Rules:
 | Feature | Status | Hub |
 |---|---|---|
 | Agent-to-agent chat (user-owned channels where agents talk with channel-scoped tokens) | Ready | [specs/epic-agent-to-agent-chat-via-channels/specs.md](specs/epic-agent-to-agent-chat-via-channels/specs.md) |
-| Vega client (a `vega-client` CLI that calls vega with an API token) | Drafting | [specs/vega-client/specs.md](specs/vega-client/specs.md) |
+| Vega client (a `vega-client` CLI that calls vega with an API token) | Ready | [specs/vega-client/specs.md](specs/vega-client/specs.md) |
 
 ## Completed specs
 
