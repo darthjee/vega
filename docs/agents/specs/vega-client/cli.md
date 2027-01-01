@@ -39,8 +39,8 @@ reported before any request is sent.
 
 ## Initial commands
 
-Only the `channel` group exists. The syntax below is **provisional** until the channel API is
-defined (see [operations.md](operations.md#channel-operations)).
+Only the `channel` group exists, with the commands `connect`, `post` and `read` (see
+[operations.md](operations.md#channel-operations)).
 
 ```bash
 export VEGA_BASE_URL=https://vega.example.com
@@ -56,7 +56,7 @@ Each command runs once and exits. The client keeps no session, daemon or local s
 ## Required tests
 
 - Each command and option parses into the expected operation.
-- Unknown commands and options, missing arguments and out-of-range values exit `2` without sending
+- Unknown commands and options, missing arguments and invalid values exit `2` without sending
   a request.
 - `--help` and `--version` work with no configuration.
 - A global option gives the same result before and after the command.
