@@ -130,7 +130,9 @@ Rules:
 
 ## Active specs
 
-none
+| Feature | Status | Hub |
+|---|---|---|
+| Vega client (a `vega-client` CLI that calls vega with an API token) | Drafting | [specs/vega-client/specs.md](specs/vega-client/specs.md) |
 
 ## Completed specs
 
