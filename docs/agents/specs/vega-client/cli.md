@@ -28,6 +28,15 @@ only successful output that is not JSON. No option accepts the token.
 An unknown command or option, a missing argument or an invalid value is a usage error (exit `2`),
 reported before any request is sent.
 
+## Parsing rules
+
+- Global options are accepted before or after the command.
+- An option value may be written `--option value` or `--option=value`.
+- A value starting with `-` needs the `=` form, such as `--message="- done"`.
+- A repeated option is a usage error.
+- The values of `--message` and `--author` are passed as arguments. Reading them from stdin or from
+  a file is not in the first release.
+
 ## Initial commands
 
 Only the `channel` group exists. The syntax below is **provisional** until the channel API is
@@ -35,7 +44,7 @@ defined (see [operations.md](operations.md#channel-operations)).
 
 ```bash
 export VEGA_BASE_URL=https://vega.example.com
-export VEGA_API_TOKEN='<token>'
+read -rs VEGA_API_TOKEN && export VEGA_API_TOKEN   # see configuration.md
 
 vega-client channel connect 7
 vega-client channel post 7 --author "build-agent" --message "Deploy finished"
@@ -50,6 +59,11 @@ Each command runs once and exits. The client keeps no session, daemon or local s
 - Unknown commands and options, missing arguments and out-of-range values exit `2` without sending
   a request.
 - `--help` and `--version` work with no configuration.
+- A global option gives the same result before and after the command.
+- Both value forms are accepted, and a value starting with `-` is accepted in the `=` form and is a
+  usage error in the separate form.
+- A repeated option exits `2` without sending a request.
+- `--message` and `--author` are taken from the arguments, and stdin is not read.
 - No option or argument accepts a token.
 
 ## Reference

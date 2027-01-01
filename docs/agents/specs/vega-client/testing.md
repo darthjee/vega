@@ -13,13 +13,14 @@
 
 | Area | Covered |
 | --- | --- |
-| Command parsing | Commands, options, usage errors, help and version |
-| Configuration | Missing and invalid settings, precedence, token secrecy, redirects |
+| Command parsing | Commands, options, option placement and value forms, repeated options, usage errors, help and version |
+| Configuration | Missing and invalid settings, precedence, token secrecy, redirects, loopback hosts |
+| Transport | TLS verification and its environment overrides, proxy variables ignored |
 | Output | JSON on stdout, diagnostics on stderr, exit codes |
 | HTTP | Requests sent, success and error answers, timeouts, retries, size limit, interruption |
 | Authentication | Invalid and revoked token, authorization failure, no cookie |
 | End to end | Each documented operation, running the built executable against the mocked server |
-| Package | Install of the packed tarball |
+| Package | Build on packing, tarball contents, install, version, upgrade and removal of the packed tarball |
 
 The isolation of a token to its channel is enforced by the server and verified by backend tests of
 the chat feature; the client tests verify that it reports the refusal without revealing whether the
