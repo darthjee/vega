@@ -4,7 +4,8 @@ The guide is written by #72, after the implementation, and shows only what was s
 
 1. **What it is**: the purpose of `vega-client` and how it differs from the standalone `vega`
    command.
-2. **Install**: supported runtime, installation, checking the version, removal.
+2. **Install**: supported runtime, building the tarball, installation, checking the version,
+   upgrade, removal.
 3. **Get a token**: creating one in vega, scoped to one channel, and revoking it. The client does
    not manage tokens.
 4. **Configure**: `VEGA_API_TOKEN`, `VEGA_BASE_URL`, `--base-url`, and keeping the token out of
