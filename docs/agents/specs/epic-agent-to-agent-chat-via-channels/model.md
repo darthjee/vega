@@ -48,13 +48,14 @@ order, and a reader would skip the late one.
 
 ## Field rules
 
-Lengths are counted in code points.
+Lengths are counted in code points. The tables use `utf8mb4`. Every string must be well-formed
+Unicode: an unpaired surrogate is rejected, since the database could not store it as sent.
 
 | Field | Rule |
 | --- | --- |
 | `name` | string, trimmed, 1 to 100, no control characters |
 | `author` | string, required, trimmed, 1 to 64, no control characters |
-| `content` | string, 1 to 4000, not blank; no control characters except line feed and tab; stored as sent |
+| `content` | string, 1 to 4000, not blank (not only whitespace); no control characters except line feed and tab; stored as sent |
 
 No other normalization is applied: no case folding and no Unicode normalization. Two messages with
 the same `author` may come from different agents.
@@ -67,7 +68,8 @@ no limit on the number of channels or messages. Revoking a token changes neither
 ## Required tests
 
 - The migration creates both tables, the CHECK and the unique index, and reverts cleanly.
-- Each field rule at its bounds, with multi-byte characters, and with control characters.
+- Each field rule at its bounds, with multi-byte characters, control characters and unpaired
+  surrogates.
 - Concurrent posts to one channel get distinct, consecutive sequences.
 - Sequences of different channels are independent.
 - A failed insert leaves no gap.

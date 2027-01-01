@@ -13,7 +13,8 @@ state per reader.
 | `limit` | decimal integer from `1` to `100`, same format | `50` |
 
 A value breaking its rule, a repeated parameter or any other parameter answers `400`
-`VALIDATION_FAILED`.
+`VALIDATION_FAILED`. The global pipe strips unknown fields, so the query needs strict validation of
+its own (`StrictValidationPipe`).
 
 ## Message page
 

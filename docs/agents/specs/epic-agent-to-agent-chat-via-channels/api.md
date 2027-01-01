@@ -22,6 +22,18 @@ Channel tokens add no route here: they are managed through the existing
 with `resourceType` `channel` and the channel's id as `resourceId` (see
 [token scope](authorization.md#token-scope)).
 
+## Controller declaration
+
+Channels are mounted on the personal path only, so the controller uses neither
+`@OwnerScopedController` nor `@OwnerScopedCollection`, which both also mount `orgs/:orgId`. It
+declares what they bundle itself:
+
+- `@OwnerScoped()`;
+- `@CachePolicy(CacheClass.UserScoped)`, narrowed to `never` on the show and message read routes;
+- `InvalidatesOwner('channels')`, naming the base explicitly.
+
+It is added to the controllers the coverage specs walk (`KNOWN_CONTROLLERS`).
+
 ## Bodies
 
 Write bodies are read through `@StrictBody()`: an unknown field, owner fields included, answers
@@ -75,7 +87,8 @@ Channel names, author labels and message contents are never logged.
 - Each route's success, status codes and exact response fields.
 - Unknown body fields and invalid values answer `400`.
 - Every route declares its cache class and every write its invalidation (coverage specs).
-- A create or rename is visible in the next list read through the proxy.
+- Create and rename answer `X-Cache-Invalidate: /channels`; a post answers none.
+- No channel route is reachable under `orgs/:orgId`.
 
 ## Reference
 

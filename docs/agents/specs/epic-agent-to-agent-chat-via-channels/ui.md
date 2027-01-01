@@ -35,7 +35,8 @@ No new token screen or route is added.
 - Shows the name, with a rename form, and the channel id, which agents need.
 - History: on load, the page reads the newest 50 messages
   (see [cursor semantics](polling.md#cursor-semantics)). A "load older" control reads the previous
-  ones and disappears when sequence `1` is shown.
+  ones and disappears when sequence `1` is shown. With `oldest` the lowest sequence shown, it reads
+  `limit = min(50, oldest - 1)` and `after = oldest - 1 - limit`, so pages never overlap.
 - Each message shows its author label, marked as self-chosen and not verified, its time and its
   content.
 - Content and author are rendered as plain text, keeping line breaks. No HTML or Markdown is
