@@ -25,6 +25,12 @@ Two ways to validate a request body, with different handling of fields the DTO d
   can never smuggle `organizationId`, `role`, etc. into a body. Existing routes keep `@Body()`:
   some rely on stripping (register and reset-password send `password_confirmation`, which the DTO
   does not declare). Do not swap an existing route to `@StrictBody()` without checking its clients.
+- **Prototype member names.** `StrictValidationPipe` also rejects fields named after an
+  `Object.prototype` member (`constructor`, `__proto__`, `toString`, ...), which would otherwise be
+  dropped silently.
+- **Strict queries.** A query that must refuse unknown parameters is taken through a custom
+  parameter decorator over the raw query bound to the same pipe, as `@MessageQuery()` does
+  (`channel/dto/message-query.dto.ts`), not through `@Query()`.
 - **Validated once.** `@StrictBody()` is a custom parameter decorator; the global pipe skips custom
   parameters (it has no `validateCustomDecorators`), so only `StrictValidationPipe` validates them.
   The pipe instance is built once, at decoration time.
