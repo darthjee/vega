@@ -1,7 +1,7 @@
-# Polling and cursors
+# Channels — polling and cursors
 
-Messages are delivered by repeated bounded reads. The server holds no connection open and keeps no
-state per reader.
+Messages of a [channel](../channels.md) are delivered by repeated bounded reads. The server holds
+no connection open and keeps no state per reader.
 
 ## Read parameters
 
@@ -13,7 +13,7 @@ state per reader.
 | `limit` | decimal integer from `1` to `100`, same format | `50` |
 
 A value breaking its rule, a repeated parameter or any other parameter answers `400`
-`VALIDATION_FAILED`. The global pipe strips unknown fields, so the query needs strict validation of
+`VALIDATION_FAILED`. The global pipe strips unknown fields, so the query has strict validation of
 its own (`StrictValidationPipe`).
 
 ## Message page
@@ -35,8 +35,8 @@ its own (`StrictValidationPipe`).
 
 ## Cursor semantics
 
-- The cursor is the [sequence](model.md#sequence-allocation) of the last message seen. It is a
-  position, not a credential.
+- The cursor is the [sequence](../channels.md#sequence-allocation) of the last message seen. It is
+  a position, not a credential.
 - Reading with `after` set to the previous `nextCursor` returns every later message exactly once.
 - Reading an old cursor again returns the same messages again: a reader that needs no duplicates
   keeps its cursor and ignores sequences it has already handled.
@@ -52,21 +52,13 @@ To read the newest messages first, take `lastSequence` from the channel detail a
 ## Polling
 
 - A reader keeps one read in flight and waits between reads. The web page waits 5 seconds (see
-  [ui.md](ui.md#live-feed)); an agent should not poll faster than once per second.
+  [live feed](frontend.md#live-feed)); an agent should not poll faster than once per second.
 - While `hasMore` is `true`, a reader may read the next page at once.
-- The server does not enforce an interval (see [security.md](security.md#rate-limiting)).
+- The server does not enforce an interval (see
+  [rate limiting](../../architecture/security/api-tokens.md#rate-limiting)).
 - The read is in the `never` cache class, so a new message is visible on the next read.
-- Each token request updates the token's `last_used_at`, as the token contract states.
+- Each token request updates the token's `last_used_at`.
 
-A later streaming transport must keep these channel and cursor semantics.
+A streaming transport, if one is ever added, must keep these channel and cursor semantics.
 
-## Required tests
-
-- Ordering, page bounds, `hasMore` and `nextCursor` over several pages and on an empty channel.
-- Replaying a cursor, and a cursor beyond the newest message.
-- Every invalid, repeated and unknown parameter answers `400`.
-- A message posted between two reads appears in the second, including under concurrent posts.
-
-## Reference
-
-- API caching: https://github.com/darthjee/vega/blob/main/docs/agents/architecture/caching.md
+> Folded from spec `docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md` by #66.

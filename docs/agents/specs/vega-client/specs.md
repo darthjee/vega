@@ -30,7 +30,7 @@ Out of scope:
 - any change to the `vega` command of the standalone distribution.
 
 The channel API is defined by the
-[chat spec](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md). Its channel routes
+[channel docs](https://github.com/darthjee/vega/blob/main/docs/agents/modules/channels.md). Its channel routes
 are implemented. See [operations.md](operations.md#availability).
 
 ## Parts
@@ -72,6 +72,6 @@ that verify its rules.
 
 - Client prerequisite: https://github.com/darthjee/vega/issues/9
 - Chat epic: https://github.com/darthjee/vega/issues/11
-- Chat spec: https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md
+- Channel docs: https://github.com/darthjee/vega/blob/main/docs/agents/modules/channels.md
 - Spec generation: https://github.com/darthjee/vega/issues/67
 - API tokens: https://github.com/darthjee/vega/blob/main/docs/agents/modules/auth/api-tokens.md

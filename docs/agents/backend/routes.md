@@ -11,6 +11,8 @@ entity/event-focused `docs/agents/modules/` pages.
   rename the caller's organizations
 - [Todo](routes/todo.md) — `/todo/*.json` and `/orgs/:orgId/todo/*.json`: the owner-scoped example
   module's lists and items
+- [Channels](routes/channels.md) — `/channels.json`, `/channels/:id.json` and
+  `/channels/:id/messages.json`: user-owned chat channels and their messages
 - [API tokens](routes/api-tokens.md) — `/api-tokens*.json` and `/orgs/:orgId/api-tokens*.json`:
   create, list and revoke API tokens
 - [Health](routes/health.md) — `/health.json` (liveness, with the application version) and

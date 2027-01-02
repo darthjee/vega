@@ -7,9 +7,9 @@ guard's answers are described there.
 
 API token requests are not rate-limited.
 
-The channel show route (`GET /channels/:id.json`) and the channel message routes (`GET` and
-`POST /channels/:id/messages.json`) opt in with `@AllowApiToken()`. The decision for channel routes
-is **no rate limit** in the first version:
+The [channel](channels.md) show route (`GET /channels/:id.json`) and the channel message routes
+(`GET` and `POST /channels/:id/messages.json`) opt in with `@AllowApiToken()`. The decision for
+channel routes is **no rate limit**:
 
 - only holders of tokens the owner created can use them;
 - the damage of a leaked or misbehaving token is limited to one channel: reading it, and
@@ -35,6 +35,8 @@ behavior, not commitments):
 - **Invalid tokens:** no separate throttle.
 
 > Folded from spec `docs/agents/specs/api-tokens/specs.md` by #8.
+
+> Folded from spec `docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md` by #66.
 
 ## Global admin visibility
 

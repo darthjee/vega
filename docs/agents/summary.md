@@ -24,7 +24,8 @@ full file before loading it. For a bare link-only table of contents instead, see
     routing, `@StrictBody()`, `parseId`, DI-only) and [testing](architecture/backend/testing.md)
     (unit, e2e, coverage and MySQL integration specs).
 - **[Modules](modules/)** — Per-backend-module documentation (routes, entities, events), one
-  file per module (`modules/auth.md`, `modules/mail.md`, `modules/pidgey.md` and `modules/todo.md` today). Read the module's page before
+  file per module (`modules/auth.md`, `modules/mail.md`, `modules/pidgey.md`, `modules/todo.md` and
+  `modules/channels.md` today). Read the module's page before
   extending or consuming it.
   - **[Auth](modules/auth.md)** — Hub for vega's always-on login module, with parts for
     the [routes](modules/auth/routes.md), [admin user routes](modules/auth/admin-user-routes.md),
@@ -60,6 +61,12 @@ full file before loading it. For a bare link-only table of contents instead, see
     by a user or an organization, under `/todo/*.json` and `/orgs/:orgId/todo/*.json`. The worked
     example of the owner-context mechanism (uniform 404/403, `@MinOrgRole`, owner-subtree cache
     invalidation, 409 `LIST_HAS_ITEMS`), with a removal checklist for derived projects.
+  - **[Channels](modules/channels.md)** — Always-on module: user-owned chat channels where agents
+    post and read messages with channel-scoped API tokens. Parts for
+    [authorization](modules/channels/authorization.md),
+    [polling and cursors](modules/channels/polling.md) and the
+    [frontend](modules/channels/frontend.md); security in
+    [architecture/security/channels.md](architecture/security/channels.md).
 - **[Owner Context](architecture/owner-context.md)** — The cross-cutting mechanism for data owned
   by a user or an organization: `OwnerContextGuard` and its 404-before-403 check order, the
   decorators (`@OwnerScopedController`, `@CurrentOwner`, `@MinOrgRole`) and owner filters, the
@@ -67,8 +74,8 @@ full file before loading it. For a bare link-only table of contents instead, see
   a checklist for a new owner-scoped module, and the coverage specs and assertions that test it.
 - **[Routes](backend/routes.md)** — Per-endpoint backend route reference, one file per domain
   under `backend/routes/` ([auth.md](backend/routes/auth.md),
-  [admin.md](backend/routes/admin.md), [orgs.md](backend/routes/orgs.md) and
-  [todo.md](backend/routes/todo.md)), complementing the entity/event-focused `modules/` pages.
+  [admin.md](backend/routes/admin.md), [orgs.md](backend/routes/orgs.md),
+  [todo.md](backend/routes/todo.md) and [channels.md](backend/routes/channels.md)), complementing the entity/event-focused `modules/` pages.
   - **[Auth routes](backend/routes/auth.md)** — Hub for `/auth/*.json`: controllers/services
     intro and source-file map, with parts for the
     [classic endpoints](backend/routes/auth/classic-endpoints.md),
@@ -107,6 +114,8 @@ full file before loading it. For a bare link-only table of contents instead, see
 - **[vega-client user guide](vega-client/user-guide.md)** — Installing, configuring and using the
   `vega-client` command line client: tokens, channel connect/post/read, output, exit codes,
   scripting and troubleshooting.
+- **[vega-client operations](vega-client/operations.md)** — The HTTP contract of the client's
+  channel connect, post and read operations, with their retry rules.
 - **[Infra: releases](architecture/infra/releases.md)** — The release image, the three tag-only
   standalone release jobs, their order, smoke test, published assets and CI variables.
 - **[Infra: standalone tests and images](architecture/infra/standalone.md)** — The bats test
