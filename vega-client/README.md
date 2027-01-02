@@ -3,6 +3,9 @@
 Command line client of the vega API: connect to a channel, post to it and read it, with an API
 token. `vega-client --help` lists the commands and the environment variables they use.
 
+See the [user guide](https://github.com/darthjee/vega/blob/main/docs/agents/vega-client/user-guide.md)
+to install, configure and use it.
+
 ## Supported runtime
 
 Node.js 22 or later, on Linux and macOS. The installed package has no dependencies and needs no

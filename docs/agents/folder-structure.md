@@ -93,6 +93,7 @@
 | `architecture/` | Per-area architecture pages (`proxy.md`, `frontend.md`, `backend.md`, `modular-pattern.md`, `infra.md` with the `infra/` sub-pages `releases.md` and `standalone.md`) |
 | `modules/` | Per-backend-module documentation (routes, entities, events) — `auth.md`, `mail.md`, `pidgey.md`, `todo.md` and the `auth/` sub-pages |
 | `standalone.md`, `standalone/` | The standalone distribution: hub plus inner stack, images, client, security and testing pages |
+| `vega-client/` | Documentation of the `vega-client` command line client: the [user guide](vega-client/user-guide.md) |
 | `specs/` | Temporary per-feature spec folders (`specs/<feature>/`), listed in and governed by `specs.md`; each is deleted once its feature is folded into the permanent docs |
 | `plans/` | Implementation plans, one directory per issue |
 | `issues/` | Detailed specs for open issues, one file per issue |

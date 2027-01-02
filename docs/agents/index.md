@@ -17,6 +17,7 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
   - [Client and installer](standalone/client.md)
   - [Security](standalone/security.md)
   - [Testing](standalone/testing.md)
+- [vega-client user guide](vega-client/user-guide.md)
 - [Backend architecture](architecture/backend.md)
   - [Stack](architecture/backend/stack.md)
   - [Source layout](architecture/backend/source-layout.md)
