@@ -25,6 +25,8 @@ class AccessLogTestModule implements NestModule {
 
 export interface ChannelTestContext extends ApiTokenTestContext {
   readonly channels: ReturnType<typeof createInMemoryRepo<Channel>>;
+  readonly messages: ReturnType<typeof createInMemoryRepo<ChannelMessage>>;
+  post: (id: number | string, token: string, body?: object) => request.Test;
   anonymous: (method: Method, path: string, body?: object) => request.Test;
   bearer: (method: Method, path: string, token: string, body?: object) => request.Test;
   createChannel: (username: string, name?: string) => Promise<number>;
@@ -42,6 +44,37 @@ export interface ChannelTestContext extends ApiTokenTestContext {
  */
 export function channelPath(id: number | string): string {
   return `/channels/${id}.json`;
+}
+
+/**
+ * The URL of a channel's messages.
+ * @param {number | string} id - The channel id.
+ * @returns {string} `/channels/<id>/messages.json`.
+ */
+export function messagesPath(id: number | string): string {
+  return `/channels/${id}/messages.json`;
+}
+
+// The two repos of the module, with a `transaction` handing out both (and the `Repository` methods
+// that sequence allocation needs). Not a real transaction: see the MySQL integration spec.
+function createChannelRepos(): Pick<ChannelTestContext, 'channels' | 'messages'> {
+  const channels = createInMemoryRepo<Channel>();
+  const messages = createInMemoryRepo<ChannelMessage>();
+  const channelRepo = {
+    ...channels,
+    increment: async ({ id }: { id: number }, field: 'lastSequence', by: number): Promise<void> => {
+      channels.rows.filter((row) => row.id === id).forEach((row) => {
+        row[field] += by;
+      });
+    },
+    findOneByOrFail: async (where: Partial<Channel>): Promise<Channel> => (await channels.findOneBy(where)) as Channel,
+  };
+
+  messages.manager.transaction = async <R>(
+    callback: (manager: { getRepository: (entity?: unknown) => unknown }) => Promise<R>,
+  ): Promise<R> => callback({ getRepository: (entity) => (entity === Channel ? channelRepo : messages) });
+
+  return { channels, messages };
 }
 
 /**
@@ -63,18 +96,19 @@ export function withoutTimestamp(response: request.Response): object {
  * @returns {ChannelTestContext} The app and its request helpers.
  */
 export function useChannelTestApp(): ChannelTestContext {
-  const channels = createInMemoryRepo<Channel>();
+  const { channels, messages } = createChannelRepos();
   const ctx = useApiTokenTestApp({
     apiTokenGuard: true,
     imports: [ChannelModule, AccessLogTestModule],
     repoOverrides: [
       [Channel, channels],
-      [ChannelMessage, createInMemoryRepo<ChannelMessage>()],
+      [ChannelMessage, messages],
     ],
   });
 
   beforeEach(() => {
     channels.rows.splice(0, channels.rows.length);
+    messages.rows.splice(0, messages.rows.length);
   });
 
   const withBody = (test: request.Test, body?: object): request.Test => (body === undefined ? test : test.send(body));
@@ -84,6 +118,9 @@ export function useChannelTestApp(): ChannelTestContext {
 
   const bearer = (method: Method, path: string, token: string, body?: object): request.Test =>
     anonymous(method, path, body).set('Authorization', `Bearer ${token}`);
+
+  const post: ChannelTestContext['post'] = (id, token, body = { author: 'agent', content: 'hello' }) =>
+    bearer('post', messagesPath(id), token, body);
 
   const createChannel = async (username: string, name = 'deploys'): Promise<number> => {
     const response = await ctx.send('post', '/channels.json', username, { name }).expect(201);
@@ -101,7 +138,7 @@ export function useChannelTestApp(): ChannelTestContext {
   };
 
   return Object.defineProperties(
-    { channels, anonymous, bearer, createChannel, issueToken },
+    { channels, messages, post, anonymous, bearer, createChannel, issueToken },
     Object.getOwnPropertyDescriptors({
       get app() {
         return ctx.app;

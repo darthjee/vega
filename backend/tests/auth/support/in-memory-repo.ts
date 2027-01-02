@@ -70,7 +70,11 @@ export function createInMemoryRepo<T extends { id?: number }>() {
       );
     },
     find: async (
-      { where, order }: { where?: Partial<T> | Partial<T>[]; order?: Partial<Record<keyof T, 'ASC' | 'DESC'>> } = {},
+      { where, order, take }: {
+        where?: Partial<T> | Partial<T>[];
+        order?: Partial<Record<keyof T, 'ASC' | 'DESC'>>;
+        take?: number;
+      } = {},
     ): Promise<T[]> => {
       const conditions = where ? (Array.isArray(where) ? where : [where]) : [];
       const matched =
@@ -85,13 +89,13 @@ export function createInMemoryRepo<T extends { id?: number }>() {
       const [field, direction] = order ? (Object.entries(order)[0] as [string, 'ASC' | 'DESC']) : [];
 
       if (!field) {
-        return matched;
+        return matched.slice(0, take);
       }
 
       return matched.sort((a, b) => {
         const diff = new Date((a as never)[field]).getTime() - new Date((b as never)[field]).getTime();
         return direction === 'DESC' ? -diff : diff;
-      });
+      }).slice(0, take);
     },
     findOneBy: async (where: Partial<T>): Promise<T | null> =>
       rows.find((row) =>
