@@ -358,3 +358,5 @@ use HTTP proxies.
 The answer is not what a vega API gives. The usual cause is a server URL pointing somewhere else:
 check the host and the path prefix. Redirects are not followed, so use the final address, for
 instance `https` instead of `http`.
+
+> Folded from spec `docs/agents/specs/vega-client/specs.md` by #71.

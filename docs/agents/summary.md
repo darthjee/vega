@@ -111,11 +111,18 @@ full file before loading it. For a bare link-only table of contents instead, see
   [inner stack](standalone/inner-stack.md), [images](standalone/images.md),
   [client and installer](standalone/client.md), [security](standalone/security.md) and
   [testing](standalone/testing.md).
+- **[vega-client](vega-client.md)** — Hub for the command line client of the API: what it does,
+  what it leaves out and its pages.
+- **[vega-client CLI design](vega-client/cli.md)** — Command structure and parsing rules.
+- **[vega-client configuration](vega-client/configuration.md)** — Token and server URL settings,
+  token secrecy, TLS and proxies.
+- **[vega-client packaging](vega-client/packaging.md)** — The npm package, how it is built and
+  delivered, its version and its pack and install checks.
 - **[vega-client user guide](vega-client/user-guide.md)** — Installing, configuring and using the
   `vega-client` command line client: tokens, channel connect/post/read, output, exit codes,
   scripting and troubleshooting.
 - **[vega-client operations](vega-client/operations.md)** — The HTTP contract of the client's
-  channel connect, post and read operations, with their retry rules.
+  channel connect, post and read operations: retries, response checks, output and limits.
 - **[Infra: releases](architecture/infra/releases.md)** — The release image, the three tag-only
   standalone release jobs, their order, smoke test, published assets and CI variables.
 - **[Infra: standalone tests and images](architecture/infra/standalone.md)** — The bats test

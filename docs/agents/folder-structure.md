@@ -7,7 +7,7 @@
 | `backend/` | Node.js/NestJS app, TypeScript + TypeORM/MySQL (the Auth, Mail, Pidgey and Todo modules exist — the domain data model is left to each project, see `docs/agents/product.md`) |
 | `frontend/` | React 19 + Vite app — the login modal, device-authorization flow, hash routing, and `client/` HTTP layer already exist; application views are added per project |
 | `proxy/` | PHP Tent proxy config (`dev_configuration/`, `prod_configuration/`, `extension/`) |
-| `vega-client/` | `vega-client` command line client of the API, TypeScript/Node.js with no runtime dependencies: command parsing, configuration, transport and the channel operations (`src/`), their Jest specs (`tests/`), the npm pack and install checks (`packaging/`) and the package README, shipped in the tarball with the compiled output — see `docs/agents/specs/vega-client/specs.md` |
+| `vega-client/` | `vega-client` command line client of the API, TypeScript/Node.js with no runtime dependencies: command parsing, configuration, transport and the channel operations (`src/`), their Jest specs (`tests/`), the npm pack and install checks (`packaging/`) and the package README, shipped in the tarball with the compiled output — see `docs/agents/vega-client.md` |
 | `standalone/` | Standalone distribution: the inner compose stack (`vault/`) with its Tent configuration, the `vega` client (`bin/vega`), its installer (`install.sh`), `config.example` and the bats tests (`test/`) |
 | `images` | Pin file for the external images of the standalone distribution (`<key>=<repo>:<tag>@sha256:<digest>`) |
 | `dockerfiles/` | `base/` (one shared Dockerfile for all four `*-base` images) plus one directory per leaf image |
@@ -93,7 +93,7 @@
 | `architecture/` | Per-area architecture pages (`proxy.md`, `frontend.md`, `backend.md`, `modular-pattern.md`, `infra.md` with the `infra/` sub-pages `releases.md` and `standalone.md`) |
 | `modules/` | Per-backend-module documentation (routes, entities, events) — `auth.md`, `mail.md`, `pidgey.md`, `todo.md` and the `auth/` sub-pages |
 | `standalone.md`, `standalone/` | The standalone distribution: hub plus inner stack, images, client, security and testing pages |
-| `vega-client/` | Documentation of the `vega-client` command line client: the [user guide](vega-client/user-guide.md) |
+| `vega-client.md`, `vega-client/` | The `vega-client` command line client: [hub](vega-client.md), user guide, CLI design, configuration, operations and packaging |
 | `specs/` | Temporary per-feature spec folders (`specs/<feature>/`), listed in and governed by `specs.md`; each is deleted once its feature is folded into the permanent docs |
 | `plans/` | Implementation plans, one directory per issue |
 | `issues/` | Detailed specs for open issues, one file per issue |
