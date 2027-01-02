@@ -17,6 +17,7 @@ export const ROUTES_PERSONAL = [
   ['/admin/users', 'admin-users'],
   ['/account/authorization-requests', 'authorization-requests'],
   ['/account/my-account', 'my-account'],
+  ['/channels/:id', 'channel-show'],
   ['/channels', 'channels'],
   ['/', 'home'],
 ];

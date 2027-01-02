@@ -30,6 +30,7 @@ describe('HashRouteResolver', () => {
       ['#/account/authorization-requests', 'authorization-requests'],
       ['#/account/my-account', 'my-account'],
       ['#/channels', 'channels'],
+      ['#/channels/7', 'channel-show'],
       ['#/', 'home'],
       ['', 'home'],
     ].forEach(([hash, page]) => {
@@ -52,6 +53,7 @@ describe('HashRouteResolver', () => {
   describe('channel routes', () => {
     it('has no organization variant', () => {
       expect(resolve('#/orgs/5/channels')).toEqual({ page: 'home', context: PERSONAL });
+      expect(resolve('#/orgs/5/channels/7')).toEqual({ page: 'home', context: PERSONAL });
     });
   });
 
