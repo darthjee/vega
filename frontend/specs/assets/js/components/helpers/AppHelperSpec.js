@@ -9,6 +9,7 @@ import OrganizationNew from '../../../../../assets/js/components/resources/organ
 import OrganizationOverview from '../../../../../assets/js/components/resources/organizations/pages/OrganizationOverview.jsx';
 import OrganizationEdit from '../../../../../assets/js/components/resources/organizations/pages/OrganizationEdit.jsx';
 import ApiTokens from '../../../../../assets/js/components/resources/apiTokens/pages/ApiTokens.jsx';
+import Channels from '../../../../../assets/js/components/resources/channels/pages/Channels.jsx';
 import NotFound from '../../../../../assets/js/components/common/notFound/NotFound.jsx';
 import HashRouteResolver from '../../../../../assets/js/utils/routing/HashRouteResolver.js';
 
@@ -83,6 +84,7 @@ describe('AppHelper', () => {
     ['org-new', OrganizationNew],
     ['org-overview', OrganizationOverview],
     ['org-edit', OrganizationEdit],
+    ['channels', Channels],
     ['not-found', NotFound],
   ].forEach(([key, Page]) => {
     it(`maps the ${key} key to its page`, () => {

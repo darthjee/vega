@@ -42,6 +42,9 @@ const DEFAULT_TODO_HREF = '#/todo/lists';
 /** Fallback href of the "API tokens" item (the Personal tokens). */
 const DEFAULT_API_TOKENS_HREF = '#/api-tokens';
 
+/** Fallback href of the Channels link (channels are Personal only). */
+const DEFAULT_CHANNELS_HREF = '#/channels';
+
 /**
  * Render the To-do nav link, only shown once logged in and approved.
  *
@@ -56,6 +59,22 @@ function renderTodoLink(isLoggedIn, pending, todoHref) {
   }
 
   return <Nav.Link href={todoHref}>To-do</Nav.Link>;
+}
+
+/**
+ * Render the Channels nav link, only shown once logged in and approved, in the Personal context.
+ *
+ * @param {boolean} isLoggedIn - Whether a session is currently active.
+ * @param {boolean} pending - Whether the session is awaiting admin approval.
+ * @param {string|null} channelsHref - The channel list hash, or `null` outside Personal.
+ * @returns {React.ReactElement|null} The Channels link, or `null`.
+ */
+function renderChannelsLink(isLoggedIn, pending, channelsHref) {
+  if (!isLoggedIn || pending || !channelsHref) {
+    return null;
+  }
+
+  return <Nav.Link href={channelsHref}>Channels</Nav.Link>;
 }
 
 /**
@@ -119,8 +138,8 @@ function renderAuthLinks(isLoggedIn, isAdmin, onLogout, onOpenLogin, pending, ap
  */
 const HeaderHelper = {
   /**
-   * Render the application navigation bar: the brand, then the context switcher and the To-do
-   * link (once logged in and approved) followed by the auth links.
+   * Render the application navigation bar: the brand, then the context switcher, the To-do and
+   * Channels links (once logged in and approved) followed by the auth links.
    *
    * @param {boolean} isLoggedIn - Whether a session is currently active.
    * @param {boolean} isAdmin - Whether the current session belongs to an admin user.
@@ -134,11 +153,13 @@ const HeaderHelper = {
    *   `#/orgs/5/todo/lists`); defaults to the Personal `#/todo/lists`.
    * @param {string} [apiTokensHref] - The "API tokens" item target in the active owner context;
    *   defaults to the Personal `#/api-tokens`.
+   * @param {string|null} [channelsHref] - The Channels link target; `null` hides the link (outside
+   *   the Personal context). Defaults to `#/channels`.
    * @returns {React.ReactElement} The rendered navigation bar.
    */
   render(
     isLoggedIn, isAdmin, onLogout, onOpenLogin, pending = false, todoHref = DEFAULT_TODO_HREF,
-    apiTokensHref = DEFAULT_API_TOKENS_HREF,
+    apiTokensHref = DEFAULT_API_TOKENS_HREF, channelsHref = DEFAULT_CHANNELS_HREF,
   ) {
     return (
       <Navbar bg="light" expand="md">
@@ -149,6 +170,7 @@ const HeaderHelper = {
             <Nav className="me-auto">
               <ContextSwitcher loggedIn={isLoggedIn} pending={pending} />
               {renderTodoLink(isLoggedIn, pending, todoHref)}
+              {renderChannelsLink(isLoggedIn, pending, channelsHref)}
               {renderAuthLinks(
                 isLoggedIn, isAdmin, onLogout, onOpenLogin, pending, apiTokensHref,
               )}
