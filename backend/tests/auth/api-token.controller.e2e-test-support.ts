@@ -29,7 +29,7 @@ export const API_TOKEN_SETUP_TIMEOUT_MS = 90_000;
 
 export const NEW_TOKEN = { label: 'agent', resourceType: 'channel', resourceId: 7 };
 
-type Method = 'get' | 'post' | 'delete';
+type Method = 'get' | 'post' | 'patch' | 'delete';
 
 export interface ApiTokenTestContext {
   readonly app: INestApplication;
@@ -82,8 +82,8 @@ export function useApiTokenTestApp(options: BuildAuthTestAppOptions = {}): ApiTo
     auth = await buildAuthTestApp({
       adminGuard: true,
       ownerContextGuard: true,
-      repoOverrides: [[ApiToken, tokens]],
       ...options,
+      repoOverrides: [[ApiToken, tokens], ...(options.repoOverrides ?? [])],
     });
     cookies.set(ALICE, await loginCookie(auth.app));
 

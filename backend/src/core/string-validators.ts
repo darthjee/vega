@@ -8,6 +8,13 @@ import { registerDecorator, type ValidationOptions } from 'class-validator';
 export const NO_CONTROL_CHARACTERS = /^[^\p{Cc}]*$/u;
 
 /**
+ * Matches a well-formed Unicode string, i.e. one free of unpaired surrogates (with the `u` flag a
+ * surrogate pair is a single code point, so only a lone half is a "Surrogate", Cs). The database
+ * cannot store a lone surrogate as sent. Use with `@Matches(WELL_FORMED_UNICODE, ...)`.
+ */
+export const WELL_FORMED_UNICODE = /^[^\p{Cs}]*$/u;
+
+/**
  * `@Transform` callback trimming a string value; any other value (missing, a number, an array, …)
  * is returned unchanged so the type validators (e.g. `@IsString()`) still reject it.
  * @param {TransformFnParams} params - The class-transformer params; only `value` is read.

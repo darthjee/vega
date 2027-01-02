@@ -23,6 +23,7 @@ export const KNOWN_CONTROLLERS = [
   'ApiTokenController',
   'AuthController',
   'AuthorizationRequestController',
+  'ChannelController',
   'HealthController',
   'OrganizationController',
   'TodoController',
