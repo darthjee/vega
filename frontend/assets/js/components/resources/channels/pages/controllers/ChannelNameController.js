@@ -53,12 +53,11 @@ export default class ChannelNameController {
    *
    * @param {Function} send - Performs the request.
    * @param {object} outcomes - See {@link ChannelNameController#submit}.
-   * @param outcomes.onSuccess
-   * @param outcomes.clear
-   * @param outcomes.onNotFound
    * @returns {Promise<void>} Resolves once handled.
    */
-  async #send(send, { onSuccess, clear, onNotFound }) {
+  async #send(send, outcomes) {
+    const { onSuccess, clear, onNotFound } = outcomes;
+
     this.#markPending(true);
     this.setErrors([]);
 
