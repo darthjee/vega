@@ -3,12 +3,11 @@
 ## Availability
 
 The contract of the three channel operations is defined by the
-[chat spec](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md) of #11, but no operation
-works yet: the chat routes are not implemented. A backend route accepts a token only when it
-declares `@AllowApiToken(resourceType)`, and no channel route exists to declare
+[chat spec](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md) of #11. The chat routes
+are implemented, and the show and message routes accept a token declaring
 `@AllowApiToken('channel')`.
 
-The client is not a way around this. It adds no endpoint and no other authentication path.
+The client adds no endpoint and no other authentication path.
 
 ## Channel operations
 
@@ -47,7 +46,8 @@ whose `400` exits `5`.
 A success answer must be a JSON object carrying the fields of the table above, otherwise the
 command exits `8`. Additional fields are accepted. The body is printed as received: no field is
 added, removed or renamed, and any occurrence of the token is still replaced (see
-[configuration.md](configuration.md#token)).
+[configuration.md](configuration.md#token)). Control and format characters that could act on a
+terminal are written as `\uXXXX` escapes, which leaves the JSON value unchanged.
 
 An empty page of messages is a success.
 

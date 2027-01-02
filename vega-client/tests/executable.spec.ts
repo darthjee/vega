@@ -1,4 +1,4 @@
-import { execFile, execFileSync } from 'node:child_process';
+import { type ChildProcess, execFile, execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { createServer as createHttpsServer, type Server } from 'node:https';
@@ -49,7 +49,7 @@ describe('the built executable', () => {
     await expect(node([main, 'nope'])).resolves.toMatchObject({ code: 2, stdout: '' });
   });
 
-  it('sends no request for a valid, invalid or misconfigured command', async () => {
+  it('sends no request for an invalid or misconfigured command', async () => {
     const received: Received[] = [];
     const server = createHttpServer(record(received, (_entry, response) => response.end()));
     const env = {
@@ -57,12 +57,71 @@ describe('the built executable', () => {
       VEGA_BASE_URL: `http://127.0.0.1:${await listen(server)}`,
     };
 
-    await node([main, 'channel', 'connect', '7'], env);
+    await node([main, 'channel', 'connect', 'seven'], env);
     await node([main, 'channel', 'connect'], env);
     await node([main, 'channel', 'connect', '7', '--base-url='], env);
     await close(server);
 
     expect(received).toEqual([]);
+  });
+
+  it.each([
+    [['connect', '7'], 'GET /channels/7.json', '{"id":7,"lastSequence":0}'],
+    [['post', '7', '--author', 'bot', '--message', 'done'], 'POST /channels/7/messages.json', '{"sequence":1}'],
+    [
+      ['read', '7', '--after', '0', '--limit', '5'],
+      'GET /channels/7/messages.json?after=0&limit=5',
+      '{"messages":[],"nextCursor":0,"hasMore":false}',
+    ],
+  ])('runs channel %j end to end', async (args, expected, body) => {
+    const received: Received[] = [];
+    const server = createHttpServer(record(received, (_entry, response) => response.end(body)));
+    const env = {
+      VEGA_API_TOKEN: TOKEN,
+      VEGA_BASE_URL: `http://127.0.0.1:${await listen(server)}`,
+    };
+
+    const result = await node([main, 'channel', ...args], env);
+    await close(server);
+
+    expect(result).toEqual({ code: 0, stdout: `${body}\n`, stderr: '' });
+    expect(received.map(({ method, url }) => `${method} ${url}`)).toEqual([expected]);
+  });
+
+  it.each([
+    ['SIGINT', 130, 'in flight'],
+    ['SIGTERM', 143, 'in flight'],
+    ['SIGINT', 130, 'waiting to retry'],
+  ] as const)('exits on %s with %d while %s', async (signal, code, state) => {
+    let answered = () => {};
+    const arrived = new Promise<void>((done) => { answered = done; });
+    const received: Received[] = [];
+    const server = createHttpServer(record(received, (_entry, response) => {
+      if (state === 'waiting to retry') {
+        response.statusCode = 503;
+        response.end(() => setTimeout(answered, 200));
+      } else {
+        answered();
+      }
+    }));
+    const env = {
+      PATH: process.env.PATH,
+      VEGA_API_TOKEN: TOKEN,
+      VEGA_BASE_URL: `http://127.0.0.1:${await listen(server)}`,
+    };
+
+    let child: ChildProcess | undefined;
+    const result = new Promise((done) => {
+      child = execFile(process.execPath, [main, 'channel', 'connect', '7'], { env }, (error, stdout, stderr) => {
+        done({ code: error?.code, stdout, stderr });
+      });
+    });
+    await arrived;
+    child?.kill(signal);
+
+    await expect(result).resolves.toEqual({ code, stdout: '', stderr: 'vega-client: interrupted\n' });
+    await close(server);
+    expect(received).toHaveLength(1);
   });
 });
 
