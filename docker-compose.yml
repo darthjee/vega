@@ -162,6 +162,18 @@ services:
       - NAVI_PORT=3000
       - NAVI_NAMEPACE=$NAVI_NAMEPACE
 
+  #################### Command line client ####################
+
+  # Build, lint and tests of vega-client/. No database link and no port. The image ships Node 22
+  # and the openssl CLI (the tests generate certificates with it). Runs as `node`, so that
+  # node_modules/, dist/ and coverage/ (all git-ignored) are written to the checkout unprivileged.
+  vega_client_tests:
+    image: darthjee/node:0.3.0
+    user: node
+    working_dir: /home/node/app
+    volumes:
+      - ./vega-client:/home/node/app
+
   #################### Standalone distribution tests ####################
 
   # bats suites of standalone/ and bin/test, run through `make standalone-tests` and
