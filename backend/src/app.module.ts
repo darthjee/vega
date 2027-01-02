@@ -6,6 +6,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
+import { ChannelModule } from './channel/channel.module.js';
 import { AdminGuard } from './core/admin.guard.js';
 import { ApiTokenGuard } from './core/api-token.guard.js';
 import { CacheInvalidationInterceptor } from './core/cache-invalidation.interceptor.js';
@@ -57,9 +58,9 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
  * Root application module. Wires global configuration, the database
  * connection, and the core JWT guard (per the issue's "Core" module
  * classification — always resident, at boot, independent of any feature
- * module); feature modules (Auth, Mail, Pidgey, the Todo example module,
- * and later lazy modules) are imported here as they are introduced. `TodoModule`
- * is always on (not lazy). `JwtModule` signs with the current
+ * module); feature modules (Auth, Channel, Mail, Pidgey, the Todo example
+ * module, and later lazy modules) are imported here as they are introduced.
+ * `ChannelModule` and `TodoModule` are always on (not lazy). `JwtModule` signs with the current
  * secret key only (`buildSecretKeys(...).current`); retired keys are
  * accepted solely by `JwtGuard` when verifying.
  *
@@ -102,6 +103,7 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
     AuthModule,
+    ChannelModule,
     LoggingModule,
     MailModule,
     PidgeyModule,
