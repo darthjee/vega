@@ -48,9 +48,9 @@ The six boxes feeding `build-and-release`/`upload_proxy_files`/`upload_fe_files`
 (`backend_tests`, `backend_integration`, `backend_checks`, `jasmine`, `frontend-checks`,
 `proxy_extension_tests`) are
 each required directly by all three of those jobs — the diagram only draws the edges once to
-stay readable. `coverage-final` requires only `backend_tests` and `jasmine` (the two jobs that
+stay readable. `coverage-final` requires only `backend_tests`, `jasmine` and `vega_client_tests` (the jobs that
 upload partial Codacy coverage) and isn't required by anything else — it doesn't gate the release
-chain, it just finalizes the aggregated Codacy report once both partial uploads have completed.
+chain, it just finalizes the Codacy report. No release job requires the `vega_client_*` jobs.
 
 All three Codacy upload steps (the partial uploads in `backend_tests`/`jasmine`, and the
 finalize step in `coverage-final`) are best-effort/non-blocking (`|| true` on the upload
@@ -120,8 +120,10 @@ workflow at all — nothing downstream depends on it being fresh.
 | `backend_checks` | `darthjee/circleci_vega-base:0.1.0` | every push | `yarn_project` instance (`dir: backend`, `script: lint`): backend ESLint |
 | `jasmine` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: coverage`, `upload_coverage: true`): frontend test suite + coverage; uploads a partial Codacy coverage report afterward (best-effort, non-blocking) |
 | `frontend-checks` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: lint`): frontend ESLint |
+| `vega_client_tests` | `darthjee/circleci_node:0.3.0` | every push and tag | `yarn_project` instance (`dir: vega-client`, `script: coverage`, `upload_coverage: true`): client test suite + coverage |
+| `vega_client_checks` | `darthjee/circleci_node:0.3.0` | every push and tag | `yarn_project` instance (`dir: vega-client`, `script: lint`): client ESLint |
 | `proxy_extension_tests` | `darthjee/tent-test:2.0.0` | every push | PHPUnit tests for `proxy/extension/` |
-| `coverage-final` | `darthjee/circleci_vega-base:0.1.0` | every push | Finalizes the aggregated Codacy coverage report once `backend_tests`/`jasmine`'s partial uploads land (best-effort, non-blocking) |
+| `coverage-final` | `darthjee/circleci_vega-base:0.1.0` | every push | Finalizes the aggregated Codacy coverage report once `backend_tests`/`jasmine`/`vega_client_tests`' partial uploads land (best-effort, non-blocking) |
 | `standalone_tests` | machine (`ubuntu-2404:current`) | every push and tag | `make standalone-tests`: the whole bats suites of `standalone/` and `bin/test/` — see "Standalone tests" below. No existing job requires it |
 | `standalone_tests_bash32` | machine (`ubuntu-2404:current`) | every push and tag | `make standalone-tests-bash32`: the Docker-free bats tests on bash 3.2. No existing job requires it |
 | `release-image` | machine (multi-arch: amd64 + arm64) | every push (no-op unless tag) | Publishes one of the 4 base images to Docker Hub via `bin/image.sh`; instantiated through a single workflow `matrix` (4 images × 2 archs = 8 jobs) — see below |
@@ -188,24 +190,28 @@ of `bin/image.sh`; the only per-image content left in the Dockerfile is each tar
   packages and the pre-warmed cache ends up empty. `production_vega-base` and
   `circleci_vega-base` keep running it as their own user.
 
-## CI setup pattern (backend/frontend jobs)
+## CI setup pattern (backend/frontend/vega-client jobs)
 
-`backend_tests`, `backend_checks`, `jasmine` and `frontend-checks` are four workflow entries of one
-`yarn_project` job (parameters: `dir` — `backend` | `frontend`, `image`, `script`, `step_name`,
+`backend_tests`, `backend_checks`, `jasmine`, `frontend-checks`, `vega_client_tests` and
+`vega_client_checks` are workflow entries of one
+`yarn_project` job (parameters: `dir` — `backend` | `frontend` | `vega-client`, `image`, `script`, `step_name`,
 `upload_coverage`), each setting `name:` to the job name shown above. The job runs `checkout`,
 the shared `setup_project` command, `npm run <script>`, and — when `upload_coverage` is true — the
 best-effort Codacy upload.
 
 `setup_project` (a top-level CircleCI `commands:` entry, also used by `upload_fe_files` with
-`dir: frontend`) copies the chosen subdirectory to the workspace root and drops the other one, since
+`dir: frontend`) copies the chosen subdirectory to the workspace root and drops the others, since
 the CI base images expect files there, then runs `yarn install`:
 
 ```yaml
 # dir: backend
-rm frontend -rf; cp backend/* ./ -r; rm backend -rf
+rm frontend vega-client -rf; cp backend/* ./ -r; rm backend -rf
 
 # dir: frontend
-rm backend -rf; cp frontend/* ./ -r; rm frontend -rf
+rm backend vega-client -rf; cp frontend/* ./ -r; rm frontend -rf
+
+# dir: vega-client
+rm backend frontend -rf; cp vega-client/* ./ -r; rm vega-client -rf
 ```
 
 ## Compose files and host ports
