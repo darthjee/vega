@@ -5,14 +5,23 @@ guard's answers are described there.
 
 ## Rate limiting
 
-API token requests are not rate-limited. The first route that opts in with `@AllowApiToken()` must
-decide a limit before shipping.
+API token requests are not rate-limited.
 
-No route opts in yet, so no request can be authenticated by a token and there is no traffic to
-size a limit against. An invalid token costs one SHA-256 and one indexed lookup, and a leaked one
-is limited to one resource and one owner, never has admin access and can be revoked.
+The channel show route (`GET /channels/:id.json`) is the first to opt in with
+`@AllowApiToken()`. The decision for channel routes is **no rate limit** in the first version:
 
-Defaults to start that decision from (not existing behavior, not commitments):
+- only holders of tokens the owner created can use them;
+- the damage of a leaked or misbehaving token is limited to one channel: reading it and, once
+  posting exists, filling it with messages and the database with rows;
+- the owner's remedy is revoking the token. Nothing already stored can be deleted.
+
+Accepted risk: unthrottled requests, and later writes, can consume storage and backend capacity.
+An invalid token costs one SHA-256 and one indexed lookup, and a valid one is limited to one
+resource and one owner, never has admin access and can be revoked. Any other route that opts in
+needs its own decision.
+
+A limit can be added later without changing the contract. Defaults to start from (not existing
+behavior, not commitments):
 
 - **Where:** the backend, after `ApiTokenGuard`. The proxy has no rate limiting, and the backend is
   reachable directly in production.
