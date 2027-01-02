@@ -16,6 +16,15 @@ export interface ApiResponse {
   body: string;
 }
 
+const MAX_BODY_BYTES = 10 * 1024 * 1024;
+
+/** An answer whose body goes over the size limit. */
+export class ResponseTooLargeError extends Error {
+  constructor() {
+    super('body over the size limit');
+  }
+}
+
 /** A request that got no complete answer. Its message holds only an error code. */
 export class TransportError extends Error {
   constructor(cause: unknown) {
@@ -31,29 +40,66 @@ export class TransportError extends Error {
  * proxy, whatever the environment says, and `rejectUnauthorized` keeps TLS verification on even
  * with `NODE_TLS_REJECT_UNAUTHORIZED=0`.
  *
- * The timeout and the size limit of the configuration are enforced by the channel operations.
+ * The timeout bounds the whole attempt, up to the last byte of the body.
  *
- * @param {Configuration} configuration - server URL and token
+ * @param {Configuration} configuration - server URL, token and time limit
  * @param {ApiRequest} request - method, path and body
+ * @param {AbortSignal} [signal] - aborts the request in flight
  * @returns {Promise<ApiResponse>} status and redacted body, whatever the status
- * @throws {TransportError} when there is no complete answer
+ * @throws {TransportError} when there is no complete answer in time, or on an abort
+ * @throws {ResponseTooLargeError} when the body is over 10 MiB
  */
-export function send(configuration: Configuration, request: ApiRequest): Promise<ApiResponse> {
+export function send(
+  configuration: Configuration,
+  request: ApiRequest,
+  signal?: AbortSignal,
+): Promise<ApiResponse> {
   return new Promise((resolve, reject) => {
-    const fail = (error: unknown) => reject(new TransportError(error));
+    let outgoing: http.ClientRequest | undefined;
+    let timer: NodeJS.Timeout | undefined;
+
+    const settle = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+    };
+    const stop = (error: Error) => {
+      settle();
+      reject(error);
+      outgoing?.destroy();
+    };
+    const fail = (error: unknown) => stop(new TransportError(error));
+    const abort = () => fail({ code: 'ABORT_ERR' });
+
+    if (signal?.aborted) {
+      abort();
+      return;
+    }
 
     try {
-      const outgoing = open(configuration, request, (response) => {
+      outgoing = open(configuration, request, (response) => {
         const chunks: Buffer[] = [];
+        let size = 0;
 
-        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('data', (chunk: Buffer) => {
+          size += chunk.length;
+          if (size > MAX_BODY_BYTES) {
+            stop(new ResponseTooLargeError());
+            return;
+          }
+          chunks.push(chunk);
+        });
         response.on('error', fail);
-        response.on('end', () => resolve({
-          status: response.statusCode ?? 0,
-          body: redact(Buffer.concat(chunks).toString('utf8'), configuration.token),
-        }));
+        response.on('end', () => {
+          settle();
+          resolve({
+            status: response.statusCode ?? 0,
+            body: redact(decode(Buffer.concat(chunks)), configuration.token),
+          });
+        });
       });
 
+      timer = setTimeout(() => fail({ code: 'ETIMEDOUT' }), configuration.timeoutSeconds * 1000);
+      signal?.addEventListener('abort', abort);
       outgoing.on('error', fail);
       outgoing.end(request.body === undefined ? undefined : JSON.stringify(request.body));
     } catch (error) {
@@ -61,6 +107,15 @@ export function send(configuration: Configuration, request: ApiRequest): Promise
       fail(error);
     }
   });
+}
+
+/** Bytes which are not UTF-8 cannot be JSON: such a body is treated as an empty one. */
+function decode(body: Buffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(body);
+  } catch {
+    return '';
+  }
 }
 
 function open(

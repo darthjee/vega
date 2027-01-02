@@ -183,11 +183,17 @@ function readOperation({ positionals, values }: Line, topic: HelpTopic): Operati
   if (channelId === undefined) {
     throw new UsageError('missing argument <channel-id>');
   }
+  checkDigits(channelId, 'argument <channel-id>');
   if (topic === 'connect') {
     return { kind: topic, channelId };
   }
   if (topic === 'read') {
-    return { kind: topic, channelId, after: values.get('after'), limit: values.get('limit') };
+    const after = values.get('after');
+    const limit = values.get('limit');
+
+    checkDigits(after, 'option --after');
+    checkDigits(limit, 'option --limit');
+    return { kind: topic, channelId, after, limit };
   }
   return {
     kind: topic,
@@ -195,6 +201,13 @@ function readOperation({ positionals, values }: Line, topic: HelpTopic): Operati
     author: required(values, 'author'),
     content: required(values, 'message'),
   };
+}
+
+/** Keeps an argument from changing the request path or query. The range is the server's rule. */
+function checkDigits(value: string | undefined, name: string): void {
+  if (value !== undefined && !/^[0-9]+$/.test(value)) {
+    throw new UsageError(`${name} must be made of digits only`);
+  }
 }
 
 function required(values: Values, name: string): string {
