@@ -5,7 +5,7 @@ import { createServer as createHttpsServer, type Server } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { type Certificates, makeCertificates } from './support/certificates.js';
-import { close, listen, type Received, record } from './support/server.js';
+import { type Answer, close, listen, type Received, record } from './support/server.js';
 
 const TOKEN = 'vc_made_up_token';
 const ROOT = resolve(__dirname, '..');
@@ -34,6 +34,19 @@ beforeAll(() => {
     { cwd: ROOT },
   );
 });
+
+/** Runs the built executable against a mocked server given by `VEGA_BASE_URL`. */
+async function against(answer: Answer, args: string[]) {
+  const received: Received[] = [];
+  const server = createHttpServer(record(received, answer));
+  const result = await node([join(DIST, 'main.js'), ...args], {
+    VEGA_API_TOKEN: TOKEN,
+    VEGA_BASE_URL: `http://127.0.0.1:${await listen(server)}`,
+  });
+  await close(server);
+
+  return { result, received };
+}
 
 describe('the built executable', () => {
   const main = join(DIST, 'main.js');
@@ -74,18 +87,89 @@ describe('the built executable', () => {
       '{"messages":[],"nextCursor":0,"hasMore":false}',
     ],
   ])('runs channel %j end to end', async (args, expected, body) => {
-    const received: Received[] = [];
-    const server = createHttpServer(record(received, (_entry, response) => response.end(body)));
-    const env = {
-      VEGA_API_TOKEN: TOKEN,
-      VEGA_BASE_URL: `http://127.0.0.1:${await listen(server)}`,
-    };
-
-    const result = await node([main, 'channel', ...args], env);
-    await close(server);
+    const { result, received } = await against(
+      (_entry, response) => response.end(body),
+      ['channel', ...args],
+    );
 
     expect(result).toEqual({ code: 0, stdout: `${body}\n`, stderr: '' });
     expect(received.map(({ method, url }) => `${method} ${url}`)).toEqual([expected]);
+  });
+
+  it.each([
+    [['--help'], 'Usage: vega-client [global options] <group>'],
+    [['channel', 'post', '--help'], 'Usage: vega-client [global options] channel post <channel-id>'],
+  ])('shows the usage of %j with no configuration', async (args, usage) => {
+    const result = await node([main, ...args]);
+
+    expect(result).toMatchObject({ code: 0, stderr: '' });
+    expect(result.stdout.startsWith(usage)).toBe(true);
+  });
+
+  it('sends the request to --base-url instead of VEGA_BASE_URL', async () => {
+    const received: Received[] = [];
+    const ignored: Received[] = [];
+    const body = '{"id":7,"lastSequence":0}';
+    const server = createHttpServer(record(received, (_entry, response) => response.end(body)));
+    const other = createHttpServer(record(ignored, (_entry, response) => response.end(body)));
+    const env = {
+      VEGA_API_TOKEN: TOKEN,
+      VEGA_BASE_URL: `http://127.0.0.1:${await listen(other)}`,
+    };
+    const url = `http://127.0.0.1:${await listen(server)}`;
+
+    const result = await node([main, 'channel', 'connect', '7', '--base-url', url], env);
+    await close(server);
+    await close(other);
+
+    expect(result).toEqual({ code: 0, stdout: `${body}\n`, stderr: '' });
+    expect(received).toHaveLength(1);
+    expect(ignored).toEqual([]);
+  });
+
+  it('gives up an attempt after --timeout and tries the read again', async () => {
+    const body = '{"messages":[],"nextCursor":0,"hasMore":false}';
+    let attempts = 0;
+    const started = Date.now();
+
+    const { result, received } = await against((_entry, response) => {
+      attempts += 1;
+      if (attempts > 1) {
+        response.end(body);
+      }
+    }, ['channel', 'read', '7', '--timeout', '1']);
+
+    expect(result).toEqual({ code: 0, stdout: `${body}\n`, stderr: '' });
+    expect(received).toHaveLength(2);
+    // Far below the default limit of 30 seconds.
+    expect(Date.now() - started).toBeLessThan(15_000);
+  });
+
+  it('posts a message starting with - given as --message=value', async () => {
+    const body = '{"sequence":1}';
+
+    const { result, received } = await against(
+      (_entry, response) => response.end(body),
+      ['channel', 'post', '7', '--author', 'bot', '--message=- done'],
+    );
+
+    expect(result).toEqual({ code: 0, stdout: `${body}\n`, stderr: '' });
+    expect(received.map((entry) => JSON.parse(entry.body)))
+      .toEqual([{ author: 'bot', content: '- done' }]);
+  });
+
+  it('exits 3 on a read answered 401', async () => {
+    const { result, received } = await against((_entry, response) => {
+      response.statusCode = 401;
+      response.end('{"error":{"code":"UNAUTHORIZED","message":"Invalid or expired access token"}}');
+    }, ['channel', 'read', '7']);
+
+    expect(result).toEqual({
+      code: 3,
+      stdout: '',
+      stderr: 'vega-client: authentication failed (401): Invalid or expired access token\n',
+    });
+    expect(received).toHaveLength(1);
   });
 
   it.each([
