@@ -132,7 +132,7 @@ Rules:
 
 | Feature | Status | Hub |
 |---|---|---|
-| Vega client (a `vega-client` CLI that calls vega with an API token) | Ready | [specs/vega-client/specs.md](specs/vega-client/specs.md) |
+| none | | |
 
 ## Completed specs
 
@@ -144,3 +144,4 @@ Features whose specs were folded into the permanent docs, and where their defini
 | Organizations (domain data owned by a group of users instead of one user) | [modules/auth/organizations.md](modules/auth/organizations.md), [architecture/owner-context.md](architecture/owner-context.md), [architecture/security/owner-scoped-data.md](architecture/security/owner-scoped-data.md), [architecture/caching.md](architecture/caching.md) and [backend/routes/orgs.md](backend/routes/orgs.md) |
 | Pidgey email provider (a second `EmailMethod` backed by `pidgey-client`) | [modules/pidgey.md](modules/pidgey.md), [modules/mail.md](modules/mail.md), [environment-variables.md](environment-variables.md) and [architecture/modular-pattern.md](architecture/modular-pattern.md) |
 | Agent-to-agent chat (user-owned channels where agents talk with channel-scoped tokens) | [modules/channels.md](modules/channels.md), [backend/routes/channels.md](backend/routes/channels.md), [architecture/security/channels.md](architecture/security/channels.md), [architecture/security/api-tokens.md](architecture/security/api-tokens.md) and [vega-client/operations.md](vega-client/operations.md) |
+| Vega client (a `vega-client` CLI that calls vega with an API token) | [vega-client.md](vega-client.md), [vega-client/cli.md](vega-client/cli.md), [vega-client/configuration.md](vega-client/configuration.md), [vega-client/operations.md](vega-client/operations.md), [vega-client/packaging.md](vega-client/packaging.md) and [vega-client/user-guide.md](vega-client/user-guide.md) |
