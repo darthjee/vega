@@ -88,7 +88,8 @@ docker-compose run --rm vega_tests yarn test
 
 - All documentation and code comments must be written in **English**, with no exceptions — even
   when the user writes in another language.
-- Backend code lives in `backend/`, frontend in `frontend/`.
+- Backend code lives in `backend/`, frontend in `frontend/`, the `vega-client` command line
+  client in `vega-client/` (run through the `vega_client_tests` service).
 - Backend source lives under `backend/src/`, one folder per module (e.g. `backend/src/auth/`),
   following the standard module structure (`<name>.module.ts`, `.controller.ts`, `.service.ts`,
   `dto/`, `entities/`, `events/`; tests live under `backend/tests/<module>/`) — see
@@ -172,7 +173,7 @@ Every spec is listed in [`docs/agents/specs.md`](docs/agents/specs.md), the perm
 ## Specialist agents
 
 See `.claude/agents/` for the full roster (`architect`, `backend`, `infra`, `frontend`, `proxy`,
-`cache`, `standalone`, `security`, `data-access`, `product-owner`).
+`cache`, `standalone`, `vega-client`, `security`, `data-access`, `product-owner`).
 
 ## Commit Attribution
 

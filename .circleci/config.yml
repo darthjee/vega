@@ -53,6 +53,13 @@ workflows:
           script: lint
           step_name: Check JS Lint
           filters: *all_tags
+      # Packs the client and installs the tarball in a clean Node.js 22 image. No release job
+      # requires these two either.
+      - vega_client_pack:
+          filters: *all_tags
+      - vega_client_install:
+          requires: [vega_client_pack]
+          filters: *all_tags
       # No `check_i18n` step: vega has no i18n layer (vega.md §16 — optional, skipped for now).
       - yarn_project:
           name: frontend-checks
@@ -212,6 +219,37 @@ jobs:
             - run:
                 name: Upload coverage to Codacy
                 command: bash <(curl -Ls https://coverage.codacy.com/get.sh) report --partial -r coverage/lcov.info || true
+
+  # Checks `npm pack` of vega-client/ and hands the tarballs and the install check over to
+  # vega_client_install through the workspace. Same image as the other vega-client jobs.
+  vega_client_pack:
+    docker:
+      - image: darthjee/circleci_node:0.3.0
+    steps:
+      - checkout
+      - setup_project:
+          dir: vega-client
+      - run:
+          name: Check package
+          command: node packaging/check_pack.mjs
+      - persist_to_workspace:
+          root: .
+          paths:
+            - packaging
+            - pkg
+
+  # Installs, upgrades and uninstalls the packed tarball in a clean official Node.js 22 image: no
+  # checkout, only what vega_client_pack persisted. Keep the tag in sync with the docker-compose
+  # vega_client_install service.
+  vega_client_install:
+    docker:
+      - image: node:22.24.0-bookworm-slim
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Check install
+          command: sh packaging/check_install.sh pkg
 
   # Backend MySQL-backed integration suite (`*.integration-spec.ts`). Its own job rather than a
   # yarn_project instance since it needs a second (MySQL service) image. No wait step: the
