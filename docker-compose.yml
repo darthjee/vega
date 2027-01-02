@@ -174,6 +174,22 @@ services:
     volumes:
       - ./vega-client:/home/node/app
 
+  # Clean install check of the packed tarballs: install, --version, upgrade and uninstall. Run after
+  # `vega_client_tests node packaging/check_pack.mjs`, which writes vega-client/pkg/. A pinned
+  # official Node.js 22 image with no project files besides the check and the tarballs (read-only)
+  # and no network; keep the tag in sync with the CircleCI vega_client_install job. The profile
+  # keeps a bare `up` from starting it (`run` activates it).
+  vega_client_install:
+    image: node:22.24.0-bookworm-slim
+    profiles: [vega-client]
+    user: node
+    working_dir: /work
+    volumes:
+      - ./vega-client/packaging:/work/packaging:ro
+      - ./vega-client/pkg:/work/pkg:ro
+    network_mode: none
+    command: ["sh", "packaging/check_install.sh", "pkg"]
+
   #################### Standalone distribution tests ####################
 
   # bats suites of standalone/ and bin/test, run through `make standalone-tests` and
