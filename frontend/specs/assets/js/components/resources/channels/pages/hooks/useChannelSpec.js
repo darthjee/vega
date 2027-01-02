@@ -24,6 +24,7 @@ describe('useChannel', () => {
       loadError: null,
       olderPending: false,
       olderError: null,
+      connectionLost: false,
     });
   });
 

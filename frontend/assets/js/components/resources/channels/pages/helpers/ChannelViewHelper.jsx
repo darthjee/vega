@@ -33,6 +33,24 @@ function renderLoadOlder(state, onLoadOlder) {
 }
 
 /**
+ * Render the notice shown while the live feed is failing.
+ *
+ * @param {boolean} connectionLost - Whether the last live read failed.
+ * @returns {React.ReactElement|null} The notice, or `null`.
+ */
+function renderConnectionNotice(connectionLost) {
+  if (!connectionLost) {
+    return null;
+  }
+
+  return (
+    <div className="alert alert-warning" role="status">
+      New messages could not be read. Retrying…
+    </div>
+  );
+}
+
+/**
  * Render the channel: its name, id, token page link, rename form and messages.
  *
  * @param {object} state - The loaded page state.
@@ -59,6 +77,7 @@ function renderChannel(state, handlers) {
         onNotFound={handlers.onNotFound}
       />
       {renderLoadOlder(state, handlers.onLoadOlder)}
+      {renderConnectionNotice(state.connectionLost)}
       <MessageList messages={messages} />
     </>
   );
@@ -91,7 +110,7 @@ const ChannelViewHelper = {
    * Render the channel page.
    *
    * @param {{channel: (object|null), messages: Array<object>, loadError: (string|null),
-   *   olderPending: boolean, olderError: (string|null)}} state - The page state (`channel` is
+   *   olderPending: boolean, olderError: (string|null), connectionLost: boolean}} state - The page state (`channel` is
    *   `null` while loading).
    * @param {{onRenamed: Function, onNotFound: Function, onLoadOlder: Function}} handlers - The
    *   page handlers.

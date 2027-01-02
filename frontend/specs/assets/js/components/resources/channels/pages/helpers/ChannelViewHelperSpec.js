@@ -64,6 +64,11 @@ describe('ChannelViewHelper', () => {
     expect(output.contains('boom')).toBeTrue();
   });
 
+  it('shows a notice only while the live feed is failing', () => {
+    expect(render({}).contains('Retrying')).toBeFalse();
+    expect(render({ connectionLost: true }).contains('Retrying')).toBeTrue();
+  });
+
   it('wires "load older" and rename', async () => {
     const onLoadOlder = jasmine.createSpy('onLoadOlder');
     spyOn(ChannelsClient, 'rename').and.resolveTo({});
