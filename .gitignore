@@ -13,6 +13,7 @@ vega-client/dist/
 vega-client/coverage/
 vega-client/*.tsbuildinfo
 vega-client/*.tgz
+vega-client/pkg/
 *.log
 
 # Docker volumes
