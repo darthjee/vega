@@ -1,11 +1,18 @@
-import { createParamDecorator, ExecutionContext, Injectable, ValidationPipe } from '@nestjs/common';
+import {
+  type ArgumentMetadata,
+  BadRequestException,
+  createParamDecorator,
+  ExecutionContext,
+  Injectable,
+  ValidationPipe,
+} from '@nestjs/common';
 import type { Request } from 'express';
 
 /**
- * Validation pipe that rejects (400) unknown body fields instead of stripping
+ * Validation pipe that rejects (400) unknown fields instead of stripping
  * them: `whitelist` + `forbidNonWhitelisted` + `transform`. Bound only to
- * `@StrictBody()` parameters (`validateCustomDecorators` lets it validate them);
- * the global pipe in `main.ts` stays unchanged and skips custom parameters.
+ * custom parameters such as `@StrictBody()` (`validateCustomDecorators` lets it
+ * validate them); the global pipe in `main.ts` stays unchanged and skips them.
  */
 @Injectable()
 export class StrictValidationPipe extends ValidationPipe {
@@ -14,6 +21,25 @@ export class StrictValidationPipe extends ValidationPipe {
    */
   constructor() {
     super({ whitelist: true, forbidNonWhitelisted: true, transform: true, validateCustomDecorators: true });
+  }
+
+  /**
+   * Validates a value. A field named after an `Object.prototype` member (`constructor`,
+   * `__proto__`, `toString`, ...) is rejected first: Nest and `class-transformer` drop those
+   * silently, so `forbidNonWhitelisted` never sees them. No DTO declares such a field.
+   * @param {unknown} value - The raw value.
+   * @param {ArgumentMetadata} metadata - The parameter's metadata.
+   * @returns {Promise<unknown>} The validated DTO instance.
+   * @throws {BadRequestException} When a field is unknown or a value is invalid.
+   */
+  override async transform(value: unknown, metadata: ArgumentMetadata): Promise<unknown> {
+    const hidden = Object.keys(value ?? {}).filter((key) => key in Object.prototype);
+
+    if (hidden.length > 0) {
+      throw new BadRequestException(hidden.map((key) => `property ${key} should not exist`));
+    }
+
+    return super.transform(value, metadata);
   }
 }
 

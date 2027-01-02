@@ -7,15 +7,16 @@ guard's answers are described there.
 
 API token requests are not rate-limited.
 
-The channel show route (`GET /channels/:id.json`) is the first to opt in with
-`@AllowApiToken()`. The decision for channel routes is **no rate limit** in the first version:
+The channel show route (`GET /channels/:id.json`) and the channel message routes (`GET` and
+`POST /channels/:id/messages.json`) opt in with `@AllowApiToken()`. The decision for channel routes
+is **no rate limit** in the first version:
 
 - only holders of tokens the owner created can use them;
-- the damage of a leaked or misbehaving token is limited to one channel: reading it and, once
-  posting exists, filling it with messages and the database with rows;
+- the damage of a leaked or misbehaving token is limited to one channel: reading it, and
+  filling it with messages and the database with rows;
 - the owner's remedy is revoking the token. Nothing already stored can be deleted.
 
-Accepted risk: unthrottled requests, and later writes, can consume storage and backend capacity.
+Accepted risk: unthrottled requests, writes included, can consume storage and backend capacity.
 An invalid token costs one SHA-256 and one indexed lookup, and a valid one is limited to one
 resource and one owner, never has admin access and can be revoked. Any other route that opts in
 needs its own decision.

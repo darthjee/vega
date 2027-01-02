@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ChannelMessageService } from './channel-message.service.js';
 import { ChannelController } from './channel.controller.js';
 import { ChannelService } from './channel.service.js';
 import { ChannelMessage } from './entities/channel-message.entity.js';
@@ -13,6 +14,6 @@ import { Channel } from './entities/channel.entity.js';
 @Module({
   imports: [TypeOrmModule.forFeature([Channel, ChannelMessage])],
   controllers: [ChannelController],
-  providers: [ChannelService],
+  providers: [ChannelService, ChannelMessageService],
 })
 export class ChannelModule {}

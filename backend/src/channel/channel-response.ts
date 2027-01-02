@@ -1,3 +1,4 @@
+import type { ChannelMessage } from './entities/channel-message.entity.js';
 import type { Channel } from './entities/channel.entity.js';
 
 /** The public view of a channel. Never carries `user_id`/`organization_id`. */
@@ -28,4 +29,30 @@ export function serializeChannel(channel: Channel): ChannelResponse {
  */
 export function serializeChannelDetail(channel: Channel): ChannelDetailResponse {
   return { ...serializeChannel(channel), lastSequence: channel.lastSequence };
+}
+
+/** The public view of a message. Never carries the internal `id`/`channelId`. */
+export interface ChannelMessageResponse {
+  sequence: number;
+  author: string;
+  content: string;
+  createdAt: Date;
+}
+
+/** One bounded page of messages, with the cursor to read the next one from. */
+export interface MessagePageResponse {
+  messages: ChannelMessageResponse[];
+  nextCursor: number;
+  hasMore: boolean;
+}
+
+/**
+ * Serializes a message into its public view (an allowlist).
+ * @param {ChannelMessage} message - The message to serialize.
+ * @returns {ChannelMessageResponse} Exactly `{ sequence, author, content, createdAt }`.
+ */
+export function serializeMessage(message: ChannelMessage): ChannelMessageResponse {
+  const { sequence, author, content, createdAt } = message;
+
+  return { sequence, author, content, createdAt };
 }
