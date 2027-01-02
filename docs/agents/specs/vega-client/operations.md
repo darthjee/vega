@@ -46,7 +46,8 @@ whose `400` exits `5`.
 A success answer must be a JSON object carrying the fields of the table above, otherwise the
 command exits `8`. Additional fields are accepted. The body is printed as received: no field is
 added, removed or renamed, and any occurrence of the token is still replaced (see
-[configuration.md](configuration.md#token)).
+[configuration.md](configuration.md#token)). Control and format characters that could act on a
+terminal are written as `\uXXXX` escapes, which leaves the JSON value unchanged.
 
 An empty page of messages is a success.
 

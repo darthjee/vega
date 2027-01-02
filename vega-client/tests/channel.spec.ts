@@ -66,7 +66,28 @@ describe('channel operations', () => {
       mock.answer = reply(200, `{"id":"\\u0076${TOKEN.slice(1)}", "lastSequence":1}`);
 
       await expect(channel(['connect', '7'])).resolves
-        .toMatchObject({ code: 0, stdout: '{"id":"[REDACTED]","lastSequence":1}\n' });
+        .toMatchObject({ code: 0, stdout: '{"id":"[REDACTED]", "lastSequence":1}\n' });
+    });
+  });
+
+  describe('unsafe text in a success body', () => {
+    it('redacts an escaped token hidden by a repeated key', async () => {
+      const hidden = `\\u0076${TOKEN.slice(1)}`;
+      mock.answer = reply(200, `{"id":1,"x":"${hidden}","x":"","lastSequence":1}`);
+
+      await expect(channel(['connect', '7'])).resolves
+        .toMatchObject({ code: 0, stdout: '{"id":1,"x":"[REDACTED]","x":"","lastSequence":1}\n' });
+    });
+
+    it('writes terminal control and format characters as escapes', async () => {
+      const content = 'a\u009b\u202e\u2028\u007f\u{e0001}b';
+      mock.answer = reply(200, JSON.stringify({ id: content, lastSequence: 1 }, null, 1));
+
+      const { code, stdout } = await channel(['connect', '7']);
+
+      expect(code).toBe(0);
+      expect(stdout).toContain('a\\u009b\\u202e\\u2028\\u007f\\udb40\\udc01b');
+      expect(JSON.parse(stdout)).toEqual({ id: content, lastSequence: 1 });
     });
   });
 

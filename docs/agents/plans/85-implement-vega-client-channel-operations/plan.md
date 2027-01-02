@@ -11,7 +11,7 @@ including output, error mapping, bounds, retries and interruption. No other laye
 `backend/src/channel/`.
 
 Spec: [Vega client](docs/agents/specs/vega-client/specs.md)
-Spec revision: `sha256:29f026191a35d0bbbe6ddec8485f926f0907580b7b59f86d9c75ee632d52ba5c`
+Spec revision: `sha256:24cc083e994be447a52c03abbbabf880b5756f5cebef8195109a47178d239128`
 The spec wins on technical detail; the issue on scope.
 
 ## Implementation Steps

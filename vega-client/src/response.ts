@@ -4,6 +4,9 @@ import type { ApiResponse } from './transport.js';
 
 /** Control and invisible formatting characters, which server text must not bring to a terminal. */
 const UNPRINTABLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+/** The same characters, but for the ones that are whitespace between JSON tokens. */
+const UNSAFE_IN_JSON = /(?![\t\n\r])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+const STRING_LITERAL = /"[^"\\]*(?:\\.[^"\\]*)*"/g;
 
 /**
  * Turns an answer into the text a successful command prints.
@@ -11,7 +14,7 @@ const UNPRINTABLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
  * @param {ApiResponse} response - status and body, with the token already redacted
  * @param {string[]} fields - fields a success body must carry
  * @param {string} token - value that must not be printed
- * @returns {string} the body as received, without surrounding whitespace
+ * @returns {string} the body as received, without surrounding whitespace, safe to print
  * @throws {Failure} when the answer is a refusal, a server error or not what was expected
  */
 export function readResponse(
@@ -29,10 +32,30 @@ export function readResponse(
     throw invalid(status, 'unexpected body shape');
   }
 
-  // A token written with JSON escapes only shows once decoded; the body is then rewritten.
-  const decoded = JSON.stringify(value);
-  const redacted = redact(decoded, token);
-  return redacted === decoded ? body.trim() : redacted;
+  return printable(body.trim(), token);
+}
+
+/**
+ * The text of a valid JSON body as received, except for the strings holding the token once
+ * decoded and for characters unsafe on a terminal, which are written as JSON escapes. The text
+ * itself is scanned, as a repeated key would be lost by parsing it.
+ */
+function printable(json: string, token: string): string {
+  return json
+    .replace(STRING_LITERAL, (literal) => {
+      const decoded = JSON.parse(literal) as string;
+      const redacted = redact(decoded, token);
+
+      return redacted === decoded ? literal : JSON.stringify(redacted);
+    })
+    .replace(UNSAFE_IN_JSON, escape);
+}
+
+function escape(character: string): string {
+  return character
+    .split('')
+    .map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`)
+    .join('');
 }
 
 /** Lets only a `2xx` status through. */
