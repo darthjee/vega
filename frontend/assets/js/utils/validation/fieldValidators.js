@@ -116,3 +116,29 @@ export function validateRequiredText(value, field, label) {
 export function validateTokenLabel(label) {
   return validateRequiredText(label, 'label', 'Label');
 }
+
+/** Maximum channel name length, in code points; mirrors the backend's limit. */
+export const MAX_CHANNEL_NAME_LENGTH = 100;
+
+/**
+ * Check that a channel name is present and not too long, once trimmed.
+ *
+ * @description Length is counted in code points, up to {@link MAX_CHANNEL_NAME_LENGTH}. Control
+ * characters are not checked here: the backend's `400` covers them.
+ * @param {string} name - The channel name to check.
+ * @param {string} [field] - The field name the error is keyed under.
+ * @returns {object} `{ [field]: message }` when blank or too long, otherwise `{}`.
+ */
+export function validateChannelName(name, field = 'name') {
+  const trimmed = (name ?? '').trim();
+
+  if (trimmed === '') {
+    return { [field]: 'Name is required' };
+  }
+
+  if ([...trimmed].length > MAX_CHANNEL_NAME_LENGTH) {
+    return { [field]: `Name must be at most ${MAX_CHANNEL_NAME_LENGTH} characters` };
+  }
+
+  return {};
+}
