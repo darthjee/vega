@@ -34,8 +34,10 @@ authorization of its own. Labels are not editable, and there is no pagination.
 - The frontend keeps a registry of resource types (`utils/apiTokens/resourceTypes.js`). Each
   consuming module adds an entry `{ type, displayName, loadResources(context) }`, whose loader
   resolves `[{ id, name }]`. The page receives the registry as an injectable dependency.
-- No type is registered yet, so the create form is replaced by a short explanation; list and revoke
-  still work.
+- The registered type is `channel` ("Channel"). Its loader resolves the user's channels in the
+  personal context and `[]` under an organization, which owns none, so nothing can be submitted
+  there. With an empty registry the create form is replaced by a short explanation, and list and
+  revoke still work.
 - The form offers a type and then a resource, not free text, so users cannot create meaningless
   tokens. Submit stays disabled while resources load, when the loader fails (its error is shown) or
   when it returns none. Changing the type clears the selected resource, and a late answer for the

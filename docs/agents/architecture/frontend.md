@@ -53,9 +53,12 @@ frontend/assets/js/
                                #   navigation) and helpers/
       apiTokens/pages/         # ApiTokens, CreateTokenSection, CreateTokenForm, SecretPanel +
                                #   controllers/, helpers/, hooks/
+      channels/pages/          # Channels (list, create), ChannelShow/ChannelView (rename,
+                               #   history, live feed), MessageList, MessageItem +
+                               #   controllers/, helpers/, hooks/
   client/                      # AccountsClient, AdminClient, ApiClient, ApiError, ApiTokensClient,
                                 #   AuthSession, AuthEvents, AuthStatus, LoginModalEvents,
-                                #   OrganizationsClient, PermissionEvents,
+                                #   ChannelsClient, OrganizationsClient, PermissionEvents,
                                 #   pickDefined.js (drops undefined keys from request bodies)
   utils/
     routing/                   # Router, Route, HashRouteResolver, routes.js (route tables),
@@ -63,7 +66,7 @@ frontend/assets/js/
     context/                   # ownerContext.js, ContextStorage.js, entryResolution.js
     apiTokens/                 # resourceTypes.js (registry of token resource types)
     permissions/               # orgPermissions.js (can(role, action), fails closed)
-    polling/AuthorizationRequestPoller.js
+    polling/                   # AuthorizationRequestPoller.js, ChannelMessagePoller.js
     validation/                # fieldValidators, formValidators (shared client-side form rules)
 
 frontend/specs/                # mirrors assets/js/ above, one spec per source file
@@ -99,8 +102,8 @@ role `admin`; the personal context counts as `owner`). Any organization member s
 ### Registering a resource type
 
 `utils/apiTokens/resourceTypes.js` exports the registry of resource types a token can be scoped
-to. It starts empty, so the page shows an explanation instead of the create form. A consuming
-module makes creation available by adding an entry:
+to. It holds one entry, `channel`; with none, the page would show an explanation instead of the
+create form. A consuming module adds its own entry:
 
 ```js
 {
@@ -111,6 +114,16 @@ module makes creation available by adding an entry:
 ```
 
 `loadResources` receives the owner context and resolves the current owner's resources.
+
+## Channel pages
+
+`#/channels` (list and create) and `#/channels/:id` (rename, message history and polled live feed)
+are personal only: they have no organization variant, and the "Channels" navigation item appears
+only in the personal context. Message author and content are untrusted and are rendered only as
+React text. The live feed (`utils/polling/ChannelMessagePoller.js`) keeps one read in flight, reads
+again 5 seconds later (at once while `hasMore`), backs off up to 60 seconds on failures, pauses
+while the tab is hidden and stops on `404` or an expired session. Behavior details are in the
+[Web UI spec](../specs/epic-agent-to-agent-chat-via-channels/ui.md).
 
 ## Auth flow
 
