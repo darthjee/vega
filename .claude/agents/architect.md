@@ -34,6 +34,7 @@ explore, or plan what belongs to a specialist yourself.
 | `proxy` | `proxy/` — PHP Tent proxy configuration, custom middleware, and tests |
 | `cache` | `navi/navi_config.yaml`, `navi/resources/*.yml`, cache-warmer docs — Navi warm-up route maintenance + cache-header review |
 | `standalone` | `standalone/` and the root `images` pin file — standalone distribution |
+| `vega-client` | `vega-client/` — the command line client of the API: TypeScript sources, Jest specs, ESLint, npm packaging and its checks |
 
 ## How to coordinate
 

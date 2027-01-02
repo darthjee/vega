@@ -54,7 +54,7 @@ folder to its CircleCI job(s) and the equivalent local commands.
 | `backend/` | `backend_tests`, `backend_checks` | `docker-compose run vega_tests yarn coverage` and `docker-compose run vega_tests yarn lint` |
 | `frontend/` | `jasmine`, `frontend-checks` | `docker-compose run vega_fe yarn coverage` and `docker-compose run vega_fe yarn lint` |
 | `proxy/` | `proxy_extension_tests`, `proxy_lint` | `docker-compose run proxy_tests` and `docker-compose run --rm proxy_lint` (PSR-12 and 300-line file ceiling check) |
-| `vega-client/` | `vega_client_tests`, `vega_client_checks` | `docker-compose run --rm vega_client_tests yarn coverage` and `docker-compose run --rm vega_client_tests yarn lint` |
+| `vega-client/` | `vega_client_tests`, `vega_client_checks`, `vega_client_pack`, `vega_client_install` | `docker-compose run --rm vega_client_tests yarn coverage`, `docker-compose run --rm vega_client_tests yarn lint`, `docker-compose run --rm vega_client_tests node packaging/check_pack.mjs` and then `docker-compose run --rm vega_client_install` |
 | `.circleci/`, `scripts/`, `bin/`, `dockerfiles/`, `docker-compose.yml`, `docker-compose.ports.yml`, `proxy/prod_configuration/` | `upload_proxy_files`, `upload_fe_files`, `build-and-release`, `release`, `warm-up-cache` | The jobs themselves run only in CI / on tagged releases. For `.circleci/config.yml`, validate the config locally with `docker-compose run --rm circleci config validate` (use `... circleci config process .circleci/config.yml` to inspect the expanded jobs); for the rest, verify by reading the job definitions in `.circleci/config.yml`. |
 
 If a new top-level folder is added in the future, its corresponding test and check jobs must be
