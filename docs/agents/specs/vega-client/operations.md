@@ -3,12 +3,11 @@
 ## Availability
 
 The contract of the three channel operations is defined by the
-[chat spec](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md) of #11, but no operation
-works yet: the chat routes are not implemented. A backend route accepts a token only when it
-declares `@AllowApiToken(resourceType)`, and no channel route exists to declare
+[chat spec](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md) of #11. The chat routes
+are implemented, and the show and message routes accept a token declaring
 `@AllowApiToken('channel')`.
 
-The client is not a way around this. It adds no endpoint and no other authentication path.
+The client adds no endpoint and no other authentication path.
 
 ## Channel operations
 
