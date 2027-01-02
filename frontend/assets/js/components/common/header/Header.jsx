@@ -17,7 +17,8 @@ import { contextHash } from '../../../utils/context/ownerContext.js';
  * (a session awaiting admin approval) also starts `false`; while it is set, the nav shows no auth
  * links and the page content is replaced by the Awaiting-approval view
  * ({@link AwaitingApprovalGate}). The To-do link and the "API tokens" item follow the active
- * owner context (Personal when no owner-context provider is mounted).
+ * owner context (Personal when no owner-context provider is mounted); the Channels link is only
+ * offered in the Personal one.
  *
  * @param {object} props - Component props.
  * @param {React.ReactNode} [props.children] - Current page content, rendered below the nav bar
@@ -42,11 +43,13 @@ export default function Header({ children }) {
   const handleOpenLogin = (mode) => controller.openLoginModal(mode);
   const todoHref = contextHash(context, '/todo/lists');
   const apiTokensHref = contextHash(context, '/api-tokens');
+  const channelsHref = context.kind === 'personal' ? '#/channels' : null;
 
   return (
     <>
       {HeaderHelper.render(
         loggedIn, isAdmin, handleLogout, handleOpenLogin, pending, todoHref, apiTokensHref,
+        channelsHref,
       )}
       <AwaitingApprovalGate pending={pending} onLogout={handleLogout}>
         {children}

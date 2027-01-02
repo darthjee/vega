@@ -16,6 +16,8 @@ import TodoListNew from '../resources/todo/pages/TodoListNew.jsx';
 import TodoListShow from '../resources/todo/pages/TodoListShow.jsx';
 import TodoListEdit from '../resources/todo/pages/TodoListEdit.jsx';
 import ApiTokens from '../resources/apiTokens/pages/ApiTokens.jsx';
+import Channels from '../resources/channels/pages/Channels.jsx';
+import ChannelShow from '../resources/channels/pages/ChannelShow.jsx';
 import NotFound from '../common/notFound/NotFound.jsx';
 
 const PAGES = new Map([
@@ -34,6 +36,8 @@ const PAGES = new Map([
   ['todo-list-show', <TodoListShow />],
   ['todo-list-edit', <TodoListEdit />],
   ['api-tokens', <ApiTokens />],
+  ['channels', <Channels />],
+  ['channel-show', <ChannelShow />],
   ['not-found', <NotFound />],
   ['home', <Home />],
 ]);

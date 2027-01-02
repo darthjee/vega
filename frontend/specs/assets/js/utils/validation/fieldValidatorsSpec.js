@@ -4,6 +4,7 @@ import {
   MAX_TEXT_LENGTH,
   validateRequiredText,
   validateTokenLabel,
+  validateChannelName,
   MIN_PASSWORD_LENGTH,
   validateEmail,
   validateOrganizationName,
@@ -179,6 +180,23 @@ describe('fieldValidators', () => {
     it('rejects 256 code points', () => {
       expect(validateTokenLabel('😀'.repeat(256)))
         .toEqual({ label: 'Label must be at most 255 characters' });
+    });
+  });
+
+  describe('validateChannelName', () => {
+    it('accepts 100 code points once trimmed', () => {
+      expect(validateChannelName(`  ${'😀'.repeat(100)}  `)).toEqual({});
+    });
+
+    [undefined, '', '   '].forEach((value) => {
+      it(`requires a name (${JSON.stringify(value)})`, () => {
+        expect(validateChannelName(value)).toEqual({ name: 'Name is required' });
+      });
+    });
+
+    it('rejects 101 code points, under the given field', () => {
+      expect(validateChannelName('a'.repeat(101), 'rename'))
+        .toEqual({ rename: 'Name must be at most 100 characters' });
     });
   });
 });

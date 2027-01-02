@@ -39,6 +39,27 @@ describe('HeaderHelper', () => {
     expect(markupOf(false, false)).toContain('href="#/"');
   });
 
+  describe('Channels link', () => {
+    const linked = (isLoggedIn, pending, ...hrefs) => renderToStaticMarkup(
+      React.createElement('div', null, HeaderHelper.render(
+        isLoggedIn, false, onLogout, onOpenLogin, pending, ...hrefs,
+      )),
+    ).includes('href="#/channels"');
+
+    it('is shown once logged in and approved', () => {
+      expect(linked(true, false)).toBeTrue();
+    });
+
+    it('is hidden when logged out or pending', () => {
+      expect(linked(false, false)).toBeFalse();
+      expect(linked(true, true)).toBeFalse();
+    });
+
+    it('is hidden without a target, outside the Personal context', () => {
+      expect(linked(true, false, undefined, undefined, null)).toBeFalse();
+    });
+  });
+
   describe('when logged out', () => {
     it('renders a Login link that opens the modal in password mode', () => {
       const markup = markupOf(false, false);
