@@ -1,6 +1,6 @@
 import { plainToInstance, Transform } from 'class-transformer';
 import { validate } from 'class-validator';
-import { codePointLength, MaxCodePoints, NO_CONTROL_CHARACTERS, trimString } from '../../src/core/string-validators.js';
+import { codePointLength, MaxCodePoints, NO_CONTROL_CHARACTERS, trimString, WELL_FORMED_UNICODE } from '../../src/core/string-validators.js';
 
 class Sample {
   @Transform(trimString)
@@ -26,6 +26,16 @@ describe('string validators', () => {
 
     it.each(['a\u0000b', 'tab\there', 'line\nbreak', 'del\u007f', 'c1\u0085'])('rejects %p', (value) => {
       expect(NO_CONTROL_CHARACTERS.test(value)).toBe(false);
+    });
+  });
+
+  describe('WELL_FORMED_UNICODE', () => {
+    it.each(['', 'plain', 'caf\u00e9 \u{1F600}', 'a\ud83d\ude00b', 'line\nbreak'])('accepts %p', (value) => {
+      expect(WELL_FORMED_UNICODE.test(value)).toBe(true);
+    });
+
+    it.each(['\ud800', 'a\udc00b', '\ude00\ud83d', 'end\ud83d'])('rejects an unpaired surrogate (%p)', (value) => {
+      expect(WELL_FORMED_UNICODE.test(value)).toBe(false);
     });
   });
 
