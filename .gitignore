@@ -8,6 +8,11 @@ backend/coverage/
 backend/report/
 backend/dist/
 backend/*.tsbuildinfo
+vega-client/node_modules/
+vega-client/dist/
+vega-client/coverage/
+vega-client/*.tsbuildinfo
+vega-client/*.tgz
 *.log
 
 # Docker volumes

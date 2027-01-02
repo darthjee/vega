@@ -36,6 +36,23 @@ workflows:
           step_name: Tests
           upload_coverage: true
           filters: *all_tags
+      # Command line client. Same image as the frontend jobs: Node >=22 plus the openssl CLI the
+      # tests use to generate certificates. No release job requires these two.
+      - yarn_project:
+          name: vega_client_tests
+          dir: vega-client
+          image: darthjee/circleci_node:0.3.0
+          script: coverage
+          step_name: Tests
+          upload_coverage: true
+          filters: *all_tags
+      - yarn_project:
+          name: vega_client_checks
+          dir: vega-client
+          image: darthjee/circleci_node:0.3.0
+          script: lint
+          step_name: Check JS Lint
+          filters: *all_tags
       # No `check_i18n` step: vega has no i18n layer (vega.md §16 — optional, skipped for now).
       - yarn_project:
           name: frontend-checks
@@ -54,7 +71,7 @@ workflows:
       - standalone_tests_bash32:
           filters: *all_tags
       - coverage-final:
-          requires: [backend_tests, jasmine]
+          requires: [backend_tests, jasmine, vega_client_tests]
           filters: *all_tags
       - build-and-release:
           requires:
@@ -138,37 +155,38 @@ workflows:
               suffix: ["", "-arm64"]
           filters: *all_tags
 commands:
-  # Keeps only the requested project folder (backend or frontend) at the checkout root and
-  # installs its dependencies. Shared by yarn_project and upload_fe_files.
+  # Keeps only the requested project folder (backend, frontend or vega-client) at the checkout
+  # root and installs its dependencies. Shared by yarn_project and upload_fe_files.
   setup_project:
     parameters:
       dir:
         type: enum
-        enum: [backend, frontend]
+        enum: [backend, frontend, vega-client]
     steps:
       - run:
           name: Set folder
           command: |
             case "<< parameters.dir >>" in
-              backend) other=frontend ;;
-              *) other=backend ;;
+              backend) others="frontend vega-client" ;;
+              frontend) others="backend vega-client" ;;
+              *) others="backend frontend" ;;
             esac
-            rm "$other" -rf; cp << parameters.dir >>/* ./ -r; rm << parameters.dir >> -rf
+            rm $others -rf; cp << parameters.dir >>/* ./ -r; rm << parameters.dir >> -rf
       - run:
           name: Yarn install
           command: yarn install
 jobs:
-  # Minimal bootstrap CI: backend, frontend and proxy tests/lint. The release chain
+  # Minimal bootstrap CI: backend, frontend, vega-client and proxy tests/lint. The release chain
   # (build/upload/deploy) lives further down in this same file, gated to semver tag pushes only.
   #
-  # Backend/frontend tests and lint are all instances of this one job (see the workflow entries
-  # above): checkout, keep only `dir`, yarn install, run `npm run <script>`, and optionally upload
-  # the partial coverage report to Codacy (best-effort).
+  # Backend/frontend/vega-client tests and lint are all instances of this one job (see the
+  # workflow entries above): checkout, keep only `dir`, yarn install, run `npm run <script>`, and
+  # optionally upload the partial coverage report to Codacy (best-effort).
   yarn_project:
     parameters:
       dir:
         type: enum
-        enum: [backend, frontend]
+        enum: [backend, frontend, vega-client]
       image:
         type: string
       script:
@@ -221,9 +239,9 @@ jobs:
           name: Integration tests
           command: npm run test:integration
 
-  # Finalizes the aggregated Codacy coverage report once both partial uploads
-  # (backend_tests, jasmine) have completed. Reuses circleci_vega-base since the
-  # get.sh uploader only needs bash/curl and the job doesn't touch repository files.
+  # Finalizes the aggregated Codacy coverage report once the partial uploads (backend_tests,
+  # jasmine, vega_client_tests) have completed. Reuses circleci_vega-base since the get.sh
+  # uploader only needs bash/curl and the job doesn't touch repository files.
   coverage-final:
     docker:
       - image: darthjee/circleci_vega-base:0.1.0
