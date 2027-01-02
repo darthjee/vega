@@ -104,6 +104,9 @@ full file before loading it. For a bare link-only table of contents instead, see
   [inner stack](standalone/inner-stack.md), [images](standalone/images.md),
   [client and installer](standalone/client.md), [security](standalone/security.md) and
   [testing](standalone/testing.md).
+- **[vega-client user guide](vega-client/user-guide.md)** — Installing, configuring and using the
+  `vega-client` command line client: tokens, channel connect/post/read, output, exit codes,
+  scripting and troubleshooting.
 - **[Infra: releases](architecture/infra/releases.md)** — The release image, the three tag-only
   standalone release jobs, their order, smoke test, published assets and CI variables.
 - **[Infra: standalone tests and images](architecture/infra/standalone.md)** — The bats test

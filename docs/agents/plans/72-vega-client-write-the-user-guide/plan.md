@@ -8,7 +8,7 @@ Write the user guide of the shipped `vega-client`, link it from the documentatio
 command it shows with an end-to-end test.
 
 Spec: [Vega client](docs/agents/specs/vega-client/specs.md)
-Spec revision: `sha256:24cc083e994be447a52c03abbbabf880b5756f5cebef8195109a47178d239128`
+Spec revision: `sha256:c8e59ee90b7b84cbc9a1e2ee92cf5daa8d75171d4a57791a1770146f9afc2d6c`
 The spec wins on technical detail; the issue on scope.
 
 ## Agents involved

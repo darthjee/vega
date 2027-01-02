@@ -60,7 +60,7 @@ are implemented. See [operations.md](operations.md#availability).
 | `configuration.md` | `docs/agents/vega-client/configuration.md` |
 | `operations.md` | `docs/agents/vega-client/operations.md` |
 | `packaging.md` | `docs/agents/vega-client/packaging.md` |
-| `user-guide.md` | `docs/agents/vega-client/user-guide.md` |
+| `user-guide.md` | `docs/agents/vega-client/user-guide.md`: the guide written there by #72 stays, and the outline is not copied |
 | `testing.md` | `drop` (tests live with the code) |
 
 ## Required tests
