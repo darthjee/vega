@@ -178,7 +178,7 @@ of callers (deleting a folder still costs in proportion to the entries it holds)
 | Declaration | Used by | Paths |
 |---|---|---|
 | `InvalidatesOwner()` (set by `@OwnerScopedController()`) | The `todo` writes | `/todo`, or `/orgs/<id>/todo` |
-| `InvalidatesOwner(base)` (set by `@OwnerScopedCollection()`) | The API token writes | `/api-tokens`, or `/orgs/<id>/api-tokens` |
+| `InvalidatesOwner(base)` (set by `@OwnerScopedCollection()`, or declared directly) | The API token writes and the channel writes (personal only) | `/api-tokens`, or `/orgs/<id>/api-tokens`; `/channels` |
 | `InvalidatesPaths(organizationCreateInvalidation)` | `POST /orgs.json` | `/orgs.json` |
 | `InvalidatesPaths(organizationRenameInvalidation)` | `PATCH /orgs/:orgId.json` | `/orgs.json`, `/orgs/<id>.json` |
 | `InvalidatesPaths(organizationMembershipInvalidation)` | Membership and role writes (none exist yet) | `/orgs.json`, `/orgs/<id>.json` |
