@@ -25,7 +25,7 @@ describe('migrations round trip (MySQL)', () => {
       await ds.undoLastMigration();
     }
     expect(await ds.showMigrations()).toBe(true);
-    expect((await tableNames(ds)).filter((name) => /^(auth|todo)_/.test(name))).toEqual([]);
+    expect((await tableNames(ds)).filter((name) => /^(auth_|todo_|channel)/.test(name))).toEqual([]);
 
     const rerun = await ds.runMigrations();
     expect(rerun).toHaveLength(MIGRATIONS.length);
@@ -52,5 +52,14 @@ describe('migrations round trip (MySQL)', () => {
     await ds.runMigrations();
 
     expect((await tableNames(ds)).filter((name) => name.startsWith('todo_'))).toEqual(['todo_items', 'todo_lists']);
+  });
+
+  it('leaves exactly the channel tables after a full run', async () => {
+    await ds.runMigrations();
+
+    expect((await tableNames(ds)).filter((name) => name.startsWith('channel'))).toEqual([
+      'channel_messages',
+      'channels',
+    ]);
   });
 });

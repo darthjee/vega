@@ -28,6 +28,9 @@ import { AuthCreateOrganizations20261107120015 } from '../../../src/database/mig
 import { TodoCreateListsAndItems20261125120016 } from '../../../src/database/migrations/20261125120016-todo-create-lists-and-items.js';
 import { AuthCreatePasswordRecoveryRequests20261207120017 } from '../../../src/database/migrations/20261207120017-auth-create-password-recovery-requests.js';
 import { AuthCreateApiTokens20261225120018 } from '../../../src/database/migrations/20261225120018-auth-create-api-tokens.js';
+import { ChannelCreateChannelsAndMessages20270101120019 } from '../../../src/database/migrations/20270101120019-channel-create-channels-and-messages.js';
+import { ChannelMessage } from '../../../src/channel/entities/channel-message.entity.js';
+import { Channel } from '../../../src/channel/entities/channel.entity.js';
 import { TodoItem } from '../../../src/todo/entities/todo-item.entity.js';
 import { TodoList } from '../../../src/todo/entities/todo-list.entity.js';
 
@@ -62,6 +65,10 @@ export const MIGRATIONS: ReadonlyArray<{ file: string; migration: MigrationClass
     migration: AuthCreatePasswordRecoveryRequests20261207120017,
   },
   { file: '20261225120018-auth-create-api-tokens', migration: AuthCreateApiTokens20261225120018 },
+  {
+    file: '20270101120019-channel-create-channels-and-messages',
+    migration: ChannelCreateChannelsAndMessages20270101120019,
+  },
 ];
 
 /** Every entity the app maps, so repositories resolve against the test database. */
@@ -69,6 +76,8 @@ export const ENTITIES = [
   AccountEditLockout,
   ApiToken,
   AuthorizationRequest,
+  Channel,
+  ChannelMessage,
   Organization,
   OrganizationMembership,
   PasswordRecoveryRequest,
