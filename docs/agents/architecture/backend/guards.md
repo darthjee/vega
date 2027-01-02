@@ -34,7 +34,8 @@ reshape it into the standard error body.
 `core/api-token.guard.ts` (`ApiTokenGuard`) is a global `APP_GUARD` registered right before
 `JwtGuard`. It acts only on routes (or controllers) annotated `@AllowApiToken(resourceType)`
 (`core/allow-api-token.decorator.ts`) that receive an `Authorization: Bearer` header; everything
-else falls through to the cookie path. No production route opts in yet.
+else falls through to the cookie path. The channel show route (`GET /channels/:id.json`, type
+`channel`) is the first production route to opt in.
 
 - A Bearer request is authenticated by the token alone, with no cookie fallback: `401` for an
   unknown or revoked token or a non-`approved` creator, the uniform 404 for another owner's path or
