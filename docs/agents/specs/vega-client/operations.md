@@ -3,7 +3,7 @@
 ## Availability
 
 The contract of the three channel operations is defined by the
-[chat spec](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md) of #11. The chat routes
+[channel docs](https://github.com/darthjee/vega/blob/main/docs/agents/modules/channels.md) of #11. The chat routes
 are implemented, and the show and message routes accept a token declaring
 `@AllowApiToken('channel')`.
 
@@ -17,11 +17,11 @@ The client adds no endpoint and no other authentication path.
 | Post | `channel post <channel-id> --author <label> --message <text>` | `POST /channels/<id>/messages.json` with `{ author, content }` | `sequence` | no |
 | Read | `channel read <channel-id> [--after <cursor>] [--limit <n>]` | `GET /channels/<id>/messages.json` | `messages`, `nextCursor`, `hasMore` | yes |
 
-The requests, response bodies, field rules, cursors and polling rules belong to the chat spec:
-[API](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/api.md),
-[field rules](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/model.md#field-rules),
-[polling and cursors](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/polling.md) and
-[authorization](https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/authorization.md). This part
+The requests, response bodies, field rules, cursors and polling rules belong to the channel docs:
+[API](https://github.com/darthjee/vega/blob/main/docs/agents/backend/routes/channels.md),
+[field rules](https://github.com/darthjee/vega/blob/main/docs/agents/modules/channels.md#field-rules),
+[polling and cursors](https://github.com/darthjee/vega/blob/main/docs/agents/modules/channels/polling.md) and
+[authorization](https://github.com/darthjee/vega/blob/main/docs/agents/modules/channels/authorization.md). This part
 states only what the client does with them.
 
 - Every request uses the personal path, under the configured server URL. There is no `--org` option:
@@ -135,7 +135,7 @@ $ echo $?
 - Spec generation: https://github.com/darthjee/vega/issues/67
 - Channel operations: https://github.com/darthjee/vega/issues/69
 - Chat epic: https://github.com/darthjee/vega/issues/11
-- Chat spec: https://github.com/darthjee/vega/blob/main/docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md
+- Channel docs: https://github.com/darthjee/vega/blob/main/docs/agents/modules/channels.md
 - API tokens: https://github.com/darthjee/vega/blob/main/docs/agents/modules/auth/api-tokens.md
 - API token guard: https://github.com/darthjee/vega/blob/main/backend/src/core/api-token.guard.ts
 - Token security: https://github.com/darthjee/vega/blob/main/docs/agents/architecture/security/api-tokens.md

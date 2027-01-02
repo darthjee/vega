@@ -12,4 +12,5 @@ frontend. Per-module details live in the [Auth module](../modules/auth.md): the
 - **[Session-lookup gate](security/session-lookup-gate.md)** — per-request session check in `JwtGuard`: non-disclosure rules, races, accepted risks and costs.
 - **[Owner-scoped data](security/owner-scoped-data.md)** — security properties of user-or-organization-owned data: the 404/403 contract, no client-supplied owner or role, name handling, accepted gaps and what structural tests miss.
 - **[API tokens](security/api-tokens.md)** — rate limiting, global admin visibility, logging and the proxy cache bypass for Bearer tokens.
+- **[Channels](security/channels.md)** — capability isolation of channel tokens, bounded inputs, untrusted message content and limitations.
 - **[Review checklist](security/review-checklist.md)** — the rules reviewers apply to owner-scoped modules and organization routes.

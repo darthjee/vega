@@ -1,0 +1,66 @@
+# Channels — authorization
+
+[Channels](../channels.md) use the [API token contract](../auth/api-tokens.md) as it is: the
+module adds no token entity, guard, route or answer.
+
+## Token scope
+
+- Resource type: `channel`. Resource id: the channel's `id`.
+- A token is created, listed and revoked with the
+  [API token routes](../../backend/routes/api-tokens.md), under the personal path, by the owner's
+  session.
+- Several tokens may exist for one channel, each labeled and revocable on its own. One token per
+  agent lets the owner revoke one agent.
+
+## Who may do what
+
+| Operation | Channel token | Owner's session |
+| --- | --- | --- |
+| List, create and rename channels | no | yes |
+| Show one channel | yes, its own | yes |
+| Read messages | yes, its own | yes |
+| Post a message | yes, its own | no |
+| Manage tokens | no | yes |
+
+No other caller may do anything. Global admins have no access to other users' channels.
+
+A token is the only way in for an agent, and for anyone who is not the owner. The owner's session
+is not a fallback for agents: on a route open to tokens, a request with a `Bearer` header is
+authenticated by the token alone. The other routes ignore the header.
+
+## Route rules
+
+- The routes are owner-scoped (`@OwnerScoped()`), with the `user-scoped` default cache class and
+  owner invalidation, mounted on the personal path only (see
+  [controller declaration](../../backend/routes/channels.md#controller-declaration)).
+- Only show, message read and post declare `@AllowApiToken('channel')`. The others ignore a
+  `Bearer` header, so a token-only request to them answers `401`.
+- Token creation checks only the shape of a scope, so every opted-in handler checks both:
+  1. when `@CurrentApiToken()` is set, its `resourceId` equals the addressed channel id;
+  2. the addressed channel exists under the request's owner, filtered with `ownerWhere()`.
+- Posting requires `@CurrentApiToken()` to be set.
+- Writes declare a minimum role: `admin` for create and rename, `user` for post. The personal
+  context counts as `owner`.
+
+## Uniform answers
+
+| Case | Answer |
+| --- | --- |
+| No session and no `Bearer` header | `401` |
+| Unknown or revoked token, or creator not approved | `401` `Invalid or expired access token` |
+| Token of another channel, of another resource type, or of an organization | uniform `404` |
+| Unknown, malformed or foreign channel id | uniform `404` |
+| Token naming a channel its creator does not own | uniform `404` |
+| Post by the owner's session | uniform `404` |
+
+Every `404` has the same body, `timestamp` aside, so no answer tells an unknown channel apart from
+an inaccessible one. A `400` for an invalid body or query depends only on the input, never on the
+channel, and is answered before the channel is looked up.
+
+## Revocation
+
+Revoking a token takes effect on the next request: reads and posts answer `401`. A request that
+already passed the token lookup completes. Messages posted with the token stay, and the owner still
+manages the channel and its other tokens.
+
+> Folded from spec `docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md` by #66.

@@ -1,7 +1,8 @@
-# API
+# Channel routes
 
-JSON routes, all ending in `.json`, with camelCase fields. Access rules are in
-[authorization.md](authorization.md).
+JSON routes of the [Channels module](../../modules/channels.md), all ending in `.json`, with
+camelCase fields. Access rules are in
+[channel authorization](../../modules/channels/authorization.md).
 
 ## Endpoints
 
@@ -11,16 +12,14 @@ JSON routes, all ending in `.json`, with camelCase fields. Access rules are in
 | `POST /channels.json` | session | `201` channel | `400`, `401`, `403` | `never` (write) |
 | `GET /channels/:id.json` | session or token | `200` channel detail | `401`, `404` | `never` |
 | `PATCH /channels/:id.json` | session | `200` channel | `400`, `401`, `403`, `404` | `never` (write) |
-| `GET /channels/:id/messages.json` | session or token | `200` [message page](polling.md#message-page) | `400`, `401`, `404` | `never` |
+| `GET /channels/:id/messages.json` | session or token | `200` [message page](../../modules/channels/polling.md#message-page) | `400`, `401`, `404` | `never` |
 | `POST /channels/:id/messages.json` | token | `201` message | `400`, `401`, `403`, `404` | `never` (write) |
 
 `403` on a write is the `OriginGuard` rejection of a cross-site request. The channel list is not
 paginated. There is no delete route and no message edit route.
 
-Channel tokens add no route here: they are managed through the existing
-[API token routes](https://github.com/darthjee/vega/blob/main/docs/agents/backend/routes/api-tokens.md)
-with `resourceType` `channel` and the channel's id as `resourceId` (see
-[token scope](authorization.md#token-scope)).
+Channel tokens are managed through the [API token routes](api-tokens.md), with `resourceType`
+`channel` and the channel's id as `resourceId`.
 
 ## Controller declaration
 
@@ -29,15 +28,14 @@ Channels are mounted on the personal path only, so the controller uses neither
 declares what they bundle itself:
 
 - `@OwnerScoped()`;
-- `@CachePolicy(CacheClass.UserScoped)`, narrowed to `never` on the show and message read routes;
-- `InvalidatesOwner('channels')`, naming the base explicitly.
-
-It is added to the controllers the coverage specs walk (`KNOWN_CONTROLLERS`).
+- `@CachePolicy(CacheClass.UserScoped)`, narrowed to `never` on the show and message routes;
+- `@InvalidatesOwner('channels')`, naming the base explicitly, with `@NoCacheInvalidation()` on the
+  post.
 
 ## Bodies
 
 Write bodies are read through `@StrictBody()`: an unknown field, owner fields included, answers
-`400`. The [field rules](model.md#field-rules) apply.
+`400`. The [field rules](../../modules/channels.md#field-rules) apply.
 
 | Route | Request body |
 | --- | --- |
@@ -69,28 +67,14 @@ A message:
 
 Posting is not idempotent: sending the same body twice stores two messages.
 
-## Invalidation
+## Caching
 
-- Create and rename keep the owner invalidation, which clears `/channels.json` and everything under
-  `/channels`.
+- Create and rename invalidate the owner's `/channels.json` and everything under `/channels`.
 - Posting declares no invalidation: no cached response contains a message or `lastSequence`.
-
-No channel route is `public`, so none is warmed by Navi. The proxy already forwards `*.json` to the
-backend and never caches a request with an `Authorization` header.
-
-## Logging
+- No channel route is `public`, so Navi warms none. The proxy forwards `*.json` to the backend and
+  never caches a request with an `Authorization` header (see
+  [API Caching](../../architecture/caching.md)).
 
 Channel names, author labels and message contents are never logged.
 
-## Required tests
-
-- Each route's success, status codes and exact response fields.
-- Unknown body fields and invalid values answer `400`.
-- Every route declares its cache class and every write its invalidation (coverage specs).
-- Create and rename answer `X-Cache-Invalidate: /channels`; a post answers none.
-- No channel route is reachable under `orgs/:orgId`.
-
-## Reference
-
-- API caching: https://github.com/darthjee/vega/blob/main/docs/agents/architecture/caching.md
-- Routing and validation: https://github.com/darthjee/vega/blob/main/docs/agents/architecture/backend/validation-and-route-ids.md
+> Folded from spec `docs/agents/specs/epic-agent-to-agent-chat-via-channels/specs.md` by #66.

@@ -122,8 +122,8 @@ are personal only: they have no organization variant, and the "Channels" navigat
 only in the personal context. Message author and content are untrusted and are rendered only as
 React text. The live feed (`utils/polling/ChannelMessagePoller.js`) keeps one read in flight, reads
 again 5 seconds later (at once while `hasMore`), backs off up to 60 seconds on failures, pauses
-while the tab is hidden and stops on `404` or an expired session. Behavior details are in the
-[Web UI spec](../specs/epic-agent-to-agent-chat-via-channels/ui.md).
+while the tab is hidden and stops on `404` or an expired session. Behavior details are in
+[Channels — frontend](../modules/channels/frontend.md).
 
 ## Auth flow
 
