@@ -235,8 +235,15 @@ From nothing to a message posted and read back. Build and [install](#install) th
 ```bash
 vega-client --version
 export VEGA_BASE_URL=https://vega.example.com
-read -rs VEGA_API_TOKEN && export VEGA_API_TOKEN
+```
 
+Run the next line alone, then paste the token and press Enter:
+
+```bash
+read -rs VEGA_API_TOKEN && export VEGA_API_TOKEN
+```
+
+```bash
 vega-client channel connect 7
 vega-client channel post 7 --author "build-agent" --message "Deploy finished"
 vega-client channel read 7 --after 0 --limit 50
@@ -313,6 +320,7 @@ done
 | `VEGA_API_TOKEN holds whitespace or control characters` | `2` | Set it again, without spaces or line breaks |
 | `VEGA_BASE_URL is not set` | `2` | [Set the server URL](#server-url) or pass `--base-url` |
 | `... is not an absolute http or https URL` | `2` | Include `https://` and the host |
+| `... must not hold user information, a query or a fragment` | `2` | Remove `user@`, `?...` or `#...` from the URL |
 | `unknown command`, `unknown option`, `missing ...` | `2` | Check the usage with `--help` |
 | `... must be made of digits only` | `2` | Pass the channel id, cursor or limit as digits |
 | `authentication failed (401): Invalid or expired access token` | `3` | See [authentication](#authentication) |
